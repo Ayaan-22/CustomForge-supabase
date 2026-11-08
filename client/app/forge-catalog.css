@@ -105,13 +105,22 @@
 }
 .forge-filter-fields {
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 2px 2px 18px;
+  padding: 4px 4px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--forge-scroll-thumb) var(--forge-scroll-track);
 }
 .forge-filter-field [data-slot="select-trigger"] {
   min-height: 44px;
+  gap: 8px;
+}
+.forge-filter-field [data-slot="select-value"] {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .forge-filter-actions {
   display: grid;
