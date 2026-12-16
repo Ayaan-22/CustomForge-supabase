@@ -93,6 +93,9 @@ export const metadata: Metadata = {
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
   },
+  verification: {
+    google: "w3PLqfI3bb8034M8-5lJpxxHNua52GjhLcb5C7VgeL8",
+  },
 };
 
 export default function RootLayout({
