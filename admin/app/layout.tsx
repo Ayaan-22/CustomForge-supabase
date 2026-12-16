@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import "./forge-admin.css"
 import "./forge-controls.css"
@@ -38,6 +39,7 @@ export default function RootLayout({
           </AuthProvider>
         </QueryProvider>
         </ThemeProvider>
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   )
