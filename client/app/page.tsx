@@ -20,7 +20,20 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/forge/experience";
 import { Newsletter } from "@/components/forge/newsletter";
 import { DealCountdown } from "@/components/forge/countdown";
+import type { Metadata } from "next";
 import { HeroScene, BuildStory } from "@/components/forge/hero-scene";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  getSiteUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: `${SITE_NAME} - Custom Gaming PCs, Components & Peripherals`,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
 
 const categories = [
   {
@@ -62,8 +75,38 @@ const categories = [
 ];
 
 export default function HomePage() {
+  const siteUrl = getSiteUrl();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: `${siteUrl}/forge-icon.svg`,
+      },
+      {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: siteUrl,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
   return (
     <div className="forge-home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <section className="forge-hero">
         <div className="forge-hero-grid" aria-hidden="true" />
         <HeroScene />

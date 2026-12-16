@@ -10,6 +10,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Providers } from "@/components/providers";
 import { EmailVerificationBanner } from "@/components/email-verification-banner";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  getSiteUrl,
+} from "@/lib/seo";
 import "./globals.css";
 import "./forge.css";
 import "./forge-navigation.css";
@@ -25,10 +31,68 @@ const orbitron = Orbitron({
   preload: false,
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: "CustomForge - Gaming PC & Accessories",
-  description: "Premium gaming PCs, components, and accessories",
-  icons: { icon: "/forge-icon.svg" },
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${SITE_NAME} - Gaming PC & Accessories`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "custom gaming PC",
+    "PC builder",
+    "graphics cards",
+    "GPU",
+    "CPU",
+    "gaming hardware",
+    "esports peripherals",
+    "CustomForge",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} - Gaming PC & Accessories`,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} custom gaming PCs and hardware`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} - Gaming PC & Accessories`,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/forge-icon.svg", type: "image/svg+xml" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+  },
 };
 
 export default function RootLayout({
