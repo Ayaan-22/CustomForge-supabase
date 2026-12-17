@@ -88,10 +88,7 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [
-      { url: "/forge-icon.svg", type: "image/svg+xml" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/forge-icon.svg", type: "image/svg+xml" }],
   },
   verification: {
     google: "w3PLqfI3bb8034M8-5lJpxxHNua52GjhLcb5C7VgeL8",
