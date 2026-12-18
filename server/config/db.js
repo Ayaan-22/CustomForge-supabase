@@ -2,6 +2,7 @@
 import dotenv from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 import jwt from "jsonwebtoken";
+import { createResilientFetch } from "./resilientFetch.js";
 import {
   inRequestContext,
   getRequestPath,
@@ -27,6 +28,16 @@ if (!supabaseUrl || !supabaseServiceKey || !supabaseAnonKey) {
 let anonClientSingleton = null;
 let serviceClientSingleton = null;
 const verifiedIdentities = new WeakMap();
+const configuredTimeout = Number(process.env.SUPABASE_REQUEST_TIMEOUT_MS);
+const supabaseFetch = createResilientFetch({
+  timeoutMs: Number.isSafeInteger(configuredTimeout) && configuredTimeout > 0
+    ? Math.min(configuredTimeout, 60_000)
+    : 25_000,
+});
+const clientOptions = () => ({
+  global: { fetch: supabaseFetch },
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 // Called only after middleware verifies the app JWT and checks the stored user.
 // Never infer database identity from a client-supplied header or req.body.
@@ -46,9 +57,7 @@ const canUseServiceInRequest = (path = "") =>
 
 const createRawServiceClient = () => {
   if (!serviceClientSingleton) {
-    serviceClientSingleton = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    serviceClientSingleton = createClient(supabaseUrl, supabaseServiceKey, clientOptions());
   }
   return serviceClientSingleton;
 };
@@ -104,10 +113,7 @@ export const getSupabaseClient = (req) => {
   if (!userId) {
     if (!anonClientSingleton) {
       anonClientSingleton = createClient(supabaseUrl, supabaseAnonKey, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-        },
+        ...clientOptions(),
       });
     }
     return anonClientSingleton;
@@ -124,20 +130,14 @@ export const getSupabaseClient = (req) => {
   });
 
   return createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
+    ...clientOptions(),
+    global: { fetch: supabaseFetch, headers: { Authorization: `Bearer ${token}` } },
   });
 };
 
 export const getAnonClient = () =>
   createClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
+    ...clientOptions(),
   });
 
 console.log("📦 Supabase clients initialized (anon + service)");

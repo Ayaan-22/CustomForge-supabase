@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/lib/auth-context";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useState } from "react";
-import { retryQuery } from "@/lib/query-result";
+import { apiRetryDelay, retryQuery } from "@/lib/query-result";
+import { ApiConnectionNotice } from "@/components/api-connection-notice";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -15,7 +16,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             staleTime: 60 * 1000,
             gcTime: 5 * 60 * 1000,
             retry: retryQuery,
-            refetchOnWindowFocus: false,
+            retryDelay: apiRetryDelay,
+            refetchOnReconnect: true,
+            refetchOnWindowFocus: true,
           },
         },
       })
@@ -23,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ApiConnectionNotice />
       <AuthProvider>
         <ErrorBoundary>{children}</ErrorBoundary>
       </AuthProvider>

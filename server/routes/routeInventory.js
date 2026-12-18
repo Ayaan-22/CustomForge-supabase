@@ -379,11 +379,16 @@ export const DEV_ONLY_ROUTES = [
   note: "Development only, or test with ENABLE_DEV_ROUTES=true. Never mounted in production/staging/unknown environments.",
 }));
 
+export const INFRASTRUCTURE_ROUTES = [
+  { method: "GET", path: "/health/live", owner: "app", note: "Process liveness for hosting probes" },
+  { method: "GET", path: "/health/ready", owner: "app", note: "Returns 503 until required database schema is reachable" },
+];
+
 for (const route of [...PUBLIC_ROUTES, ...PROTECTED_ROUTES]) {
   if (route.aliasOf) route.deprecated = true;
 }
 
-export const ALL_ROUTES = [...PUBLIC_ROUTES, ...PROTECTED_ROUTES, ...ADMIN_ROUTES, ...DEV_ONLY_ROUTES];
+export const ALL_ROUTES = [...PUBLIC_ROUTES, ...PROTECTED_ROUTES, ...ADMIN_ROUTES, ...DEV_ONLY_ROUTES, ...INFRASTRUCTURE_ROUTES];
 
 export const CANONICAL_OWNERS = {
   session: "GET /api/v1/users/me",

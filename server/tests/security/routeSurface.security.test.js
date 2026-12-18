@@ -42,6 +42,7 @@ vi.mock("../../controllers/logController.js", async (original) => fixtures.stub(
 vi.mock("../../controllers/paymentController.js", async (original) => fixtures.stub(await original(), ["handleWebhook"]));
 
 import { createApp } from "../../app.js";
+import { setDatabaseReadiness } from "../../config/runtimeReadiness.js";
 import authRoutes from "../../routes/authRoutes.js";
 import productRoutes from "../../routes/productRoutes.js";
 import userRoutes from "../../routes/userRoutes.js";
@@ -113,6 +114,27 @@ afterAll(async () => {
     server.closeAllConnections();
     server.close(resolve);
   })));
+});
+
+describe("process liveness and database readiness", () => {
+  it("keeps liveness available while readiness reports Supabase downtime", async () => {
+    setDatabaseReadiness({ ready: false, errorCode: "FETCH_ERROR" });
+    try {
+      const live = await fetch(`${base}/health/live`);
+      const unready = await fetch(`${base}/health/ready`);
+      expect(live.status).toBe(200);
+      expect((await live.json()).status).toBe("alive");
+      expect(unready.status).toBe(503);
+      expect(await unready.json()).toMatchObject({ status: "not_ready", database: "unavailable" });
+
+      setDatabaseReadiness({ ready: true });
+      const ready = await fetch(`${base}/health/ready`);
+      expect(ready.status).toBe(200);
+      expect(await ready.json()).toMatchObject({ status: "ready", database: "ready" });
+    } finally {
+      setDatabaseReadiness({ ready: false });
+    }
+  });
 });
 
 describe("complete exposure inventory", () => {

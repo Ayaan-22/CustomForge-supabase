@@ -341,6 +341,11 @@ export const requestLogger = (req, res, next) => {
   if (req.originalUrl === "/favicon.ico") {
     return next();
   }
+  // Render polls these paths every few seconds; readiness transitions are
+  // logged by the runtime monitor so probes do not overwhelm request logs.
+  if (req.path === "/health/live" || req.path === "/health/ready") {
+    return next();
+  }
 
   const { method, originalUrl } = req;
   const ip =
@@ -386,6 +391,18 @@ export const requestLogger = (req, res, next) => {
       userId,
       contentLength: res.get ? res.get("Content-Length") : undefined,
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  res.on("close", () => {
+    if (res.writableFinished) return;
+    logger.warn("HTTP response closed before completion", {
+      requestId: req.requestId,
+      route: req.originalUrl,
+      method: req.method,
+      status: res.statusCode,
+      responseTime: Date.now() - (req.startTime || Date.now()),
+      requestAborted: req.aborted,
     });
   });
 

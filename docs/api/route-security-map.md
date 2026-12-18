@@ -4,7 +4,7 @@ Generated from `server/routes/routeInventory.js` by `node scripts/docs/generate-
 
 ## Access policy
 
-Catalog and product-review reads, health, authentication entry points, and anonymous session bootstrap are intentional public surfaces. Refresh requires a refresh cookie; verification/reset require valid tokens in their handlers. Public does not mean unrestricted business access. Every non-webhook unsafe method also requires the existing CSRF cookie/header pair, including login and logout.
+Catalog and product-review reads, health, authentication entry points, and anonymous session bootstrap are intentional public surfaces. `GET /health/live` reports process liveness; `GET /health/ready` returns `503` until required database schema checks pass. Refresh requires a refresh cookie; verification/reset require valid tokens in their handlers. Public does not mean unrestricted business access. Every non-webhook unsafe method also requires the existing CSRF cookie/header pair, including login and logout.
 
 All customer operations require `protect` and `verifiedEmail`, except resending verification, which requires only `protect` so unverified accounts can use it. Ordinary customer operations need no admin role check: controllers scope records to the authenticated user. Product mutations retain their user/admin role allowlist. Admin operations require `protect → restrictTo(admin) → verifiedEmail → twoFactorAuth`. 2FA is enforced when enabled; mandatory admin enrollment is not imposed by this contract.
 
@@ -17,6 +17,8 @@ Each operation has one canonical route. The reviews feature uses the product col
 | Feature | Canonical operation / namespace |
 | --- | --- |
 | session | `GET /api/v1/users/me` |
+| liveness | `GET /health/live` |
+| readiness | `GET /health/ready` |
 | auth | `/api/v1/auth` |
 | catalog | `/api/v1/products` |
 | productReviewsRead | `GET /api/v1/products/:id/reviews` |

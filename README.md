@@ -290,6 +290,7 @@ Open:
 - Storefront: `http://localhost:3000`
 - Admin login: `http://localhost:3001/login`
 - Backend health: `http://localhost:5000/api/v1/health`
+- Process liveness: `http://localhost:5000/health/live`; dependency readiness: `http://localhost:5000/health/ready`.
 
 Check the backend and both rewrites from another terminal:
 
@@ -300,7 +301,7 @@ Invoke-RestMethod 'http://localhost:3001/api/v1/health'
 Invoke-RestMethod 'http://localhost:3000/api/v1/products?limit=2'
 ```
 
-The health route confirms that Express responds; it does not certify database access, email delivery, or payment settlement. A catalog request checks a real public data path.
+The legacy API health route confirms that Express responds; it does not certify database access, email delivery, or payment settlement. The readiness route checks the current required Supabase schema state. A catalog request checks a real public data path.
 
 ### API sessions and CSRF
 
@@ -527,6 +528,42 @@ npm --prefix admin start -- --port 3001
 
 `next start` requires a successful build of that application. The API runs JavaScript directly and has no compilation step. Production hosting must manage all three services or deploy them independently; no deployment orchestrator is configured here.
 
+### Render API service
+
+Deploy only the Express API to Render; the storefront and admin remain separate Next.js deployments.
+
+In the Render Web Service settings, use:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `server` |
+| Runtime | Node, version 22 or newer |
+| Build Command | `npm ci` |
+| Start Command | `npm start` |
+| Health Check Path | `/health/ready` |
+| `NODE_ENV` | `production` |
+| `TRUST_PROXY` | `1` (the application default for one Render proxy hop) |
+
+Leave `PORT` unset. Render supplies it; the API binds that port on `0.0.0.0`. The process starts listening before checking Supabase. Render should route application traffic only after `/health/ready` returns `200`; it returns `503` while the database or required schema is unavailable. `/health/live` remains `200` while the process itself is alive. The existing `/api/v1/health` endpoint is retained for application compatibility.
+
+Set these on the Render API service, using the existing Supabase project and the exact deployed frontend origins:
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase REST access; keep the service role key server-only. |
+| `SUPABASE_JWT_SECRET` | Signs short-lived database JWTs for owner-scoped requests. |
+| `JWT_SECRET`, `CSRF_SECRET` | Application sessions and CSRF protection. Use distinct high-entropy values. |
+| `CLIENT_URL`, `ADMIN_URL` | Exact HTTPS origins of the customer and admin Next apps, without paths or trailing slashes. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe configuration for the selected test or live mode. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM` | Email delivery. Configure a provider and port reachable from the selected Render plan. |
+| `SUPABASE_REQUEST_TIMEOUT_MS` | Optional Supabase request deadline; default `25000`, maximum `60000`. |
+
+`REDIS_URL` is optional for a single API process. Omit it when no shared Redis is configured. Do not add a periodic external ping to keep a Free instance awake. Render Free services sleep after 15 minutes without inbound traffic and can take about a minute to start again. The customer and admin apps retry transient read failures with bounded exponential backoff, show a reconnecting state, and provide a manual retry if the service remains unavailable. Mutations are not automatically replayed.
+
+In both Vercel projects, set `API_BACKEND_URL` to the Render API origin (for example, `https://<your-api-service>.onrender.com`) in the build environment, then redeploy each frontend. Next.js uses this server-side origin for its `/api/v1/*` rewrite; the browser continues to call its same-origin proxy so authentication and CSRF cookies retain their current behavior.
+
+After deployment, check `https://<your-api-service>.onrender.com/health/live` for process liveness and `/health/ready` for database/schema readiness. Confirm the Render health check is green, then check the Render logs for `HTTP listener bound`, `Background recovery workers started`, and the absence of repeated `Supabase readiness check failed` events. If readiness stays at `503`, inspect the logged table/column and status code; apply the existing migrations in order rather than changing application credentials blindly.
+
 Deployment requirements:
 
 - Keep backend secrets in the server's runtime environment. Inject `API_BACKEND_URL` into the frontend build/configuration environment; it must be reachable from the Next server.
@@ -617,7 +654,7 @@ npm --prefix admin run
 | Both Next apps want port 3000 | Pass `-- --port 3001` to the admin command explicitly. |
 | Production start cannot find a build | Run that package's build first; for a storefront preview, use the same `FORGE_PREVIEW` setting for build and start. |
 | Login/refresh or other writes return `CSRF_INVALID` | Keep the CSRF token and bound cookies together; use the same hostname and current token after session rotation. For a manual API client, retain its web session. |
-| API startup requires recovery/outbox/deadline schema | Apply the October 8 and October 9 migrations to the intended database and verify PostgREST schema visibility before restarting. |
+| Render readiness stays at `503` | Inspect the API readiness log for the failing Supabase table/column and code. Transient network errors retry automatically; missing schema still requires applying the relevant October 8 and October 9 migrations. |
 | Login/refresh rejects an old session after this update | Sign in again; untyped legacy JWTs are intentionally rejected. |
 | Redis prevents startup or requests return rate-limit 503 | Restore store availability and restart the API after a connection deadline closes the client. Correct `REDIS_URL`, or omit it for a single local API process. Do not fall back to memory across replicas. |
 | Production browser origin is rejected | Match `CLIENT_URL`/`ADMIN_URL` to the exact scheme, host, and port; restart the API after changing them. |

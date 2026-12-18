@@ -11,7 +11,8 @@ describe('Supabase identity bridge', () => {
   it('ignores unverified bearer tokens, body identities and req.user', () => {
     const client = getSupabaseClient({ headers: { authorization: 'Bearer forged' }, user: { id }, body: { id } });
     expect(client.key).toBe('test-anon-key');
-    expect(client.options.global).toBeUndefined();
+    expect(client.options.global.headers).toBeUndefined();
+    expect(client.options.global.fetch).toBeTypeOf('function');
   });
   it('maps only the middleware-bound identity to a short-lived authenticated JWT', () => {
     const req = { headers: { authorization: 'Bearer application-jwt' }, user: { id, role: 'admin' } };
@@ -24,7 +25,7 @@ describe('Supabase identity bridge', () => {
     expect(claims.role).toBe('authenticated');
     expect(claims.exp - claims.iat).toBe(60);
     expect(claims).not.toHaveProperty('password');
-    expect(getSupabaseClient({ ...req }).options.global).toBeUndefined();
+    expect(getSupabaseClient({ ...req }).options.global.headers).toBeUndefined();
   });
   it('fails closed without signing configuration and rejects invalid subject IDs', () => {
     const req = {}; bindDatabaseIdentity(req, id);

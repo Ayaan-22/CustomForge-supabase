@@ -41,6 +41,7 @@ import { csrfProtection } from "./middleware/csrfMiddleware.js";
 import { shouldMountDevRoutes } from "./middleware/devOnly.js";
 import { requestContextMiddleware } from "./utils/requestContext.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
+import { getRuntimeReadiness } from "./config/runtimeReadiness.js";
 
 dotenv.config({ path: "./config/config.env" });
 validateSecurityConfiguration();
@@ -124,6 +125,27 @@ export function createApp() {
   app.use((req, res, next) => {
     if (req.requestId) res.setHeader("X-Request-ID", req.requestId);
     next();
+  });
+
+  // Liveness is independent of Supabase so Render can distinguish a running
+  // process from one that is not yet ready to serve application requests.
+  app.get("/health/live", (req, res) => {
+    res.status(200).json({
+      status: "alive",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+      requestId: req.requestId,
+    });
+  });
+
+  app.get("/health/ready", (req, res) => {
+    const state = getRuntimeReadiness();
+    res.status(state.ready ? 200 : 503).json({
+      status: state.ready ? "ready" : "not_ready",
+      database: state.database,
+      checkedAt: state.checkedAt,
+      requestId: req.requestId,
+    });
   });
 
   app.use((req, res, next) => {
