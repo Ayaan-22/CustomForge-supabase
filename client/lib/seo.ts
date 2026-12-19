@@ -2,8 +2,8 @@ import type { Product } from "@/lib/types";
 
 export const SITE_NAME = "CustomForge";
 export const SITE_DESCRIPTION =
-  "Shop custom gaming PCs, graphics cards, processors, motherboards, and esports peripherals. Build your dream rig with compatibility guidance at CustomForge.";
-export const DEFAULT_OG_IMAGE = "/custom-gaming-pc-hero-image.jpg";
+  "Shop custom gaming PCs, PC components and esports gear at CustomForge. Compare hardware, check build compatibility and create your next gaming setup.";
+export const DEFAULT_OG_IMAGE = "/customforge-social.jpg";
 
 export function getSiteUrl(): string {
   const raw =
@@ -12,10 +12,23 @@ export function getSiteUrl(): string {
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined) ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ||
-    "http://localhost:3000";
+    (process.env.NODE_ENV !== "production" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : undefined) ||
+    (process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined);
 
-  return raw.replace(/\/+$/, "");
+  if (!raw) {
+    throw new Error(
+      "Set NEXT_PUBLIC_SITE_URL to the production HTTPS origin before building the storefront.",
+    );
+  }
+
+  const url = new URL(raw);
+  if (process.env.NODE_ENV === "production" && url.protocol !== "https:") {
+    throw new Error("The production site URL must use HTTPS.");
+  }
+
+  return url.origin;
 }
 
 export function getBackendOrigin(): string {

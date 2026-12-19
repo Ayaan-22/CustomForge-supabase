@@ -36,7 +36,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${SITE_NAME} - Gaming PC & Accessories`,
+    default: `${SITE_NAME}: Custom Gaming PCs, Parts & Accessories`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} - Gaming PC & Accessories`,
+    title: `${SITE_NAME}: Custom Gaming PCs, Parts & Accessories`,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} - Gaming PC & Accessories`,
+    title: `${SITE_NAME}: Custom Gaming PCs, Parts & Accessories`,
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },

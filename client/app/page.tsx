@@ -30,7 +30,7 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} - Custom Gaming PCs, Components & Peripherals`,
+  title: `${SITE_NAME}: Custom Gaming PCs, Parts & Accessories`,
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
