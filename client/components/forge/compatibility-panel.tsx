@@ -56,17 +56,14 @@ export function CompatibilityPanel({ product }: { product: Product }) {
   );
   if (!slot) return null;
   const checks = checkCompatibility({ ...build, [slot]: product });
+  if (!Object.values(build).some(Boolean)) return null;
   return (
     <section className="forge-compatibility">
       <h3>
         <Wrench size={17} />
-        Will it fit your build?
+        Your saved build
       </h3>
-      <p>
-        {Object.values(build).filter(Boolean).length
-          ? "Checking this part against your saved PC builder selections."
-          : "Choose components in the PC builder to check them against this part."}
-      </p>
+      <p>Checking this part against your saved PC builder selections.</p>
       <CompatibilityResults checks={checks} />
       <p>
         BIOS support, connectors and physical clearances need manufacturer

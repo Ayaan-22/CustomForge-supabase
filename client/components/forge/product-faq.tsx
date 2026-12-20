@@ -1,40 +1,58 @@
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import type { Product } from "@/lib/types";
+import { getProductStory } from "@/lib/product-depth";
+import { listedWarranty } from "./product-story";
 
 export function ProductFAQ({ product }: { product: Product }) {
-  const questions = [
-    [
-      "How do I know this works with my setup?",
-      "Use the PC builder to check available socket, memory, cooling, power and clearance metadata. Always verify BIOS support, connectors and fit with the manufacturer before purchasing.",
-    ],
-    [
-      "What warranty is listed for this product?",
-      product.warranty ||
-        "No warranty information is listed. Confirm the terms before purchasing.",
-    ],
-    [
-      "How can I follow my order?",
-      "After checkout, open your order history to see payment confirmation, shipping status and your printable invoice.",
-    ],
-  ];
+  const warranty = listedWarranty(product);
   return (
-    <section className="forge-product-story">
-      <p className="forge-eyebrow">BEFORE YOU UPGRADE</p>
-      <h2>Good questions. Clear answers.</h2>
-      {questions.map(([question, answer]) => (
-        <details key={question} className="border-b border-border py-2">
-          <summary className="flex min-h-11 items-center justify-between gap-4 text-sm font-medium">
-            {question}
-            <ChevronDown size={15} />
-          </summary>
-          <p className="pb-3 pt-2 text-xs leading-7 text-muted-foreground">
-            {answer}
-          </p>
-        </details>
-      ))}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Store guidance. Community Q&A submissions are not available yet.
-      </p>
-    </section>
+    <div className="gutter">
+      <section className="block qa line" id="questions">
+        <div>
+          <h2 className="display">Store guide.</h2>
+          <p className="note">Setup, orders and warranty.</p>
+        </div>
+        <div>
+          <details open>
+            <summary>What should I check before installing?</summary>
+            <p>
+              {getProductStory(product).setup} Follow the installation guide for
+              your model.
+            </p>
+          </details>
+          <details id="support">
+            <summary>What does the warranty cover?</summary>
+            <p>
+              {warranty ? (
+                <>
+                  <strong>{warranty}</strong>. Confirm coverage, exclusions and
+                  the claim process before purchasing.
+                </>
+              ) : (
+                "Warranty terms have not been published for this product. Confirm coverage with the seller before purchasing."
+              )}
+            </p>
+          </details>
+          <details>
+            <summary>How can I track my order?</summary>
+            <p>
+              Open{" "}
+              <Link className="under" href="/orders">
+                Order history
+              </Link>{" "}
+              to see payment confirmation, shipping status and your printable
+              invoice.
+            </p>
+          </details>
+          <details>
+            <summary>How do payments work?</summary>
+            <p>
+              Stripe processes card payments at checkout. Review the total and
+              delivery address before confirming your order.
+            </p>
+          </details>
+        </div>
+      </section>
+    </div>
   );
 }

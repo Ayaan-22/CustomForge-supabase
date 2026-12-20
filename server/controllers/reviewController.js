@@ -141,19 +141,20 @@ export const getProductReviews = asyncHandler(async (req, res, next) => {
   }
 
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-  const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
+  const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 20, 100));
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
-  const {
-    data: reviews,
-    error,
-    count,
-  } = await supabase
+  let query = supabase
     .from("storefront_reviews")
     .select(REVIEW_FIELDS, { count: "exact" })
-    .eq("product_id", productId)
+    .eq("product_id", productId);
+  if (req.query.sort === "highest" || req.query.sort === "lowest") {
+    query = query.order("rating", { ascending: req.query.sort === "lowest" });
+  }
+  const { data: reviews, error, count } = await query
     .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
     .range(from, to);
 
   if (error) {
@@ -165,6 +166,7 @@ export const getProductReviews = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     success: true,
     count: count ?? mappedReviews.length,
+    limit,
     page,
     results: mappedReviews.length,
     data: mappedReviews,

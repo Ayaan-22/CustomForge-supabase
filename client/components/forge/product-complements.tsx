@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, Info, RefreshCw } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import { ProductImage } from "./product-image";
+import { useCart } from "@/hooks/use-cart";
+import { announceCartAddition } from "./mini-cart";
+import { availableUnits, displayMoney, salePrice } from "@/lib/product-detail";
+
 import { ProductService } from "@/services/product-service";
 import { requireSuccess } from "@/lib/query-result";
 import {
@@ -63,77 +66,217 @@ export function ProductComplements({ product }: { product: Product }) {
             .slice(0, 2);
         }),
       );
-      return results.flat();
+      // Give each complementary category a spot before showing a second item.
+      return [0, 1].flatMap((i) =>
+        results.flatMap((group) => (group[i] ? [group[i]] : [])),
+      );
     },
   });
   if (!supported) return null;
+
   return (
-    <section
-      ref={section}
-      className="forge-section forge-complements"
-      id="pairs"
-    >
-      <div className="forge-section-heading">
-        <div>
-          <p className="forge-eyebrow">PLAN THE REST OF YOUR SETUP</p>
-          <h2>Pairs to explore.</h2>
-        </div>
-        <Link href="/pc-builder" className="forge-text-link">
-          Plan a build <ArrowRight size={16} />
-        </Link>
-      </div>
-      <p className="forge-complements-intro">
-        Complementary categories, selected from the live catalog. Listed matches
-        cover specific published fields; verify the complete setup before
-        purchasing.
-      </p>
+    <section className="bundle gutter" id="pairs" ref={section}>
+      <h2 className="display">Complete your setup.</h2>
       {!visible || query.isLoading ? (
-        <div
-          className="forge-complement-grid"
-          aria-busy="true"
-          aria-label="Loading complementary products"
-        >
-          {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="h-80 rounded-lg" />
-          ))}
+        <div className="bundle-loading animate-pulse" role="status">
+          Finding matching gear…
         </div>
       ) : query.isError ? (
-        <div className="forge-complements-empty" role="status">
-          <Info />
-          <p>Complementary products could not be loaded.</p>
-          <Button variant="outline" onClick={() => query.refetch()}>
-            <RefreshCw size={15} /> Retry
-          </Button>
-        </div>
+        <p role="alert">
+          Couldn’t load accessories.{" "}
+          <button className="under" onClick={() => query.refetch()}>
+            Retry
+          </button>
+        </p>
       ) : !query.data?.length ? (
-        <div className="forge-complements-empty">
-          <Info />
-          <p>
-            No suitable complementary listings were found in this catalog
-            selection. Use the builder or compare specifications to continue
-            planning.
-          </p>
-        </div>
+        <p>
+          No matching extras available.{" "}
+          <Link className="under" href="/pc-builder">
+            Plan a build <ArrowRight />
+          </Link>
+        </p>
       ) : (
-        <div className="forge-complement-grid">
-          {query.data.map((item) => (
-            <div key={item.product.id} className="forge-complement-item">
-              <ProductCard product={item.product} />
-              <div className="forge-complement-reason">
+        <Selection product={product} options={query.data} />
+      )}
+    </section>
+  );
+}
+
+type Option = NonNullable<ReturnType<typeof describeComplement>>;
+
+function Selection({
+  product,
+  options,
+}: {
+  product: Product;
+  options: Option[];
+}) {
+  const { items, addToCart, isPending, isLoading, error } = useCart();
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
+  const [details, setDetails] = useState(false);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [notice, setNotice] = useState("");
+  const selection = [
+    product,
+    ...options
+      .filter((o) => chosen.includes(o.product.id))
+      .map((o) => o.product),
+  ];
+  const remaining = selection.filter((p) => !completed.includes(p.id));
+  const unavailable = remaining.find((p) => !availableUnits(p, items));
+  const locked = busy || isPending() || isLoading;
+  async function add() {
+    if (locked || unavailable || error) return;
+    setBusy(true);
+    const added = [...completed];
+    try {
+      for (const p of remaining) {
+        await addToCart(p);
+        added.push(p.id);
+      }
+      setCompleted([]);
+      setNotice("");
+      setChosen([]);
+      announceCartAddition();
+    } catch {
+      setCompleted(added);
+      setNotice(
+        added.length
+          ? added.length +
+              " added. Review your bag before retrying the remaining items."
+          : "Couldn’t add your selection. Check your bag and retry.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <p>
+        Pick the extras you need for your {product.name}. Confirm compatibility
+        before buying.
+      </p>
+      <div className="additions">
+        {options.map(({ product: p }, i) =>
+          i >= 3 && !more && !chosen.includes(p.id) ? null : (
+            <div className="addition" key={p.id}>
+              <Link href={"/products/" + p.id}>
+                <ProductImage
+                  src={p.images[0] || "/gaming-component.jpg"}
+                  width={120}
+                  height={120}
+                  alt=""
+                />
                 <span>
-                  {item.needsVerification ? (
-                    <Info size={14} />
-                  ) : (
-                    <CheckCircle2 size={14} />
-                  )}
-                  {item.status}
+                  <b>{p.name}</b>
+                  {displayMoney(salePrice(p))}
                 </span>
-                <p>{item.reason}</p>
-              </div>
+              </Link>
+              <label>
+                <input
+                  type="checkbox"
+                  aria-label={"Include " + p.name}
+                  checked={chosen.includes(p.id)}
+                  disabled={locked || completed.includes(p.id)}
+                  onChange={() => {
+                    setChosen((prev) =>
+                      prev.includes(p.id)
+                        ? prev.filter((id) => id !== p.id)
+                        : [...prev, p.id],
+                    );
+                    setNotice("");
+                  }}
+                />
+              </label>
+            </div>
+          ),
+        )}
+      </div>
+      <div className="row split sum">
+        <div className="row">
+          <strong aria-live="polite">
+            {displayMoney(remaining.reduce((sum, p) => sum + salePrice(p), 0))}
+          </strong>
+          <span>
+            {remaining.length} {remaining.length === 1 ? "item" : "items"}
+            {completed.length ? " left" : ""}
+          </span>
+        </div>
+        {completed.length > 0 && (
+          <button
+            className="under"
+            disabled={busy}
+            onClick={() => {
+              setChosen([]);
+              setCompleted([]);
+              setNotice("");
+            }}
+          >
+            Reset selection
+          </button>
+        )}
+        <button
+          className="black"
+          onClick={add}
+          disabled={locked || !!unavailable || !!error || !remaining.length}
+        >
+          <ShoppingBag />
+          {busy
+            ? "Adding…"
+            : completed.length
+              ? "Add remaining items"
+              : "Add selection to bag"}
+        </button>
+      </div>
+      {notice && (
+        <p role="status">
+          {notice}{" "}
+          <Link className="under" href="/cart">
+            Check bag
+          </Link>
+        </p>
+      )}
+      {(unavailable || error) && (
+        <p role="status">
+          {error
+            ? "Cart unavailable."
+            : unavailable!.name + " has no more units available."}{" "}
+          <Link className="under" href="/cart">
+            Review bag
+          </Link>
+        </p>
+      )}
+      <div className="extra-actions">
+        {options.length > 3 && (
+          <button
+            className="under"
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
+          >
+            {more ? "Show fewer" : "All " + options.length + " options"}
+          </button>
+        )}
+        <button
+          className="under"
+          aria-expanded={details}
+          onClick={() => setDetails(!details)}
+        >
+          {details ? "Hide product details" : "Explore individual products"}
+        </button>
+      </div>
+      {details && (
+        <div className="individual">
+          {options.map((item) => (
+            <div key={item.product.id}>
+              <ProductCard product={item.product} />
+              <b>{item.status}</b>
+              <p>{item.reason}</p>
             </div>
           ))}
         </div>
       )}
-    </section>
+    </>
   );
 }

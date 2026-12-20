@@ -34,6 +34,17 @@ const millimeters = (value: string) => {
   return Number.isFinite(amount) && amount > 0 ? amount : 0;
 };
 
+export function gpuLengthMm(product: Product) {
+  return millimeters(
+    spec(product, [
+      "length",
+      "gpu length",
+      "card length",
+      "graphics card length",
+    ]),
+  );
+}
+
 // Deliberately conservative: missing catalog metadata is "unknown", never a pass.
 // This checks advertised specifications, not BIOS support or mechanical assembly.
 export function checkCompatibility(build: Build): CompatibilityCheck[] {
@@ -115,7 +126,7 @@ export function checkCompatibility(build: Build): CompatibilityCheck[] {
     });
   }
   if (build.Case && build.GPU) {
-    const length = millimeters(spec(build.GPU, ["length", "gpu length"]));
+    const length = gpuLengthMm(build.GPU);
     const clearance = millimeters(
       spec(build.Case, [
         "max gpu length",

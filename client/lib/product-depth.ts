@@ -265,7 +265,7 @@ const slots: Partial<Record<ProductProfile, BuildSlot>> = {
   case: "Case",
 };
 const complements: Record<ProductProfile, ProductProfile[]> = {
-  gpu: ["monitor", "case"],
+  gpu: ["monitor", "psu", "case"],
   cpu: ["motherboard", "cooler"],
   motherboard: ["cpu", "ram"],
   ram: ["motherboard", "storage"],
@@ -280,6 +280,25 @@ const complements: Record<ProductProfile, ProductProfile[]> = {
   pc: ["monitor", "keyboard"],
 };
 
+// Only a published system recommendation can justify suggesting a PSU.
+// GPU board power alone doesn't include the rest of the system.
+function listedWatts(product: Product, labels: string[]) {
+  const value = product.specifications?.find(({ key }) =>
+    labels.includes(normalize(key)),
+  )?.value;
+  return Number(value?.trim().match(/^(\d+)\s*(?:w|watts?)$/i)?.[1]) || 0;
+}
+function recommendedSupply(product: Product) {
+  return listedWatts(product, [
+    "recommendedpsu",
+    "recommendedpowersupply",
+    "recommendedsystempower",
+    "minimumpsu",
+    "minimumpowersupply",
+    "suggestedpsu",
+  ]);
+}
+
 export function getComplementCategories(
   product: Product,
   categories: string[],
@@ -287,6 +306,7 @@ export function getComplementCategories(
   const profile = getProductProfile(product);
   if (!profile) return [];
   return complements[profile].flatMap((target) => {
+    if (target === "psu" && !recommendedSupply(product)) return [];
     // Resolve real catalog names, preserving distinct categories such as PSU / Power Supply.
     const category = categories.find((name) =>
       aliases[target].some((alias) => normalize(name) === normalize(alias)),
@@ -296,6 +316,7 @@ export function getComplementCategories(
 }
 
 const complementReasons: Partial<Record<ProductProfile, string>> = {
+  psu: "Check the wattage, power connectors and case clearance for your full build.",
   monitor:
     "Complete the display side of your setup. Verify ports, resolution and refresh support.",
   case: "Plan your component space. Verify dimensions, mounting support and cooling clearance.",
@@ -329,6 +350,16 @@ export function describeComplement(source: Product, candidate: Product) {
     candidate.stock === 0
   )
     return null;
+  if (targetProfile === "psu") {
+    const required = recommendedSupply(source);
+    const output = listedWatts(candidate, [
+      "wattage",
+      "power",
+      "output",
+      "ratedpower",
+    ]);
+    if (!required || output < required) return null;
+  }
   const sourceSlot = slots[sourceProfile],
     targetSlot = slots[targetProfile];
   const checks =

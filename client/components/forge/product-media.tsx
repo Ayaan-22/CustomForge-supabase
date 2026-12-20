@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { ProductImage as Image } from "@/components/forge/product-image";
 import {
-  ZoomIn,
+  Expand,
   Minus,
   Plus,
   ChevronLeft,
@@ -20,14 +20,16 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { galleryViews } from "@/lib/product-detail";
 import { PRODUCT_MEDIA } from "@/lib/product-media";
 import type { Product } from "@/lib/types";
 
 export function ProductMedia({ product }: { product: Product }) {
-  const images = product.images.length
-    ? product.images
-    : ["/gaming-component.jpg"];
-  const [active, setActive] = useState(0);
+  const views = galleryViews(product.images);
+  const [index, setIndex] = useState(0);
+  const active = index % views.length;
+  const view = views[active];
+  const [large, setLarge] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [scale, setScale] = useState(1);
   const [mode, setMode] = useState<"image" | "video" | "spin">("image");
@@ -35,12 +37,40 @@ export function ProductMedia({ product }: { product: Product }) {
   const [mediaError, setMediaError] = useState(false);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const media = PRODUCT_MEDIA[product.sku];
-  const step = (direction: number) => {
-    setActive((index) => (index + direction + images.length) % images.length);
+
+  const select = (i: number) => {
+    setIndex(i);
+    setMode("image");
     setScale(1);
+    setLarge(false);
   };
+  const step = (n: number) =>
+    select((active + n + views.length) % views.length);
+  const thumbs = views.map((v, i) => (
+    <button
+      key={i}
+      type="button"
+      data-photo={i}
+      aria-pressed={mode === "image" && i === active}
+      aria-label={"Show " + v.name}
+      onClick={() => select(i)}
+    >
+      <span className="lens">
+        <Image
+          src={v.src}
+          alt=""
+          fill
+          sizes="110px"
+          style={{
+            transform: "scale(" + v.scale + ")",
+            transformOrigin: v.origin,
+          }}
+        />
+      </span>
+    </button>
+  ));
   const imageKeys = (event: React.KeyboardEvent) => {
-    if (mode !== "image" || images.length < 2) return;
+    if (mode !== "image" || views.length < 2) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
       step(event.key === "ArrowRight" ? 1 : -1);
@@ -48,13 +78,16 @@ export function ProductMedia({ product }: { product: Product }) {
   };
   return (
     <Dialog open={zoom} onOpenChange={setZoom}>
-      <div className="forge-product-gallery">
+      <div className="gallery">
         <div
-          className="forge-gallery-stage"
+          className="stage"
           role="region"
           aria-label={`${product.name} media gallery`}
-          tabIndex={mode === "image" && images.length > 1 ? 0 : undefined}
-          onKeyDown={imageKeys}
+          tabIndex={mode === "image" && views.length > 1 ? 0 : undefined}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setLarge(false);
+            imageKeys(e);
+          }}
           onTouchStart={(event) => {
             const touch = event.touches[0];
             touchOrigin.current = touch
@@ -65,7 +98,7 @@ export function ProductMedia({ product }: { product: Product }) {
             const touch = event.changedTouches[0],
               origin = touchOrigin.current;
             touchOrigin.current = null;
-            if (!touch || !origin || mode !== "image" || images.length < 2)
+            if (!touch || !origin || mode !== "image" || views.length < 2)
               return;
             const horizontal = touch.clientX - origin.x,
               vertical = touch.clientY - origin.y;
@@ -79,108 +112,111 @@ export function ProductMedia({ product }: { product: Product }) {
           {mode === "video" && media?.video ? (
             <video
               src={media.video}
-              poster={images[0]}
+              poster={views[0].src}
               controls
               playsInline
               preload="none"
-              aria-label={`${product.name} product video`}
+              aria-label={product.name + " product video"}
               onError={() => {
                 setMediaError(true);
-                setMode("image");
+                select(0);
               }}
               className="h-full w-full object-contain"
             />
-          ) : (
+          ) : mode === "spin" && media?.spinFrames?.length ? (
             <Image
-              src={
-                mode === "spin" && media?.spinFrames?.length
-                  ? media.spinFrames[frame]
-                  : images[active]
-              }
-              alt={
-                mode === "spin"
-                  ? `${product.name}, rotation frame ${frame + 1}`
-                  : `${product.name}, view ${active + 1} of ${images.length}`
-              }
+              src={media.spinFrames[frame]}
+              alt={product.name + ", rotation frame " + (frame + 1)}
               fill
-              priority={active === 0 && mode === "image"}
-              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 90vw, 55vw"
-              onError={
-                mode === "spin"
-                  ? () => {
-                      setMediaError(true);
-                      setMode("image");
-                    }
-                  : undefined
-              }
+              sizes="55vw"
+              className="object-contain"
+              onError={() => {
+                setMediaError(true);
+                select(0);
+              }}
             />
-          )}
-          {mode === "image" && (
+          ) : (
             <>
-              <span className="forge-gallery-count" aria-hidden="true">
-                {String(active + 1).padStart(2, "0")} /{" "}
-                {String(images.length).padStart(2, "0")}
-              </span>
+              <button
+                className={"lens" + (large ? " big" : "")}
+                aria-pressed={large}
+                aria-label={"Zoom " + product.name}
+                onClick={() => setLarge(!large)}
+                onPointerMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty(
+                    "--focus",
+                    (100 * (e.clientX - rect.left)) / rect.width +
+                      "% " +
+                      (100 * (e.clientY - rect.top)) / rect.height +
+                      "%",
+                  );
+                }}
+              >
+                <Image
+                  key={active}
+                  src={view.src}
+                  alt={product.name + ", " + view.name}
+                  fill
+                  priority={active === 0}
+                  sizes="(max-width:680px) 100vw, 55vw"
+                  className="pop"
+                  style={{
+                    transform: "scale(" + view.scale + ")",
+                    transformOrigin: large
+                      ? "var(--focus, center)"
+                      : view.origin,
+                  }}
+                />
+              </button>
+              {!!product.discountPercentage && active === 0 && (
+                <span className="tag">−{product.discountPercentage}%</span>
+              )}
               <DialogTrigger asChild>
-                <Button
-                  className="forge-gallery-zoom"
-                  variant="outline"
+                <button
+                  className="expand"
+                  aria-label="Expand photo"
                   onClick={() => setScale(1)}
-                  aria-label={`Zoom ${product.name}`}
                 >
-                  <ZoomIn size={16} /> Zoom
-                </Button>
+                  <Expand size={20} />
+                </button>
               </DialogTrigger>
+              <div className="photo-meta row split" aria-live="polite">
+                <span>{view.name}</span>
+                <strong>
+                  {String(active + 1).padStart(2, "0")} /{" "}
+                  {String(views.length).padStart(2, "0")}
+                </strong>
+              </div>
             </>
           )}
         </div>
-        <div className="forge-gallery-navigation">
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={images.length < 2 || mode !== "image"}
-            onClick={() => step(-1)}
-            aria-label="Previous gallery image"
-          >
-            <ChevronLeft />
-          </Button>
-          <p aria-live="polite" aria-atomic="true">
-            {mode === "image"
-              ? `Image ${active + 1} of ${images.length}`
-              : mode === "video"
-                ? "Product video"
-                : `360° view · frame ${frame + 1}`}
-          </p>
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={images.length < 2 || mode !== "image"}
-            onClick={() => step(1)}
-            aria-label="Next gallery image"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
         <div
-          className="forge-gallery-thumbs"
+          className="thumbs"
           role="group"
           aria-label="Choose product media"
+          onKeyDown={imageKeys}
         >
-          {images.map((src, index) => (
-            <button
-              key={`${src}-${index}`}
-              type="button"
-              onClick={() => {
-                setActive(index);
-                setMode("image");
-                setScale(1);
-              }}
-              aria-label={`View product image ${index + 1}`}
-              aria-pressed={mode === "image" && index === active}
-            >
-              <Image src={src} alt="" fill sizes="78px" />
-            </button>
-          ))}
+          {thumbs}
+          {views.length > 1 && (
+            <>
+              <button
+                className="direction"
+                data-step="-1"
+                onClick={() => step(-1)}
+                aria-label="Previous gallery image"
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                className="direction"
+                onClick={() => step(1)}
+                aria-label="Next gallery image"
+              >
+                <ChevronRight />
+              </button>
+            </>
+          )}
           {media?.video && (
             <Button
               variant="outline"
@@ -207,14 +243,9 @@ export function ProductMedia({ product }: { product: Product }) {
             </Button>
           )}
         </div>
-        {images.length > 1 && (
-          <p className="forge-gallery-help">
-            Use the arrows or swipe to explore. Focus the image and use your
-            keyboard arrow keys.
-          </p>
-        )}
+
         {mediaError && (
-          <p role="status" className="mt-3 text-xs text-muted-foreground">
+          <p role="status" className="mt-3 text-xs ">
             The configured media is unavailable. Browse the product images
             instead.
           </p>
@@ -233,6 +264,7 @@ export function ProductMedia({ product }: { product: Product }) {
           </label>
         )}
       </div>
+
       <DialogContent
         className="forge-gallery-dialog max-w-[95vw] sm:max-w-4xl"
         onKeyDown={imageKeys}
@@ -245,28 +277,34 @@ export function ProductMedia({ product }: { product: Product }) {
           </DialogDescription>
         </DialogHeader>
         <div
+          key={active}
           className="forge-gallery-zoom-stage"
           tabIndex={0}
           aria-label="Enlarged product image; scroll to pan when zoomed"
         >
           <div
-            className="relative min-h-full"
+            className="relative min-h-full overflow-hidden"
             style={{ width: `${scale * 100}%`, height: `${scale * 100}%` }}
           >
             <Image
-              src={images[active]}
-              alt={`${product.name}, enlarged view ${active + 1} of ${images.length}`}
+              src={view.src}
+              alt={`${product.name}, enlarged view ${active + 1} of ${views.length}`}
               fill
               sizes="90vw"
               className="object-contain"
+              style={{
+                transform: "scale(" + view.scale + ")",
+                transformOrigin: view.origin,
+              }}
             />
           </div>
         </div>
+        <div className="thumbs modal-thumbs">{thumbs}</div>
         <div className="forge-gallery-zoom-controls">
           <Button
             variant="outline"
             size="icon"
-            disabled={images.length === 1}
+            disabled={views.length === 1}
             onClick={() => step(-1)}
             aria-label="Previous product image"
           >
@@ -294,7 +332,7 @@ export function ProductMedia({ product }: { product: Product }) {
           <Button
             variant="outline"
             size="icon"
-            disabled={images.length === 1}
+            disabled={views.length === 1}
             onClick={() => step(1)}
             aria-label="Next product image"
           >
@@ -310,7 +348,7 @@ export function ProductMedia({ product }: { product: Product }) {
           </Button>
         </div>
         <p className="forge-gallery-help" aria-live="polite">
-          Image {active + 1} of {images.length}
+          Image {active + 1} of {views.length}
         </p>
       </DialogContent>
     </Dialog>

@@ -36,7 +36,7 @@ vi.mock("../../config/db.js", () => {
         }));
         return this;
       },
-      order(field) { call.order ??= field; call.orders = [...(call.orders || []),field]; return this; },
+      order(field, options) { call.order ??= field; call.orders = [...(call.orders || []),field]; call.ascending=[...(call.ascending || []),options?.ascending]; return this; },
       range(from, to) { start = from; end = to + 1; return this; },
       limit(limit) { end = limit; return this; },
       single() { single = true; return this; },
@@ -216,6 +216,17 @@ describe("anonymous catalog controllers", () => {
     expect((await fetch(`${base}/products?isActive=false&sort=internal_cost`)).status).toBe(200);
     expect(state.calls[0].filters).toContainEqual(["is_active", true]);
     expect(state.calls[0].order).toBe("created_at");
+  });
+  it.each([["highest",false],["lowest",true]])("sorts %s public ratings before paging",async (sort,ascending)=>{
+    const body=await (await fetch(`${base}/products/${id}/reviews?sort=${sort}&limit=2`)).json();
+    expect(body).toMatchObject({count:1,limit:2,page:1});
+    expect(state.calls[0]).toMatchObject({table:"storefront_reviews",orders:["rating","created_at","id"],ascending:[ascending,false,true]});
+    expect(JSON.stringify(body)).not.toContain("PRIVATE");
+  });
+  it("defaults unknown review sort keys to chronological order and bounds page size",async ()=>{
+    const body=await (await fetch(`${base}/products/${id}/reviews?sort=user_id&limit=-4`)).json();
+    expect(state.calls[0].orders).toEqual(["created_at","id"]);
+    expect(body.limit).toBe(1);
   });
   it("returns anonymous review authors without querying private users", async () => {
     const body = await (await fetch(`${base}/products/${id}`)).json();

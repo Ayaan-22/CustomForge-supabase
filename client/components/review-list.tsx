@@ -1,162 +1,187 @@
 "use client";
-
-import { useState } from "react";
-import { useProductReviews } from "@/hooks/use-reviews";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Star, AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, ChevronRight, ChevronLeft, Star } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useProductReviews } from "@/hooks/use-reviews";
+import type { Product } from "@/lib/types";
+import type { ReviewsQuery } from "@/services/review-service";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "./ui/dialog";
+import { MyProductReview } from "./my-product-review";
 
-type ReviewListProps = {
-  productId: string;
-};
-
-export function ReviewList({ productId }: ReviewListProps) {
-  const [page, setPage] = useState(1);
-  const { data, isLoading, error, refetch } = useProductReviews(productId, {
-    page,
-    limit: 20,
-  });
-  const reviews = data?.data;
-  const pages = Math.max(1, Math.ceil((data?.pagination?.total ?? 0) / 20));
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        {[...Array(3)].map((_, i) => (
-          <Card key={i}>
-            <CardContent className="p-4">
-              <Skeleton className="h-4 w-32 mb-2" />
-              <Skeleton className="h-4 w-full mb-2" />
-              <Skeleton className="h-16 w-full" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          Failed to load reviews.{" "}
-          <Button variant="outline" onClick={() => refetch()}>
-            Retry
-          </Button>
-        </AlertDescription>
-      </Alert>
-    );
-  }
-
-  if (!reviews || reviews.length === 0) {
-    return (
-      <p className="text-center text-muted-foreground py-8">
-        No reviews yet. Be the first to review this product!
-      </p>
-    );
-  }
-
+export function Stars({ value }: { value: number }) {
   return (
-    <div className="space-y-4">
-      <div className="rounded-lg border bg-card p-5">
-        <p className="forge-eyebrow">RATING BREAKDOWN / THIS PAGE</p>
-        <p className="my-3 text-xs text-muted-foreground">
-          Distribution of the {reviews.length} reviews shown below.
-        </p>
-        {[5, 4, 3, 2, 1].map((star) => {
-          const count = reviews.filter(
-            (r) => Math.round(r.rating) === star,
-          ).length;
-          return (
-            <div className="my-2 flex items-center gap-3 text-xs" key={star}>
-              <span className="w-10">{star} stars</span>
-              <div className="h-1.5 flex-1 rounded bg-muted">
-                <div
-                  className="h-full rounded bg-primary"
-                  style={{ width: `${(count / reviews.length) * 100}%` }}
-                />
-              </div>
-              <span className="w-6 text-right text-muted-foreground">
-                {count}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      {reviews.map((review) => {
-        return (
-          <Card key={review.id}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <div
-                      className="flex"
-                      role="img"
-                      aria-label={`${review.rating} out of 5 stars`}
-                    >
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={`h-4 w-4 ${
-                            star <= review.rating
-                              ? "fill-yellow-400 text-yellow-400"
-                              : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm font-medium">
-                      {review.userName || "Anonymous"}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {review.createdAt &&
-                        formatDistanceToNow(new Date(review.createdAt), {
-                          addSuffix: true,
-                        })}
-                    </span>
-                  </div>
+    <span
+      role="img"
+      aria-label={value.toFixed(1) + " out of 5 stars"}
+      className="stars"
+    >
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          fill={n <= Math.round(value) ? "currentColor" : "none"}
+          aria-hidden
+        />
+      ))}
+    </span>
+  );
+}
 
-                  {review.title && (
-                    <h4 className="font-semibold mb-1">{review.title}</h4>
-                  )}
-
-                  <p className="text-sm text-muted-foreground">
-                    {review.comment}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
-      {pages > 1 && (
-        <nav
-          aria-label="Review pages"
-          className="flex items-center justify-center gap-3"
+// Keep the public API's twenty-review batches and show two at a time.
+const batch = 20;
+const size = 2;
+export function ReviewList({ product }: { product: Product }) {
+  const [page, setPage] = useState(0);
+  const [sort, setSort] = useState<ReviewsQuery["sort"]>("recent");
+  const start = page * size;
+  const { data, isLoading, error, refetch } = useProductReviews(product.id, {
+    page: Math.floor(start / batch) + 1,
+    limit: batch,
+    sort,
+  });
+  const reviews = data?.data ?? [];
+  const total = data?.pagination?.total ?? reviews.length;
+  const pages = Math.max(1, Math.ceil(total / size));
+  useEffect(() => {
+    if (data && page >= pages) setPage(pages - 1);
+  }, [page, pages, data]);
+  const avg = product.ratings.average;
+  const offset = start % batch;
+  return (
+    <section className="gutter block" id="reviews">
+      <div className="row split reviews-head">
+        <h2 className="display">Player feedback.</h2>
+        <select
+          aria-label="Sort reviews"
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as ReviewsQuery["sort"]);
+            setPage(0);
+          }}
         >
-          <Button
-            variant="outline"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous reviews
-          </Button>
-          <span>
-            Page {page} of {pages}
-          </span>
-          <Button
-            variant="outline"
-            disabled={page >= pages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next reviews
-          </Button>
-        </nav>
-      )}
-    </div>
+          <option value="recent">Most recent</option>
+          <option value="highest">Highest rated</option>
+          <option value="lowest">Lowest rated</option>
+        </select>
+      </div>
+      <div className="feedback">
+        <div>
+          <div className="row">
+            <strong className="score">
+              {product.ratings.totalReviews ? avg.toFixed(1) : "–"}
+            </strong>
+            <div>
+              <Stars value={avg} />
+              <div>
+                {product.ratings.totalReviews}{" "}
+                {product.ratings.totalReviews === 1 ? "review" : "reviews"}
+              </div>
+            </div>
+          </div>
+          {total > reviews.length && (
+            <small>
+              Breakdown for reviews {start - offset + 1} to{" "}
+              {start - offset + reviews.length}
+            </small>
+          )}
+          {reviews.length > 0 && (
+            <div className="hist">
+              {[5, 4, 3, 2, 1].map((n) => {
+                const count = reviews.filter(
+                  (r) => Math.round(r.rating) === n,
+                ).length;
+                return (
+                  <div key={n}>
+                    <span>{n} ★</span>
+                    <i>
+                      <b
+                        style={{ width: (100 * count) / reviews.length + "%" }}
+                      />
+                    </i>
+                    <span>{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <Dialog>
+            <DialogTrigger asChild>
+              <button className="black">
+                Write a review <ArrowUpRight />
+              </button>
+            </DialogTrigger>
+            <DialogContent className="detail-review-dialog">
+              <DialogTitle>Your review</DialogTitle>
+              <DialogDescription>{product.name}</DialogDescription>
+              <MyProductReview productId={product.id} />
+            </DialogContent>
+          </Dialog>
+        </div>
+        <div aria-live="polite">
+          {isLoading ? (
+            <p role="status">Loading reviews…</p>
+          ) : error ? (
+            <p role="alert">
+              Couldn’t load reviews.{" "}
+              <button className="under" onClick={() => refetch()}>
+                Retry
+              </button>
+            </p>
+          ) : !total ? (
+            <p className="note">
+              No reviews yet. Be the first to review this product!
+            </p>
+          ) : (
+            reviews.slice(offset, offset + size).map((review) => (
+              <article className="review pop" key={review.id}>
+                <div className="row split">
+                  <Stars value={review.rating} />
+                  <small>
+                    {review.createdAt &&
+                      formatDistanceToNow(new Date(review.createdAt), {
+                        addSuffix: true,
+                      })}
+                  </small>
+                </div>
+                {review.title && <h3>{review.title}</h3>}
+                <p>{review.comment}</p>
+                <small>
+                  {review.userName || "Anonymous"}
+                  {review.verifiedPurchase ? " · Verified purchase" : ""}
+                </small>
+              </article>
+            ))
+          )}
+          {(pages > 1 || page > 0) && (
+            <nav aria-label="Review pages" className="row split review-buttons">
+              <span>
+                {isLoading ? "Loading…" : "Page " + (page + 1) + " of " + pages}
+              </span>
+              <div>
+                <button
+                  aria-label="Previous reviews"
+                  disabled={isLoading || !page}
+                  onClick={() => setPage(page - 1)}
+                >
+                  <ChevronLeft />
+                </button>
+                <button
+                  aria-label="Next reviews"
+                  disabled={isLoading || page >= pages - 1}
+                  onClick={() => setPage(page + 1)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+            </nav>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

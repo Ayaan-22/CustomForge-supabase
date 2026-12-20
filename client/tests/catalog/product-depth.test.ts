@@ -71,6 +71,19 @@ describe("product story and complementary setup guidance", () => {
     expect(getComplementCategories(product("GPU"), ["CPU"])).toEqual([]);
   });
 
+  it("requires a published system recommendation before suggesting a PSU for a GPU", () => {
+    const gpu = product("GPU", { "Board power": "250 W" });
+    const supply = product("PSU", { Wattage: "750 W" });
+    expect(getComplementCategories(gpu, ["PSU"])).toEqual([]);
+    expect(describeComplement(gpu, supply)).toBeNull();
+    const card = product("GPU", { "Recommended PSU": "650 W" });
+    expect(
+      describeComplement(card, product("PSU", { Output: "550 W" })),
+    ).toBeNull();
+    expect(describeComplement(card, product("PSU"))).toBeNull();
+    expect(describeComplement(card, supply)?.needsVerification).toBe(true);
+  });
+
   it("excludes known socket conflicts while explaining published matches", () => {
     const cpu = product("CPU", { Socket: "AM5" });
     expect(

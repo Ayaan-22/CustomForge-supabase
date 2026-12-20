@@ -10,6 +10,7 @@ export type AddReviewPayload = {
 export type UpdateReviewPayload = Partial<AddReviewPayload>;
 
 export type ReviewsQuery = {
+  sort?: "recent" | "highest" | "lowest";
   page?: number;
   limit?: number;
 };

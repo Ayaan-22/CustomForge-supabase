@@ -6,6 +6,7 @@ export interface Rating {
 }
 
 export interface Review {
+  verifiedPurchase?: boolean;
   isActive?: boolean;
   id: string;
   userId?: string;
