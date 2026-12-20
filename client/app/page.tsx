@@ -25,12 +25,13 @@ import { HeroScene, BuildStory } from "@/components/forge/hero-scene";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_TITLE,
   getSiteUrl,
   serializeJsonLd,
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME}: Custom Gaming PCs, Parts & Accessories`,
+  title: { absolute: SITE_TITLE },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
@@ -84,11 +85,13 @@ export default function HomePage() {
         name: SITE_NAME,
         url: siteUrl,
         logo: `${siteUrl}/forge-icon.svg`,
+        description: SITE_DESCRIPTION,
       },
       {
         "@type": "WebSite",
         name: SITE_NAME,
         url: siteUrl,
+        description: SITE_DESCRIPTION,
         potentialAction: {
           "@type": "SearchAction",
           target: {

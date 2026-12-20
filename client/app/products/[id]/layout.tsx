@@ -4,6 +4,8 @@ import {
   DEFAULT_OG_IMAGE,
   SITE_NAME,
   fetchPublicProduct,
+  fetchPublicProductResult,
+  formatMetaDescription,
   getSiteUrl,
   serializeJsonLd,
 } from "@/lib/seo";
@@ -19,19 +21,24 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = await fetchPublicProduct(id);
+  const result = await fetchPublicProductResult(id);
 
-  if (!product) {
+  if (result.status !== "ok") {
     return {
       title: "Product Details",
       alternates: { canonical: `/products/${encodeURIComponent(id)}` },
+      ...(result.status === "not_found"
+        ? { robots: { index: false, follow: false } }
+        : {}),
     };
   }
 
+  const product = result.product;
   const title = `${product.brand ? `${product.brand} ` : ""}${product.name}`;
-  const description =
-    product.description?.slice(0, 160) ||
-    `Shop ${title} at ${SITE_NAME}.`;
+  const description = formatMetaDescription(
+    product.description,
+    `Shop ${title} at ${SITE_NAME}.`,
+  );
   const image = product.images?.[0] || DEFAULT_OG_IMAGE;
   const url = `/products/${encodeURIComponent(product.id)}`;
 
@@ -41,6 +48,8 @@ export async function generateMetadata({
     alternates: { canonical: url },
     openGraph: {
       type: "website",
+      locale: "en_US",
+      siteName: SITE_NAME,
       title: `${title} | ${SITE_NAME}`,
       description,
       url,
@@ -73,6 +82,10 @@ export default async function ProductDetailLayout({ children, params }: Props) {
     typeof product.finalPrice === "number"
       ? product.finalPrice
       : product.originalPrice;
+
+  const productUrl = `${siteUrl}/products/${encodeURIComponent(product.id)}`;
+  const numericPrice = Number(price);
+  const hasValidPrice = Number.isFinite(numericPrice) && numericPrice >= 0;
 
   const availabilityUrl =
     product.availability === "Out of Stock"
@@ -107,13 +120,14 @@ export default async function ProductDetailLayout({ children, params }: Props) {
             "@type": "ListItem",
             position: 3,
             name: product.name,
-            item: `${siteUrl}/products/${encodeURIComponent(product.id)}`,
+            item: productUrl,
           },
         ],
       },
       {
         "@type": "Product",
         name: product.name,
+        url: productUrl,
         description: product.description,
         sku: product.sku,
         image: productImages,
@@ -123,12 +137,13 @@ export default async function ProductDetailLayout({ children, params }: Props) {
         category: product.category,
         offers: {
           "@type": "Offer",
-          url: `${siteUrl}/products/${encodeURIComponent(product.id)}`,
+          url: productUrl,
           priceCurrency: "USD",
-          price: Number(price).toFixed(2),
+          ...(hasValidPrice ? { price: numericPrice.toFixed(2) } : {}),
           availability: availabilityUrl,
+          itemCondition: "https://schema.org/NewCondition",
         },
-        ...(product.ratings?.totalReviews > 0
+        ...(product.ratings?.totalReviews > 0 && product.ratings?.average > 0
           ? {
               aggregateRating: {
                 "@type": "AggregateRating",

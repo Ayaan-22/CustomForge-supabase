@@ -3,6 +3,12 @@ import { fetchPublicProductsForSitemap, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
+function safeLastModified(value: string | undefined, fallback: Date): Date {
+  if (!value) return fallback;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const now = new Date();
@@ -38,12 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.6,
     },
-    {
-      url: `${siteUrl}/search`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
   ];
 
   const products = await fetchPublicProductsForSitemap();
@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((product) => Boolean(product?.id))
     .map((product) => ({
       url: `${siteUrl}/products/${encodeURIComponent(product.id)}`,
-      lastModified: product.updatedAt ? new Date(product.updatedAt) : now,
+      lastModified: safeLastModified(product.updatedAt, now),
       changeFrequency: "daily" as const,
       priority: 0.8,
     }));
