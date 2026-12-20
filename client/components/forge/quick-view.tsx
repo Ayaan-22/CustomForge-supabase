@@ -20,18 +20,19 @@ import { announceCartAddition } from "./mini-cart";
 export function QuickView({
   product,
   children,
-}: React.PropsWithChildren<{ product: Product }>) {
+  catalog = false,
+}: React.PropsWithChildren<{ product: Product; catalog?: boolean }>) {
   const [open, setOpen] = useState(false);
   const { addToCart, isPending } = useCart();
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
-          className="forge-quick-view"
+          className={catalog ? "peek" : "forge-quick-view"}
           aria-label={`Quick view ${product.name}`}
         >
-          <Eye size={13} />
-          Quick view
+          <Eye size={catalog ? 18 : 13} />
+          {!catalog && "Quick view"}
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">

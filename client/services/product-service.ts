@@ -8,6 +8,7 @@ export type ProductsQuery = {
   limit?: number;
   sort?: string;
   category?: string;
+  categories?: string;
   brand?: string;
   brands?: string;
   specs?: string;
@@ -27,6 +28,8 @@ export type CatalogFacets = {
   scope: string;
   reason: string | null;
   brands: { value: string; count: number }[];
+  categories?: { value: string; count: number }[];
+  features?: { value: string; count: number }[];
   specs: {
     key: string;
     label: string;

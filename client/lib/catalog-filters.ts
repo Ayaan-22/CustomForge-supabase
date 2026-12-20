@@ -1,6 +1,8 @@
 /** URL filters are independent of pagination, sorting, search and deals mode. */
 export const CATALOG_FILTER_KEYS = [
   "category",
+  "categories",
+  "collection",
   "brand",
   "brands",
   "specs",
@@ -30,8 +32,39 @@ export type CatalogFilterChip = {
   keys: string[];
   feature?: string;
   brand?: string;
+  category?: string;
   spec?: { field: string; value: string };
 };
+
+export function selectedCategories(params: URLSearchParams): string[] {
+  const category = params.get("category");
+  if (category && category !== "All") return [category];
+  try {
+    const list: unknown = JSON.parse(params.get("categories") || "[]");
+    return Array.isArray(list)
+      ? [
+          ...new Set(
+            list.filter(
+              (v): v is string => typeof v === "string" && !!v.trim(),
+            ),
+          ),
+        ]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setCategories(params: URLSearchParams, values: string[]) {
+  const next = new URLSearchParams(params);
+  next.delete("category");
+  next.delete("categories");
+  next.delete("specs");
+  if (values.length === 1) next.set("category", values[0]);
+  if (values.length > 1) next.set("categories", JSON.stringify(values));
+  next.set("page", "1");
+  return next;
+}
 
 export function readSelectedBrands(params: URLSearchParams): string[] {
   let brands: unknown = [];
@@ -190,6 +223,21 @@ export function catalogFilterChips(
   params: URLSearchParams,
 ): CatalogFilterChip[] {
   const chips: CatalogFilterChip[] = [];
+  if (params.has("categories")) {
+    for (const category of selectedCategories(params))
+      chips.push({
+        id: "category:" + category,
+        keys: ["categories"],
+        category,
+        label: category,
+      });
+    if (!selectedCategories(params).length)
+      chips.push({
+        id: "categories",
+        keys: ["categories"],
+        label: "Categories",
+      });
+  }
   for (const [key, prefix] of [
     ["category", "Category"],
     ["availability", "Stock"],
@@ -261,6 +309,11 @@ export function removeCatalogFilter(
   chip: CatalogFilterChip,
 ) {
   const next = new URLSearchParams(params);
+  if (chip.category)
+    return setCategories(
+      params,
+      selectedCategories(params).filter((value) => value !== chip.category),
+    );
   if (chip.brand) {
     const brands = readSelectedBrands(params).filter(
       (brand) => brand !== chip.brand,

@@ -1,433 +1,515 @@
 "use client";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  useState,
-  useEffect,
-  useId,
-  useRef,
-  useTransition,
-  useMemo,
-  type FormEvent,
-} from "react";
-import { SlidersHorizontal, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import {
-  applyCatalogDraft,
-  catalogHref,
-  clearCatalogFilters,
-  readCatalogDraft,
-  validateCatalogPrices,
-  validateCatalogSelections,
-} from "@/lib/catalog-filters";
-import { cn } from "@/lib/utils";
+
+import { useEffect, useId, useRef, useState } from "react";
+import * as Slider from "@radix-ui/react-slider";
+import { SlidersHorizontal, Star } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { ProductService } from "@/services/product-service";
 import { requireSuccess } from "@/lib/query-result";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  applyCatalogDraft,
+  readCatalogDraft,
+  selectedCategories,
+  setCategories,
+  validateCatalogPrices,
+  validateCatalogSelections,
+  type CatalogFilterDraft,
+} from "@/lib/catalog-filters";
+import { resetCatalog } from "@/lib/catalog-navigation";
+import { categoryEntry } from "@/components/forge/navigation-categories";
 
-export function FilterSidebar({
-  categories,
-  brands,
-  onApply,
-  variant = "sidebar",
-  dealsOnly = false,
+const order = [
+  "GPU",
+  "CPU",
+  "Keyboard",
+  "Monitor",
+  "Prebuilt PCs",
+  "RAM",
+  "Storage",
+  "Headset",
+  "Case",
+  "Motherboard",
+  "Cooler",
+  "Power Supply",
+];
+const rank = (name: string) =>
+  order.includes(name) ? order.indexOf(name) : order.length;
+
+function toggle(list: string[], value: string) {
+  return list.includes(value)
+    ? list.filter((item) => item !== value)
+    : [...list, value];
+}
+function Check({
+  label,
+  count,
+  checked,
+  onChange,
 }: {
+  label: React.ReactNode;
+  count?: number;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label>
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span>{label}</span>
+      {count !== undefined && <small>{count}</small>}
+    </label>
+  );
+}
+
+function Budget({
+  draft,
+  onChange,
+  formId,
+  onDone,
+}: {
+  draft: CatalogFilterDraft;
+  onChange: (draft: CatalogFilterDraft) => void;
+  formId?: string;
+  onDone?: () => void;
+}) {
+  const [min, setMin] = useState(draft.minPrice);
+  const [max, setMax] = useState(draft.maxPrice);
+  const [submitted, setSubmitted] = useState(false);
+  useEffect(() => {
+    setMin(draft.minPrice);
+    setMax(draft.maxPrice);
+    setSubmitted(false);
+  }, [draft.minPrice, draft.maxPrice]);
+  const low = useRef<HTMLInputElement>(null),
+    high = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const errors = validateCatalogPrices(min, max);
+  const ceiling = Math.max(
+    2500,
+    Math.ceil(
+      Math.max(Number(draft.maxPrice) || 0, Number(draft.minPrice) || 0) / 500,
+    ) * 500,
+  );
+  const price = (v: number) => String(Math.round(v * 100) / 100);
+  const numbers =
+    errors.minPrice || errors.maxPrice
+      ? [0, ceiling]
+      : [
+          Math.min(Number(min), ceiling),
+          Math.min(max ? Number(max) : ceiling, ceiling),
+        ];
+  function apply() {
+    setSubmitted(true);
+    if (errors.minPrice || errors.maxPrice) {
+      const field = (errors.minPrice ? low : high).current;
+      field?.closest("details")?.setAttribute("open", "");
+      field?.focus();
+      return;
+    }
+    if (changed) onChange({ ...draft, minPrice: min, maxPrice: max });
+    onDone?.();
+  }
+  const changed = min !== draft.minPrice || max !== draft.maxPrice;
+  return (
+    <details open>
+      <summary>Price range</summary>
+      <Slider.Root
+        className="range"
+        min={0}
+        max={ceiling}
+        step={0.01}
+        value={numbers}
+        onValueChange={([a, b]) => {
+          setMin(a ? price(a) : "");
+          setMax(b === ceiling ? "" : price(b));
+          setSubmitted(false);
+        }}
+        onValueCommit={([a, b]) =>
+          onChange({
+            ...draft,
+            minPrice: a ? price(a) : "",
+            maxPrice: b === ceiling ? "" : price(b),
+          })
+        }
+      >
+        <Slider.Track className="track">
+          <Slider.Range className="fill" />
+        </Slider.Track>
+        <Slider.Thumb className="thumb" aria-label="Minimum price slider" />
+        <Slider.Thumb className="thumb" aria-label="Maximum price slider" />
+      </Slider.Root>
+      <form
+        id={formId}
+        onSubmit={(e) => {
+          e.preventDefault();
+          apply();
+        }}
+        noValidate
+      >
+        <div className="row money">
+          <label>
+            $
+            <input
+              ref={low}
+              aria-label="Minimum price in dollars"
+              inputMode="decimal"
+              placeholder="0"
+              value={min}
+              aria-invalid={submitted && !!errors.minPrice}
+              aria-describedby={id}
+              onChange={(e) => setMin(e.target.value)}
+            />
+          </label>
+          <span>–</span>
+          <label>
+            $
+            <input
+              ref={high}
+              aria-label="Maximum price in dollars"
+              inputMode="decimal"
+              placeholder="Any"
+              value={max}
+              aria-invalid={submitted && !!errors.maxPrice}
+              aria-describedby={id}
+              onChange={(e) => setMax(e.target.value)}
+            />
+          </label>
+        </div>
+        <p id={id} role="alert">
+          {submitted && (errors.minPrice || errors.maxPrice)}
+        </p>
+        {changed && !onDone && (
+          <button type="submit" className="orange apply-price">
+            Apply price
+          </button>
+        )}
+      </form>
+    </details>
+  );
+}
+
+export type FilterProps = {
+  params: URLSearchParams;
+  facetParams: Record<string, string>;
   categories: string[];
   brands: string[];
-  onApply?: () => void;
-  variant?: "sidebar" | "drawer";
-  dealsOnly?: boolean;
-}) {
-  const router = useRouter();
-  const params = useSearchParams();
-  const pathname = usePathname();
-  const [draft, setDraft] = useState(() =>
-    readCatalogDraft(new URLSearchParams(params)),
-  );
-  const [submitted, setSubmitted] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const inputId = useId();
-  const minPriceRef = useRef<HTMLInputElement>(null);
-  const maxPriceRef = useRef<HTMLInputElement>(null);
-  const selectionErrorRef = useRef<HTMLParagraphElement>(null);
-  const selectionError = submitted
-    ? validateCatalogSelections(draft)
-    : undefined;
-  const priceErrors = submitted
-    ? validateCatalogPrices(draft.minPrice, draft.maxPrice)
-    : {};
-  const facetParams = useMemo(() => {
-    const next = new URLSearchParams(params);
-    next.delete("brand");
-    next.delete("brands");
-    next.delete("specs");
-    next.delete("page");
-    next.delete("limit");
-    next.delete("sort");
-    if (draft.category === "All") next.delete("category");
-    else next.set("category", draft.category);
-    if (dealsOnly) next.set("discounted", "true");
-    return Object.fromEntries(next);
-  }, [params, draft.category, dealsOnly]);
+  dealsOnly: boolean;
+  navigate: (params: URLSearchParams) => void;
+  onDone?: () => void;
+  formId?: string;
+};
+
+export function FilterSidebar({
+  params,
+  facetParams,
+  categories,
+  brands,
+  dealsOnly,
+  navigate,
+  onDone,
+  formId,
+}: FilterProps) {
+  const [allBrands, setAllBrands] = useState(false);
+  const [allCategories, setAllCategories] = useState(false);
+  const [error, setError] = useState("");
+  const [featureSearch, setFeatureSearch] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+  const draft = readCatalogDraft(params);
+  const selected = selectedCategories(params);
+  const features = (params.get("features") || "")
+    .split(",")
+    .map((f) => f.trim())
+    .filter(Boolean);
   const facets = useQuery({
     queryKey: ["products", "facets", facetParams],
     queryFn: () => ProductService.facets(facetParams).then(requireSuccess),
     staleTime: 30_000,
   });
-  const facetData = facets.data?.data;
+  const data = facets.data?.data;
+  const options = data?.available ? data : undefined;
   const brandOptions = [
     ...new Set([
-      ...(facetData?.available
-        ? facetData.brands.map((option) => option.value)
-        : brands),
       ...(draft.brands || []),
+      ...(options ? options.brands.map((b) => b.value) : brands),
     ]),
   ].sort((a, b) => a.localeCompare(b));
-  useEffect(() => {
-    setDraft(readCatalogDraft(new URLSearchParams(params)));
-    setSubmitted(false);
-  }, [params]);
-  function navigate(next: URLSearchParams) {
-    startTransition(() =>
-      router.push(catalogHref(pathname, next), { scroll: false }),
-    );
-    onApply?.();
-  }
-  function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitted(true);
-    const errors = validateCatalogPrices(draft.minPrice, draft.maxPrice);
-    if (errors.minPrice || errors.maxPrice) {
-      (errors.minPrice ? minPriceRef : maxPriceRef).current?.focus();
+  const categoryOptions = [...new Set([...categories, ...selected])].sort(
+    (a, b) => {
+      return rank(a) - rank(b) || a.localeCompare(b);
+    },
+  );
+  const featureOptions = [
+    ...new Set([...features, ...(options?.features || []).map((f) => f.value)]),
+  ];
+  const matchingFeatures = featureOptions.filter((name) =>
+    name
+      .replaceAll("_", " ")
+      .toLowerCase()
+      .includes(featureSearch.trim().toLowerCase()),
+  );
+  const ratingOptions = [
+    ...new Set(["4.8", "4.5", "4", "3", "2", "1", draft.minRating]),
+  ].filter((n) => n !== "0");
+  function commit(next: URLSearchParams) {
+    const warning = validateCatalogSelections(readCatalogDraft(next));
+    if (
+      warning ||
+      (next.get("features")?.length ?? 0) > 2000 ||
+      (next.get("categories")?.length ?? 0) > 4000 ||
+      selectedCategories(next).length > 40
+    ) {
+      setError(warning || "Select fewer options to apply this filter.");
       return;
     }
-    if (validateCatalogSelections(draft)) {
-      requestAnimationFrame(() => selectionErrorRef.current?.focus());
-      return;
-    }
-    navigate(applyCatalogDraft(new URLSearchParams(params), draft));
+    setError("");
+    next.set("page", "1");
+    navigate(next);
   }
-  const set = (
-    key: "category" | "availability" | "minRating" | "minPrice" | "maxPrice",
-    value: string,
-  ) =>
-    setDraft((previous) => ({
-      ...previous,
-      [key]: value,
-      ...(key === "category" ? { specs: {} } : {}),
-    }));
-  function toggleBrand(value: string) {
-    setDraft((previous) => ({
-      ...previous,
-      brands: previous.brands?.includes(value)
-        ? previous.brands.filter((brand) => brand !== value)
-        : [...(previous.brands || []), value],
-    }));
+  function apply(updated: CatalogFilterDraft) {
+    commit(applyCatalogDraft(params, updated));
   }
-  function toggleSpec(field: string, value: string) {
-    setDraft((previous) => {
-      const selected = previous.specs?.[field] || [];
-      return {
-        ...previous,
-        specs: {
-          ...previous.specs,
-          [field]: selected.includes(value)
-            ? selected.filter((option) => option !== value)
-            : [...selected, value],
-        },
-      };
-    });
+  function update(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    commit(next);
   }
   return (
-    <aside
-      className={cn(
-        "forge-filters forge-filter-panel",
-        variant === "drawer" && "forge-filter-panel--drawer",
-      )}
-      aria-label="Product filters"
-    >
-      {variant === "sidebar" && (
-        <div className="forge-filter-heading">
-          <span>
-            <SlidersHorizontal size={16} />
-            Refine your loadout
-          </span>
-        </div>
-      )}
-      <form onSubmit={apply} className="forge-filter-form" noValidate>
-        <div className="forge-filter-fields">
-          {[
-            {
-              id: "category",
-              label: "Category",
-              value: draft.category,
-              set: (value: string) => set("category", value),
-              options: [
-                "All",
-                ...new Set([
-                  ...categories,
-                  ...(draft.category !== "All" ? [draft.category] : []),
-                ]),
-              ],
-            },
-            {
-              id: "stock",
-              label: "Availability",
-              value: draft.availability,
-              set: (value: string) => set("availability", value),
-              options: ["All", "In Stock", "Preorder", "Out of Stock"],
-            },
-            {
-              id: "rating",
-              label: "Minimum rating",
-              value: draft.minRating,
-              set: (value: string) => set("minRating", value),
-              options: ["0", "1", "2", "3", "4"],
-            },
-          ].map((field) => (
-            <div className="forge-filter-field grid gap-2" key={field.id}>
-              <Label htmlFor={`${inputId}-${field.id}`}>{field.label}</Label>
-              <Select value={field.value} onValueChange={field.set}>
-                <SelectTrigger
-                  id={`${inputId}-${field.id}`}
-                  className="w-full text-xs"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent aria-label={field.label}>
-                  {field.options.map((value) => (
-                    <SelectItem value={value} key={value}>
-                      {field.id === "rating"
-                        ? value === "0"
-                          ? "Any rating"
-                          : `${value} stars & up`
-                        : value === "All"
-                          ? `Any ${field.id === "stock" ? "stock status" : field.label.toLowerCase()}`
-                          : value}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ))}
-          <section
-            className="forge-facet-options"
-            aria-label="Brand and specification filters"
-          >
-            <p className="forge-filter-hint forge-facet-scope">
-              Choose multiple options. Counts use applied search, budget, stock,
-              rating and deals, before brand or spec selections.
-            </p>
-            {facets.isFetching && (
-              <p role="status" className="forge-filter-hint">
-                Updating filter options…
-              </p>
-            )}
-            {facets.isError && (
-              <p role="status" className="forge-filter-hint">
-                Specification options couldn’t load.{" "}
-                <button
-                  type="button"
-                  className="forge-facet-retry"
-                  onClick={() => facets.refetch()}
-                >
-                  Try again
-                </button>
-              </p>
-            )}
-            {facetData?.reason && (
-              <p className="forge-facet-notice">{facetData.reason}</p>
-            )}
-            <details className="forge-facet-group" open>
-              <summary>
-                Brands <span>{draft.brands?.length || "Any"}</span>
-              </summary>
-              <fieldset className="forge-facet-values">
-                <legend className="sr-only">Select brands</legend>
-                {brandOptions.map((value, index) => {
-                  const count =
-                    facetData?.available && !facets.isFetching
-                      ? facetData.brands.find(
-                          (option) => option.value === value,
-                        )?.count
-                      : undefined;
-                  const checked = draft.brands?.includes(value) || false;
-                  return (
-                    <label
-                      className="forge-facet-value"
-                      key={value}
-                      htmlFor={`${inputId}-brand-${index}`}
-                    >
-                      <input
-                        id={`${inputId}-brand-${index}`}
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleBrand(value)}
-                        disabled={!checked && (draft.brands?.length || 0) >= 20}
-                      />
-                      <span>{value}</span>
-                      {typeof count === "number" && (
-                        <small aria-label={`${count} products`}>{count}</small>
-                      )}
-                    </label>
-                  );
-                })}
-                {!brandOptions.length && (
-                  <p className="forge-filter-hint">
-                    No brands in this selection.
-                  </p>
-                )}
-              </fieldset>
-            </details>
-            {facetData?.available &&
-              facetData.specs.map((field) => (
-                <details
-                  className="forge-facet-group"
-                  key={`${draft.category}-${field.key}`}
-                  open={Boolean(draft.specs?.[field.key]?.length)}
-                >
-                  <summary>
-                    {field.label}
-                    <span>{draft.specs?.[field.key]?.length || "Any"}</span>
-                  </summary>
-                  <fieldset className="forge-facet-values">
-                    <legend className="sr-only">
-                      Select {field.label.toLowerCase()}
-                    </legend>
-                    {(draft.specs?.[field.key]?.length || 0) >= 12 && (
-                      <p className="forge-filter-hint">
-                        Up to 12 options per specification. Remove one to choose
-                        another.
-                      </p>
-                    )}
-                    {[
-                      ...new Set([
-                        ...field.options.map((option) => option.value),
-                        ...(draft.specs?.[field.key] || []),
-                      ]),
-                    ].map((value, index) => {
-                      const option = field.options.find(
-                        (option) => option.value === value,
-                      );
-                      return (
-                        <label
-                          className="forge-facet-value"
-                          key={value}
-                          htmlFor={`${inputId}-${field.key}-${index}`}
-                        >
-                          <input
-                            id={`${inputId}-${field.key}-${index}`}
-                            type="checkbox"
-                            checked={
-                              draft.specs?.[field.key]?.includes(value) || false
-                            }
-                            onChange={() => toggleSpec(field.key, value)}
-                            disabled={
-                              !draft.specs?.[field.key]?.includes(value) &&
-                              (draft.specs?.[field.key]?.length || 0) >= 12
-                            }
-                          />
-                          <span>{option?.label || value}</span>
-                          {option && !facets.isFetching && (
-                            <small aria-label={`${option.count} products`}>
-                              {option.count}
-                            </small>
-                          )}
-                        </label>
-                      );
-                    })}
-                  </fieldset>
-                </details>
-              ))}
-            {draft.category === "All" && (
-              <p className="forge-filter-hint">
-                Choose a category to see its published specifications.
-              </p>
-            )}
-            {draft.category !== "All" &&
-              facetData?.available &&
-              !facetData.specs.length && (
-                <p className="forge-filter-hint">
-                  This selection has no published specification options.
-                </p>
-              )}
-          </section>
-          <fieldset className="forge-filter-field forge-price-fieldset">
-            <legend>Price range · USD</legend>
-            <p id={`${inputId}-price-hint`} className="forge-filter-hint">
-              Leave either field blank for no limit.
-            </p>
-            <div className="forge-price-inputs">
-              {(["minPrice", "maxPrice"] as const).map((key) => (
-                <div key={key}>
-                  <Label htmlFor={`${inputId}-${key}`}>
-                    {key === "minPrice" ? "Minimum" : "Maximum"}
-                  </Label>
-                  <Input
-                    ref={key === "minPrice" ? minPriceRef : maxPriceRef}
-                    id={`${inputId}-${key}`}
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={draft[key]}
-                    onChange={(event) => set(key, event.target.value)}
-                    placeholder="Any"
-                    aria-invalid={Boolean(priceErrors[key])}
-                    aria-describedby={`${inputId}-price-hint${priceErrors[key] ? ` ${inputId}-${key}-error` : ""}`}
-                  />
-                </div>
-              ))}
-            </div>
-            {(["minPrice", "maxPrice"] as const).map(
-              (key) =>
-                priceErrors[key] && (
-                  <p
-                    key={key}
-                    id={`${inputId}-${key}-error`}
-                    className="forge-filter-error"
-                    role="alert"
-                  >
-                    {priceErrors[key]}
-                  </p>
-                ),
-            )}
-          </fieldset>
-        </div>
-        <div className="forge-filter-actions">
-          {selectionError && (
-            <p
-              className="forge-filter-error"
-              role="alert"
-              tabIndex={-1}
-              ref={selectionErrorRef}
-            >
-              {selectionError}
-            </p>
+    <aside className="rail" aria-label="Product filters">
+      <div className="rail-top row split">
+        <h2 className="row">
+          <SlidersHorizontal />
+          Filters
+        </h2>
+        <button
+          className="link"
+          onClick={() => {
+            setResetKey((n) => n + 1);
+            setFeatureSearch("");
+            commit(resetCatalog(params));
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="stock checks">
+        <Check
+          label="In stock only"
+          checked={draft.availability === "In Stock"}
+          onChange={() =>
+            update(
+              "availability",
+              draft.availability === "In Stock" ? "" : "In Stock",
+            )
+          }
+        />
+        {!dealsOnly && (
+          <Check
+            label="On sale"
+            checked={params.get("discounted") === "true"}
+            onChange={() =>
+              update(
+                "discounted",
+                params.get("discounted") === "true" ? "" : "true",
+              )
+            }
+          />
+        )}
+      </div>
+      <details open>
+        <summary>Category</summary>
+        <div className="checks">
+          {categoryOptions.map((name, i) =>
+            !allCategories && i >= 11 && !selected.includes(name) ? null : (
+              <Check
+                key={name}
+                label={categoryEntry(name).label}
+                checked={selected.includes(name)}
+                count={
+                  options?.categories?.find((c) => c.value === name)?.count
+                }
+                onChange={() =>
+                  commit(setCategories(params, toggle(selected, name)))
+                }
+              />
+            ),
           )}
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Applying filters…" : "Apply filters"}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full text-xs text-muted-foreground"
-            onClick={() => {
-              navigate(clearCatalogFilters(new URLSearchParams(params)));
-            }}
-          >
-            <RotateCcw size={14} />
-            Clear all filters
-          </Button>
+          {categoryOptions.length > 11 && (
+            <button
+              className="link"
+              aria-expanded={allCategories}
+              onClick={() => setAllCategories(!allCategories)}
+            >
+              {allCategories
+                ? "Show fewer"
+                : "All " + categoryOptions.length + " categories +"}
+            </button>
+          )}
         </div>
-      </form>
+      </details>
+      <Budget
+        key={resetKey}
+        draft={draft}
+        onChange={apply}
+        formId={formId}
+        onDone={onDone}
+      />
+      <details open>
+        <summary>Brand</summary>
+        <div className="checks">
+          {brandOptions.map((name, i) =>
+            !allBrands && i >= 6 && !draft.brands?.includes(name) ? null : (
+              <Check
+                key={name}
+                label={name}
+                count={options?.brands.find((b) => b.value === name)?.count}
+                checked={!!draft.brands?.includes(name)}
+                onChange={() =>
+                  apply({ ...draft, brands: toggle(draft.brands || [], name) })
+                }
+              />
+            ),
+          )}
+          {!brandOptions.length && (
+            <small>
+              {facets.isFetching ? "Loading brands…" : "No matching brands."}
+            </small>
+          )}
+          {brandOptions.length > 6 && (
+            <button
+              className="link"
+              aria-expanded={allBrands}
+              onClick={() => setAllBrands(!allBrands)}
+            >
+              {allBrands
+                ? "Show fewer"
+                : "All " + brandOptions.length + " brands +"}
+            </button>
+          )}
+        </div>
+      </details>
+      <details open>
+        <summary>Rating</summary>
+        <div className="checks">
+          {ratingOptions.map((n) => (
+            <Check
+              key={n}
+              label={
+                <>
+                  <Star size={14} className="stars" fill="currentColor" />
+                  {Number(n).toFixed(1)} &amp; up
+                </>
+              }
+              checked={draft.minRating === n}
+              onChange={() =>
+                update("minRating", draft.minRating === n ? "" : n)
+              }
+            />
+          ))}
+        </div>
+      </details>
+      <details>
+        <summary>Specifications</summary>
+        {selected.length !== 1 ? (
+          <p>Choose one category for specific options.</p>
+        ) : options?.specs.length ? (
+          options.specs.map((field) => (
+            <fieldset key={field.key} className="checks">
+              <legend>{field.label}</legend>
+              {field.options.map((option) => {
+                const current = draft.specs?.[field.key] || [];
+                return (
+                  <Check
+                    key={option.value}
+                    label={option.label}
+                    count={option.count}
+                    checked={current.includes(option.value)}
+                    onChange={() =>
+                      apply({
+                        ...draft,
+                        specs: {
+                          ...draft.specs,
+                          [field.key]: toggle(current, option.value),
+                        },
+                      })
+                    }
+                  />
+                );
+              })}
+            </fieldset>
+          ))
+        ) : (
+          <p>
+            {facets.isFetching
+              ? "Finding specifications…"
+              : "No published specifications for this selection."}
+          </p>
+        )}
+      </details>
+      <details>
+        <summary>Features</summary>
+        {(featureOptions.length > 10 || featureSearch) && (
+          <input
+            type="search"
+            className="find-feature"
+            placeholder="Find a feature"
+            aria-label="Find a feature"
+            value={featureSearch}
+            onChange={(e) => setFeatureSearch(e.target.value)}
+          />
+        )}
+        <div className="checks feature-options">
+          {featureSearch && !matchingFeatures.length && (
+            <small>No matching features.</small>
+          )}
+          {matchingFeatures.map((name) => (
+            <Check
+              key={name}
+              label={name.replaceAll("_", " ")}
+              checked={features.includes(name)}
+              count={options?.features?.find((f) => f.value === name)?.count}
+              onChange={() =>
+                update("features", toggle(features, name).join(","))
+              }
+            />
+          ))}
+          <Check
+            label="Featured gear"
+            checked={params.get("isFeatured") === "true"}
+            onChange={() =>
+              update(
+                "isFeatured",
+                params.get("isFeatured") === "true" ? "" : "true",
+              )
+            }
+          />
+        </div>
+      </details>
+      <details>
+        <summary>Availability</summary>
+        <div className="checks">
+          {["In Stock", "Preorder", "Out of Stock"].map((value) => (
+            <Check
+              label={value}
+              key={value}
+              checked={draft.availability === value}
+              onChange={() =>
+                update(
+                  "availability",
+                  draft.availability === value ? "" : value,
+                )
+              }
+            />
+          ))}
+        </div>
+      </details>
+      {facets.isError ? (
+        <button className="link" onClick={() => facets.refetch()}>
+          Retry loading filters
+        </button>
+      ) : (
+        <p className="counts">{data?.reason || data?.scope}</p>
+      )}
     </aside>
   );
 }

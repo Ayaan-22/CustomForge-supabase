@@ -1,10 +1,10 @@
-/* Homepage only. Keep checkout, account and product pages on the shared Forge theme. */
+/* Workshop pages share the header, footer and portal colors. */
 .workshop,
 .workshop-header,
 .workshop-footer,
 .setup-view,
 .workshop-search,
-body:has(.workshop) .forge-boot {
+body:has(.workshop, .gear-catalog) .forge-boot {
   --ink: #0d0c0b;
   --paper: #fbf5eb;
   --orange: #ff600c;
@@ -113,7 +113,7 @@ body:has(.workshop) .forge-boot {
 .workshop-deals :focus-visible {
   outline-color: var(--ink);
 }
-html:has(.workshop) {
+html:has(.workshop, .gear-catalog) {
   scroll-padding-top: 76px;
   scrollbar-color: var(--forge-scroll-thumb) var(--forge-scroll-track);
   --background: #0d0c0b;
@@ -133,17 +133,17 @@ html:has(.workshop) {
   --forge-scroll-thumb: #ca571e;
   --forge-scroll-hover: var(--primary);
 }
-body:has(.workshop) ::selection {
+body:has(.workshop, .gear-catalog) ::selection {
   background: #ff813e;
   color: #100c08;
 }
-body:has(.workshop)
+body:has(.workshop, .gear-catalog)
   :is(.forge-mega-panel, .forge-search-panel, .forge-mini-cart) {
   background: var(--card);
   border-color: var(--border);
   border-top-color: var(--primary);
 }
-body:has(.workshop)
+body:has(.workshop, .gear-catalog)
   :is(
     .forge-mega-icon,
     .forge-mega-feature,
@@ -154,7 +154,7 @@ body:has(.workshop)
   background: var(--muted);
   border-color: var(--border);
 }
-body:has(.workshop)
+body:has(.workshop, .gear-catalog)
   :is(.forge-mega-category, .forge-search-choice):is(
     :hover,
     :focus-visible,
@@ -163,7 +163,7 @@ body:has(.workshop)
   background: var(--accent);
   border-color: var(--primary);
 }
-body:has(.workshop) .forge-boot {
+body:has(.workshop, .gear-catalog) .forge-boot {
   border-color: var(--orange);
 }
 .workshop-header {

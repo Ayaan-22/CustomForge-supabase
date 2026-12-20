@@ -1,60 +1,110 @@
 "use client";
+import "@/app/workshop.css";
 import "@/app/forge-catalog.css";
-import { useMemo, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { Anton } from "next/font/google";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutGrid, List, SlidersHorizontal, Loader2, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  List,
+  Loader2,
+  SlidersHorizontal,
+  Tag,
+  X,
+} from "lucide-react";
 import { ProductService } from "@/services/product-service";
 import { requireSuccess } from "@/lib/query-result";
-import { ProductGrid } from "@/components/product-grid";
+import { ProductCard } from "@/components/product-card";
 import { FilterSidebar } from "@/components/filter-sidebar";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { DealCountdown } from "./countdown";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
-  SheetHeader,
   SheetTitle,
+  SheetDescription,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
   catalogFilterChips,
   catalogHref,
-  clearCatalogFilters,
   removeCatalogFilter,
 } from "@/lib/catalog-filters";
+import {
+  catalogPageNumbers,
+  changeCatalogSearch,
+  resetCatalog,
+  selectCollection,
+} from "@/lib/catalog-navigation";
+import { CatalogSearch } from "@/features/search/search-page-content";
+import { useSearchProducts } from "@/features/search/use-search-products";
+import { catalogCollections, categoryEntry } from "./navigation-categories";
+import { DealCountdown } from "./countdown";
+
+const display = Anton({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--workshop-display",
+});
+const collections = [
+  "All products",
+  "Components",
+  "Gaming gear",
+  "Prebuilt PCs",
+  "On sale",
+];
+
+const compactQuery = "(max-width: 880px)";
+function watchGrid(onChange: () => void) {
+  const media = window.matchMedia(compactQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
 
 export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
-  const params = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
-  const [view, setView] = useState("grid");
+  const params = new URLSearchParams(useSearchParams());
+  const view = params.get("view") === "list" ? "list" : "grid";
   const [filterOpen, setFilterOpen] = useState(false);
-  const [navigating, startTransition] = useTransition();
-  const appliedFilters = catalogFilterChips(new URLSearchParams(params));
-  const queryParams = useMemo(
-    () => ({
-      ...Object.fromEntries(params),
-      limit: 12,
-      sort:
-        params.get("sort") ||
-        (dealsOnly ? "-discount_percentage" : "-created_at"),
-      ...(dealsOnly ? { discounted: true } : {}),
-    }),
-    [params, dealsOnly],
+  const compact = useSyncExternalStore(
+    watchGrid,
+    () => window.matchMedia(compactQuery).matches,
+    () => false,
   );
-  const products = useQuery({
-    queryKey: ["products", "catalog", queryParams],
-    queryFn: () => ProductService.list(queryParams).then(requireSuccess),
-    placeholderData: (previous) => previous,
+  const pageSize = view === "grid" && !compact ? 9 : 6;
+  const toolbar = useRef<HTMLDivElement>(null);
+  const search = params.get("q")?.trim() || "";
+  const collection = params.get("collection");
+  const scope =
+    collection === "Components" || collection === "Gaming gear"
+      ? catalogCollections[collection]
+      : null;
+  const active = scope
+    ? collection
+    : params.get("category") === "Prebuilt PCs"
+      ? "Prebuilt PCs"
+      : params.get("discounted") === "true"
+        ? "On sale"
+        : "All products";
+  const page = Math.max(1, parseInt(params.get("page") || "1", 10) || 1);
+  const sort =
+    params.get("sort") || (dealsOnly ? "-discount_percentage" : "-created_at");
+  const filters = Object.fromEntries(params);
+  delete filters.collection;
+  delete filters.view;
+  if (dealsOnly) filters.discounted = "true";
+  if (scope && !filters.category && !filters.categories)
+    filters.categories = JSON.stringify(scope);
+  if (search.length < 2) delete filters.q;
+  const products = useSearchProducts({
+    ...filters,
+    limit: pageSize,
+    page,
+    sort,
   });
   const categories = useQuery({
     queryKey: ["products", "categories"],
@@ -64,237 +114,297 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
     queryKey: ["products", "brands"],
     queryFn: () => ProductService.brands().then(requireSuccess),
   });
-  const page = Math.max(1, Number(params.get("page")) || 1);
-  const sort =
-    params.get("sort") || (dealsOnly ? "-discount_percentage" : "-created_at");
-  function update(key: string, value: string) {
+  const items = products.data?.data ?? [];
+  const total = products.data?.pagination?.total ?? items.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const busy = products.isFetching || products.isPlaceholderData;
+  // A link to the last mobile page may exceed the wider grid's page count.
+  useEffect(() => {
+    if (busy || !products.isSuccess || page <= pages) return;
+    const next = new URLSearchParams(location.search);
+    next.set("page", String(pages));
+    window.history.replaceState(null, "", catalogHref(pathname, next));
+  }, [busy, products.isSuccess, page, pages, pathname]);
+  const chips = catalogFilterChips(params);
+  if (search)
+    chips.unshift({ id: "q", label: "“" + search + "”", keys: ["q"] });
+  if (scope && collection)
+    chips.unshift({
+      id: "collection",
+      label: collection,
+      keys: ["collection"],
+    });
+  if (!dealsOnly && params.get("discounted") === "true")
+    chips.push({ id: "discounted", label: "On sale", keys: ["discounted"] });
+  // Native history integrates with useSearchParams. Keep typing and filter changes local to this client-rendered results view.
+  function navigate(next: URLSearchParams, replace = false) {
+    const href = catalogHref(pathname, next);
+    if (href === location.pathname + location.search) return;
+    if (replace) window.history.replaceState(null, "", href);
+    else window.history.pushState(null, "", href);
+  }
+  function switchView(mode: "grid" | "list") {
+    if (view === mode) return;
     const next = new URLSearchParams(params);
-    next.set(key, value);
-    if (key !== "page") next.set("page", "1");
+    if (mode === "list") next.set("view", mode);
+    else next.delete("view");
+    next.set("page", "1");
     navigate(next);
   }
-  function navigate(next: URLSearchParams) {
-    startTransition(() =>
-      router.push(catalogHref(pathname, next), { scroll: false }),
-    );
+  function goPage(nextPage: number) {
+    const next = new URLSearchParams(params);
+    next.set("page", String(nextPage));
+    navigate(next);
+    toolbar.current?.scrollIntoView({ block: "start" });
   }
-  const updating = products.isFetching || navigating;
-  const pageCount = Math.max(
-    1,
-    Math.ceil((products.data?.pagination?.total ?? 0) / 12),
-  );
-  const category = params.get("category");
+  const facetParams = { ...filters };
+  for (const key of ["brand", "brands", "specs", "page", "limit", "sort"])
+    delete facetParams[key];
+  const filtersProps = {
+    params,
+    facetParams,
+    dealsOnly,
+    navigate,
+    categories: (categories.data?.data ?? []).filter(
+      (c) => !scope || scope.includes(c),
+    ),
+    brands: brands.data?.data ?? [],
+  };
+  const clear = () => navigate(resetCatalog(params, true));
+  const retryFilters = () => {
+    if (categories.isError) categories.refetch();
+    if (brands.isError) brands.refetch();
+  };
   return (
-    <>
-      <section className="forge-page-heading">
-        <div className="forge-container">
-          <p className="forge-eyebrow">
-            {dealsOnly ? "THE UPGRADE OPPORTUNITY" : "FIND YOUR NEXT LEVEL"}
-          </p>
-          <h1>
-            {dealsOnly
-              ? "More game. Less spend."
-              : category
-                ? `${category}. Unleashed.`
-                : "Your next upgrade starts here."}
-          </h1>
-          <p>
-            {dealsOnly
-              ? "Current discounts, straight from the catalog. Find the right gear at a better price."
-              : "From your first build to your next obsession. Explore hardware, peripherals and everything in between."}
-          </p>
-          {dealsOnly && <DealCountdown />}
+    <div className={`gear-catalog ${display.variable}`}>
+      <section className="hero night gutter">
+        <div className="crumbs row">
+          <Link href="/">Home</Link>
+          <ChevronRight size={13} />
+          {dealsOnly ? "Deals" : pathname === "/search" ? "Search" : "Shop all"}
         </div>
+        <h1 className="display">
+          {dealsOnly ? "Deals on gear" : "Find your gear."}
+          <svg className="swash" viewBox="0 0 300 24" aria-hidden>
+            <path
+              fill="currentColor"
+              d="M1 17Q137 -10 283 6L277 7L300 13L284 12L291 16Q133 6 13 24L19 20L0 23L9 19ZM18 12Q151 -9 269 4Q151 -5 18 15Z"
+            />
+          </svg>
+        </h1>
+        {dealsOnly && <DealCountdown />}
+        <CatalogSearch
+          value={search}
+          products={items}
+          total={total}
+          failed={products.isError}
+          loading={busy}
+          onSearch={(q, replace) => {
+            navigate(
+              changeCatalogSearch(new URLSearchParams(location.search), q),
+              replace,
+            );
+            if (!replace && q.length >= 2)
+              toolbar.current?.scrollIntoView({ block: "nearest" });
+          }}
+        />
       </section>
-      <div className="forge-container forge-catalog">
-        <div className="forge-catalog-sidebar">
-          <FilterSidebar
-            categories={categories.data?.data ?? []}
-            brands={brands.data?.data ?? []}
-            dealsOnly={dealsOnly}
-          />
-        </div>
-        <div className="min-w-0">
-          <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" className="forge-mobile-filter-trigger">
-                <SlidersHorizontal size={16} />
-                Filters
-                <span className="forge-filter-count">
-                  {appliedFilters.length} applied
-                </span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="forge-filter-sheet">
-              <SheetHeader className="forge-filter-sheet-header">
-                <p className="forge-eyebrow">MAKE IT YOURS</p>
-                <SheetTitle>Refine your loadout</SheetTitle>
-                <SheetDescription>
-                  Choose your gear and budget. Apply when you’re ready.
-                </SheetDescription>
-              </SheetHeader>
-              <FilterSidebar
-                variant="drawer"
-                categories={categories.data?.data ?? []}
-                brands={brands.data?.data ?? []}
-                dealsOnly={dealsOnly}
-                onApply={() => setFilterOpen(false)}
-              />
-            </SheetContent>
-          </Sheet>
-          {appliedFilters.length > 0 && (
-            <section
-              className="forge-applied-filters"
-              aria-label="Applied product filters"
-            >
-              <span className="forge-applied-label">YOUR SELECTION</span>
-              <div className="forge-filter-chips">
-                {appliedFilters.map((chip) => (
+      <div className="gutter">
+        <nav className="strip" aria-label="Collections">
+          {collections
+            .filter((c) => !dealsOnly || c !== "On sale")
+            .map((c) => (
+              <button
+                key={c}
+                aria-pressed={active === c}
+                onClick={() => navigate(selectCollection(params, c))}
+              >
+                {c === "On sale" && <Tag size={17} />}
+                {dealsOnly && c === "All products" ? "All deals" : c}
+              </button>
+            ))}
+        </nav>
+        <div className="layout">
+          <FilterSidebar {...filtersProps} />
+          <div className="results">
+            <div className="tools row split" ref={toolbar}>
+              <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+                <SheetTrigger asChild>
+                  <button className="mobile filteropen">
+                    <SlidersHorizontal size={18} /> Filters{" "}
+                    {chips.length > 0 && chips.length}
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="right" className="gear-catalog gear-sheet">
+                  <SheetTitle className="sr-only">Filter products</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Selections update results immediately.
+                  </SheetDescription>
+                  <FilterSidebar
+                    {...filtersProps}
+                    formId="drawer-budget"
+                    onDone={() => setFilterOpen(false)}
+                  />
+                  <button
+                    type="submit"
+                    form="drawer-budget"
+                    className="orange apply"
+                  >
+                    {busy
+                      ? "Updating…"
+                      : products.isError
+                        ? "Close filters"
+                        : "Show " +
+                          total +
+                          (total === 1 ? " product" : " products")}
+                  </button>
+                </SheetContent>
+              </Sheet>
+              <h2 className="count" role="status" aria-atomic="true">
+                {products.isLoading
+                  ? "Finding gear…"
+                  : products.isError
+                    ? "Catalog unavailable"
+                    : total + (total === 1 ? " product" : " products")}
+                {busy && <Loader2 size={17} className="animate-spin" />}
+              </h2>
+              <div className="options row">
+                <label>
+                  <span>Sort by</span>
+                  <select
+                    aria-label="Sort products"
+                    value={sort}
+                    onChange={(e) => {
+                      const next = new URLSearchParams(params);
+                      next.set("sort", e.target.value);
+                      next.set("page", "1");
+                      navigate(next);
+                    }}
+                  >
+                    <option value="-created_at">Newest arrivals</option>
+                    <option value="final_price">Price low to high</option>
+                    <option value="-final_price">Price high to low</option>
+                    <option value="-discount_percentage">
+                      Biggest discount
+                    </option>
+                    <option value="-rating">Top rated</option>
+                    <option value="name">Name A to Z</option>
+                  </select>
+                </label>
+                <div className="views">
+                  <button
+                    aria-label="Grid view"
+                    aria-pressed={view === "grid"}
+                    onClick={() => switchView("grid")}
+                  >
+                    <LayoutGrid size={19} />
+                  </button>
+                  <button
+                    aria-label="List view"
+                    aria-pressed={view === "list"}
+                    onClick={() => switchView("list")}
+                  >
+                    <List size={19} />
+                  </button>
+                </div>
+              </div>
+            </div>
+            {(categories.isError || brands.isError) && (
+              <button className="link" onClick={retryFilters}>
+                Retry loading filter options
+              </button>
+            )}
+            {chips.length > 0 && (
+              <div className="chips" aria-label="Applied filters">
+                {chips.map((chip) => (
                   <button
                     key={chip.id}
-                    className="forge-filter-chip"
-                    type="button"
-                    aria-label={`Remove filter: ${chip.label}`}
-                    onClick={() =>
-                      navigate(
-                        removeCatalogFilter(new URLSearchParams(params), chip),
-                      )
-                    }
+                    aria-label={"Remove filter: " + chip.label}
+                    onClick={() => navigate(removeCatalogFilter(params, chip))}
                   >
-                    {chip.label}
-                    <X size={13} aria-hidden="true" />
+                    {chip.category
+                      ? categoryEntry(chip.category).label
+                      : chip.label}
+                    <X size={14} />
+                  </button>
+                ))}
+                <button className="link" onClick={clear}>
+                  Clear all
+                </button>
+              </div>
+            )}
+            <div className={"items " + view} aria-busy={busy}>
+              {products.isLoading ? (
+                Array.from({ length: 6 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="catalog-skeleton animate-pulse"
+                    aria-hidden
+                  />
+                ))
+              ) : products.isError ? (
+                <div role="alert" className="empty">
+                  <h2 className="display">Couldn’t load gear.</h2>
+                  <p>{products.error.message}</p>
+                  <button onClick={() => products.refetch()} className="orange">
+                    Try again
+                  </button>
+                </div>
+              ) : items.length ? (
+                items.map((product) => (
+                  <ProductCard catalog product={product} key={product.id} />
+                ))
+              ) : (
+                <div className="empty">
+                  <h2 className="display">No gear found.</h2>
+                  <p>Try another name or remove a filter.</p>
+                  <button className="orange" onClick={clear}>
+                    See all {dealsOnly ? "deals" : "products"}{" "}
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+              )}
+            </div>
+            {(pages > 1 || page > 1) && (
+              <nav className="pages row" aria-label="Catalog pages">
+                <button
+                  aria-label="Previous page"
+                  disabled={page <= 1 || busy}
+                  onClick={() => goPage(Math.min(page - 1, pages))}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                {catalogPageNumbers(page, pages).map((n) => (
+                  <button
+                    key={n}
+                    aria-label={"Page " + n}
+                    aria-current={n === page ? "page" : undefined}
+                    disabled={busy}
+                    onClick={() => goPage(n)}
+                  >
+                    {n}
                   </button>
                 ))}
                 <button
-                  className="forge-clear-filters"
-                  type="button"
-                  onClick={() =>
-                    navigate(clearCatalogFilters(new URLSearchParams(params)))
-                  }
+                  aria-label="Next page"
+                  disabled={page >= pages || busy}
+                  onClick={() => goPage(page + 1)}
                 >
-                  Clear all filters
+                  <ChevronRight size={18} />
                 </button>
-              </div>
-            </section>
-          )}
-          <div className="forge-catalog-toolbar">
-            <p
-              className="text-xs text-muted-foreground"
-              role="status"
-              aria-atomic="true"
-            >
-              {updating ? (
-                <span className="flex items-center gap-2">
-                  <Loader2
-                    className="forge-catalog-spinner"
-                    size={14}
-                    aria-hidden="true"
-                  />
-                  {products.isLoading
-                    ? "Finding your gear…"
-                    : "Updating your loadout…"}
-                </span>
-              ) : products.isError ? (
-                "Products couldn’t be loaded. Try again below."
-              ) : (
-                <>
-                  <strong className="text-foreground">
-                    {products.data?.pagination?.total ?? 0}
-                  </strong>{" "}
-                  products{category && ` / ${category}`}
-                </>
-              )}
-            </p>
-            <div className="flex items-center gap-3">
-              <label htmlFor="catalog-sort" className="sr-only">
-                Sort products
-              </label>
-              <Select
-                value={sort}
-                onValueChange={(value) => update("sort", value)}
-              >
-                <SelectTrigger
-                  id="catalog-sort"
-                  className="w-[200px] text-xs sm:w-[220px]"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent aria-label="Sort products">
-                  <SelectItem value="-created_at">Newest arrivals</SelectItem>
-                  <SelectItem value="final_price">
-                    Price: low to high
-                  </SelectItem>
-                  <SelectItem value="-final_price">
-                    Price: high to low
-                  </SelectItem>
-                  <SelectItem value="-discount_percentage">
-                    Biggest discount
-                  </SelectItem>
-                  <SelectItem value="name">Name: A–Z</SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="forge-view-buttons" aria-label="Product display">
-                <button
-                  aria-label="Grid view"
-                  aria-pressed={view === "grid"}
-                  onClick={() => setView("grid")}
-                >
-                  <LayoutGrid size={17} />
-                </button>
-                <button
-                  aria-label="List view"
-                  aria-pressed={view === "list"}
-                  onClick={() => setView("list")}
-                >
-                  <List size={17} />
-                </button>
-              </div>
-            </div>
+              </nav>
+            )}
           </div>
-          <div className="forge-catalog-results" aria-busy={updating}>
-            <ProductGrid
-              products={products.data?.data ?? []}
-              isLoading={products.isLoading}
-              isError={products.isError}
-              errorMessage={products.error?.message}
-              onRetry={() => products.refetch()}
-              loadingCount={6}
-              className={
-                view === "list"
-                  ? "forge-list-grid"
-                  : "md:grid-cols-2 xl:grid-cols-3"
-              }
-              emptyTitle={
-                dealsOnly
-                  ? "No active deals in this loadout."
-                  : "No matching gear."
-              }
-            />
-          </div>
-          <nav
-            className="mt-8 flex items-center justify-between gap-3"
-            aria-label="Catalog pages"
-          >
-            <Button
-              variant="outline"
-              disabled={page <= 1 || updating}
-              onClick={() => update("page", String(page - 1))}
-            >
-              Previous
-            </Button>
-            <span className="text-xs font-mono text-muted-foreground">
-              {page} / {pageCount}
-            </span>
-            <Button
-              variant="outline"
-              disabled={page >= pageCount || updating}
-              onClick={() => update("page", String(page + 1))}
-            >
-              Next
-            </Button>
-          </nav>
         </div>
       </div>
-    </>
+      {!dealsOnly && (
+        <section className="promo gutter">
+          <h2 className="display">Deals on gear</h2>
+          <Link className="darkbtn" href="/deals">
+            Explore deals <ArrowUpRight size={20} />
+          </Link>
+        </section>
+      )}
+    </div>
   );
 }

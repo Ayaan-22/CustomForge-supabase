@@ -1,144 +1,206 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { PageShell } from "@/components/patterns/page-shell";
-import { SectionHeader } from "@/components/patterns/section-header";
-import { EmptyState } from "@/components/patterns/empty-state";
-import { ErrorState } from "@/components/patterns/error-state";
-import { LoadingSkeleton } from "@/components/patterns/loading-skeleton";
-import { ProductCard } from "@/components/product-card";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useSearchProducts } from "@/features/search/use-search-products";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Search, X } from "lucide-react";
+import { ProductImage } from "@/components/forge/product-image";
+import { rememberSearch } from "@/components/forge/search-types";
+import { formatPrice } from "@/lib/format";
+import type { Product } from "@/lib/types";
 
-const DEBOUNCE_MS = 380;
-
-export function SearchPageContent() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const qFromUrl = useMemo(() => searchParams.get("q")?.trim() ?? "", [searchParams]);
-
-  const [draft, setDraft] = useState(qFromUrl);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
-
+export function CatalogSearch({
+  value,
+  products,
+  total,
+  loading,
+  failed,
+  onSearch,
+}: {
+  value: string;
+  products: Product[];
+  total: number;
+  loading: boolean;
+  failed: boolean;
+  onSearch: (query: string, replace: boolean) => void;
+}) {
+  const [text, setText] = useState(value);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const search = text.trim();
+  const pending = loading || value !== search;
+  const items = pending || failed ? [] : products.slice(0, 3);
+  const visible = open && search.length >= 2;
   useEffect(() => {
-    if (timer.current) clearTimeout(timer.current);
-    setDraft(qFromUrl);
-  }, [qFromUrl]);
-
-  useEffect(() => () => {if (timer.current) clearTimeout(timer.current);}, []);
-  function updateDraft(value: string) {
-    setDraft(value);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set('page', '1');
-      if (value.trim().length >= 2) params.set('q', value.trim()); else params.delete('q');
-      router.replace(pathname + '?' + params.toString(), {scroll:false});
-    }, DEBOUNCE_MS);
+    clearTimeout(timer.current);
+    setText((current) => (current.trim() === value ? current : value));
+    setActive(-1);
+  }, [value]);
+  useEffect(() => {
+    const cancel = () => clearTimeout(timer.current);
+    window.addEventListener("popstate", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("popstate", cancel);
+    };
+  }, []);
+  function type(next: string) {
+    setText(next);
+    setActive(-1);
+    setOpen(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onSearch(next.trim(), true), 350);
   }
-  const {data, isPending, isError, error, refetch} = useSearchProducts(qFromUrl, page);
-  const items = data?.data ?? [];
-  const pages = Math.max(1, Math.ceil((data?.pagination?.total ?? 0) / 20));
-  const goPage = (next: number) => {const params = new URLSearchParams(searchParams.toString()); params.set('page', String(next)); router.push(pathname + '?' + params.toString());};
-
-  const onSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      if (timer.current) clearTimeout(timer.current);
-      const next = draft.trim();
-      const params = new URLSearchParams(searchParams.toString());
-      if (next.length >= 2) params.set("q", next);
-      else params.delete("q");
-      params.set("page", "1");
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [draft, pathname, router, searchParams]
-  );
-
-  const showHint = qFromUrl.length > 0 && qFromUrl.length < 2;
-
+  function submit(next: string) {
+    clearTimeout(timer.current);
+    setText(next);
+    setOpen(false);
+    setActive(-1);
+    if (next.length >= 2) rememberSearch(next);
+    onSearch(next, false);
+    input.current?.blur();
+  }
   return (
-    <PageShell>
-      <SectionHeader
-        title="Search"
-        description="Find hardware, peripherals, and digital products. Results update as you type."
-        actions={
-          <form onSubmit={onSubmit} className="flex w-full max-w-md gap-2 md:w-auto">
-            <div className="relative flex-1">
-              <Input
-                value={draft}
-                onChange={(e) => updateDraft(e.target.value)}
-                placeholder="Search catalog…"
-                className="h-10 rounded-lg border-border/80 bg-card/60 pr-3 pl-10"
-                aria-label="Search query"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-            </div>
-            <Button type="submit" className="shrink-0">
-              Go
-            </Button>
-          </form>
-        }
-      />
-
-      <div className="mt-8 space-y-6">
-        {showHint ? (
-          <p className="text-sm text-muted-foreground" role="status">
-            Enter at least <strong className="font-medium text-foreground">2 characters</strong>{" "}
-            to search the catalog.
-          </p>
-        ) : null}
-
-        {qFromUrl.length >= 2 && isError ? (
-          <ErrorState
-            message={error instanceof Error ? error.message : "Search failed"}
-            onRetry={() => refetch()}
+    <>
+      <form
+        className="find"
+        role="search"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(search);
+        }}
+      >
+        <div className="sbox">
+          <Search size={22} aria-hidden />
+          <input
+            id="catalog-query"
+            ref={input}
+            type="text"
+            maxLength={200}
+            autoComplete="off"
+            spellCheck={false}
+            value={text}
+            placeholder="Search parts, gear, brands..."
+            aria-label="Search products"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={visible}
+            aria-controls={visible ? "catalog-hits" : undefined}
+            aria-activedescendant={
+              visible && items[active] ? "catalog-hit-" + active : undefined
+            }
+            onChange={(e) => type(e.target.value)}
+            onFocus={() => setOpen(true)}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Enter" && visible && items[active]) {
+                e.preventDefault();
+                submit(items[active].name);
+                return;
+              }
+              if (e.key === "Escape") {
+                setActive(-1);
+                setOpen(false);
+              }
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setOpen(true);
+                if (items.length)
+                  setActive((i) =>
+                    e.key === "ArrowDown"
+                      ? (i + 1) % items.length
+                      : i <= 0
+                        ? items.length - 1
+                        : i - 1,
+                  );
+              }
+            }}
           />
-        ) : null}
-
-        {qFromUrl.length >= 2 && isPending ? <LoadingSkeleton variant="product-grid" /> : null}
-
-        {qFromUrl.length >= 2 && !isPending && !isError && items.length === 0 ? (
-          <EmptyState
-            title="No products found"
-            description={`We couldn’t find anything matching “${qFromUrl}”. Try different keywords or browse categories.`}
-          />
-        ) : null}
-
-        {qFromUrl.length >= 2 && !isPending && !isError && items.length > 0 ? (
+          {text && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                submit("");
+                input.current?.focus();
+              }}
+            >
+              <X size={20} />
+            </button>
+          )}
+          <button className="orange" type="submit" aria-label="Show results">
+            <ArrowRight />
+          </button>
+        </div>
+        {visible && (
           <div
-            className={cn(
-              "grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-            )}
+            className="suggest"
+            id="catalog-hits"
+            role="listbox"
+            aria-label="Suggested products"
           >
-            {items.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {pending || failed || !items.length ? (
+              <p role="status">
+                {pending
+                  ? "Searching…"
+                  : failed
+                    ? "Search unavailable. Retry below."
+                    : "No matches. Try a different search or remove a filter."}
+              </p>
+            ) : (
+              <>
+                {items.map((p, i) => (
+                  <button
+                    key={p.id}
+                    role="option"
+                    aria-selected={i === active}
+                    id={"catalog-hit-" + i}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => submit(p.name)}
+                  >
+                    <ProductImage
+                      src={p.images[0] || "/gaming-component.jpg"}
+                      width={48}
+                      height={38}
+                      alt=""
+                    />
+                    <span>{p.name}</span>
+                    <small>
+                      {formatPrice(p.finalPrice ?? p.originalPrice)}
+                    </small>
+                  </button>
+                ))}
+                <button
+                  type="submit"
+                  role="option"
+                  aria-selected={active === -1}
+                >
+                  See all {total} {total === 1 ? "result" : "results"}{" "}
+                  <ArrowRight size={18} />
+                </button>
+              </>
+            )}
           </div>
-        ) : null}
-
-        {pages > 1 && <nav aria-label="Search pages" className="flex items-center gap-4"><Button variant="outline" disabled={page <= 1} onClick={() => goPage(page-1)}>Previous</Button><span>Page {page} of {pages}</span><Button variant="outline" disabled={page >= pages} onClick={() => goPage(page+1)}>Next</Button></nav>}
-        {qFromUrl.length === 0 && !draft.trim() ? (
-          <EmptyState
-            title="Start typing to search"
-            description="Your query will sync to the URL so you can share or bookmark results."
-          />
-        ) : null}
+        )}
+      </form>
+      {search.length === 1 && (
+        <p role="status">Enter at least two characters to search.</p>
+      )}
+      <div className="hints row">
+        <span>Popular</span>
+        {["RTX", "Ryzen", "OLED", "Keyboards"].map((term) => (
+          <button
+            key={term}
+            onClick={() => submit(term === "Keyboards" ? "Keyboard" : term)}
+          >
+            {term}
+          </button>
+        ))}
       </div>
-    </PageShell>
+    </>
   );
 }

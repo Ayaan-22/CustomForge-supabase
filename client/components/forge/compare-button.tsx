@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 export function CompareButton({
   product,
   label = false,
+  catalog = false,
 }: {
   product: Product;
   label?: boolean;
+  catalog?: boolean;
 }) {
   const comparison = useForgeStore((s) => s.comparison);
   const toggle = useForgeStore((s) => s.toggleCompare);
@@ -20,7 +22,7 @@ export function CompareButton({
   return (
     <Button
       variant="outline"
-      size={label ? "default" : "icon"}
+      size={label || catalog ? "default" : "icon"}
       className={selected ? "border-primary text-primary" : ""}
       aria-label={`${selected ? "Remove" : "Compare"} ${product.name}${selected ? " from comparison" : ""}`}
       aria-pressed={selected}
@@ -35,6 +37,7 @@ export function CompareButton({
       }}
     >
       <GitCompareArrows size={16} />
+      {catalog && (selected ? "Selected" : "Compare")}
       {label && (selected ? "Added to compare" : "Compare")}
     </Button>
   );

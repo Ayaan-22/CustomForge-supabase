@@ -114,6 +114,14 @@ const playOrder = [
   "Prebuilt PCs",
 ];
 
+export const catalogCollections = {
+  Components: [...coreOrder, ...supportOrder],
+  "Gaming gear": [
+    ...gearOrder,
+    ...playOrder.filter((name) => name !== "Prebuilt PCs"),
+  ],
+};
+
 export function categoryHref(category: string) {
   return `/products?category=${encodeURIComponent(category)}`;
 }
@@ -121,11 +129,13 @@ export function categoryHref(category: string) {
 export function categoryEntry(category: string): CategoryEntry {
   return {
     category,
-    ...(details[category] || {
-      label: category.replace(/([a-z])([A-Z])/g, "$1 $2"),
-      detail: "Browse this category",
-      icon: Package,
-    }),
+    ...(Object.hasOwn(details, category)
+      ? details[category]
+      : {
+          label: category.replace(/([a-z])([A-Z])/g, "$1 $2"),
+          detail: "Browse this category",
+          icon: Package,
+        }),
   };
 }
 

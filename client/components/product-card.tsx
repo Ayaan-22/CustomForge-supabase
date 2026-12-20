@@ -25,10 +25,12 @@ export function ProductCard({
   product,
   className,
   compact = false,
+  catalog = false,
 }: {
   product: Product;
   className?: string;
   compact?: boolean;
+  catalog?: boolean;
 }) {
   const { addToCart, isPending } = useCart();
   const [added, setAdded] = useState(false);
@@ -68,12 +70,56 @@ export function ProductCard({
   // after deliberate pointer/focus intent, keeping untouched grids lightweight.
   const imageSizes =
     "(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 45vw, (max-width: 1279px) 33vw, 330px";
+  const addButton = (
+    <Button
+      className={catalog ? "orange purchase" : "forge-add"}
+      disabled={unavailable || isPending(product.id)}
+      onClick={async () => {
+        try {
+          await addToCart(product);
+          setAdded(true);
+          announceCartAddition();
+        } catch {
+          return;
+        }
+      }}
+      aria-label={`${unavailable ? "Out of stock" : isPending(product.id) ? "Adding…" : added ? "Add another" : "Add to cart"}: ${product.name}`}
+    >
+      {added ? <Check size={15} /> : <ShoppingBag size={15} />}
+      {isPending(product.id) ? (
+        <span className="forge-processing">
+          <i />
+          {!compact && !catalog && "Adding…"}
+        </span>
+      ) : catalog ? (
+        <span>{unavailable ? "Sold out" : added ? "Added" : "Add to bag"}</span>
+      ) : compact ? null : unavailable ? (
+        "Out of stock"
+      ) : added ? (
+        "Add another"
+      ) : (
+        "Add to cart"
+      )}
+    </Button>
+  );
+  const displayPrice = (amount: number) =>
+    catalog ? formatPrice(amount).replace(/\.00$/, "") : formatPrice(amount);
+  const wishlist = (
+    <WishlistButton
+      productId={product.id}
+      variant="icon"
+      className={catalog ? "save" : "forge-card-wishlist"}
+    />
+  );
   return (
     <article
-      className={cn("forge-product-card forge-decision-card group", className)}
+      className={cn(
+        catalog ? "product" : "forge-product-card forge-decision-card group",
+        className,
+      )}
     >
       <div
-        className="forge-product-image"
+        className={catalog ? "photo" : "forge-product-image"}
         onPointerEnter={(event) => {
           if (event.pointerType === "touch") return;
           setImageHovered(true);
@@ -90,7 +136,12 @@ export function ProductCard({
           }
         }}
       >
-        <Link href={href} className="forge-card-image-link absolute inset-0">
+        <Link
+          href={href}
+          className={
+            catalog ? "open" : "forge-card-image-link absolute inset-0"
+          }
+        >
           <Image
             src={primaryImage}
             alt={product.name}
@@ -115,85 +166,111 @@ export function ProductCard({
             />
           )}
         </Link>
-        <QuickView product={product}>{compact && specifications}</QuickView>
+        <QuickView catalog={catalog} product={product}>
+          {(catalog || compact) && specifications}
+        </QuickView>
+        {catalog && (
+          <>
+            {wishlist}
+            {unavailable ? (
+              <span className="sale sold">Sold out</span>
+            ) : discount > 0 ? (
+              <span className="sale">−{discount}%</span>
+            ) : null}
+          </>
+        )}
         {isDemo && <span className="forge-card-media-note">Demo listing</span>}
       </div>
-      {discount > 0 ? (
-        <span className="forge-product-badge">SAVE {discount}%</span>
-      ) : product.isFeatured ? (
-        <span className="forge-product-badge is-featured">FORGE PICK</span>
-      ) : null}
-      <WishlistButton
-        productId={product.id}
-        variant="icon"
-        className="forge-card-wishlist"
-      />
-      <div className="forge-card-body">
-        {!compact && (
-          <div className="forge-card-meta">
+      {catalog ? (
+        <div className="info">
+          <div className="sub row split">
             <span>{product.brand}</span>
-            <span>{product.category}</span>
+            {product.ratings.totalReviews > 0 ? (
+              <span
+                className="rating row"
+                aria-label={`${product.ratings.average.toFixed(1)} stars from ${product.ratings.totalReviews} reviews`}
+              >
+                <Star size={14} fill="currentColor" />
+                {product.ratings.average.toFixed(1)}
+              </span>
+            ) : (
+              <span>No reviews yet</span>
+            )}
           </div>
-        )}
-        <Link href={href} className="forge-card-title line-clamp-2">
-          {product.name}
-        </Link>
-        {!compact && specifications}
-        <div className="forge-card-rating">
-          <Star size={12} />
-          {product.ratings.totalReviews > 0 ? (
-            <>
-              <strong>{product.ratings.average.toFixed(1)}</strong>
-              <span>({product.ratings.totalReviews} reviews)</span>
-            </>
-          ) : (
-            <span>No reviews yet</span>
-          )}
-        </div>
-        <div className="mt-auto">
-          <div className="forge-card-pricing">
-            <strong>{formatPrice(price)}</strong>
-            {discount > 0 && <del>{formatPrice(product.originalPrice)}</del>}
-          </div>
-          <p
-            className={cn("forge-card-stock", unavailable && "is-unavailable")}
-          >
-            <i />
-            {product.availability}
+          <h3>
+            <Link href={href}>{product.name}</Link>
+          </h3>
+          <p className="specs">
+            {highlights.map((h) => h.value).join(" · ") || product.category}
           </p>
-        </div>
-      </div>
-      <div className="forge-card-actions">
-        <Button
-          className="forge-add"
-          disabled={unavailable || isPending(product.id)}
-          onClick={async () => {
-            try {
-              await addToCart(product);
-              setAdded(true);
-              announceCartAddition();
-            } catch {
-              return;
-            }
-          }}
-          aria-label={`${unavailable ? "Out of stock" : isPending(product.id) ? "Adding…" : added ? "Add another" : "Add to cart"}: ${product.name}`}
-        >
-          {added ? <Check size={15} /> : <ShoppingBag size={15} />}
-          {isPending(product.id) ? (
-            <span className="forge-processing">
-              <i />
-              {!compact && "Adding…"}
+          <div className="row split buy">
+            <span className="price">
+              {displayPrice(price)}
+              {discount > 0 && <del>{displayPrice(product.originalPrice)}</del>}
             </span>
-          ) : compact ? null : unavailable ? (
-            "Out of stock"
-          ) : added ? (
-            "Add another"
-          ) : (
-            "Add to cart"
-          )}
-        </Button>
-        <CompareButton product={product} />
-      </div>
+            {addButton}
+          </div>
+          <div className="row split minor">
+            <span className={cn("avail", unavailable && "out")}>
+              {product.availability}
+            </span>
+            <CompareButton product={product} catalog />
+          </div>
+        </div>
+      ) : (
+        <>
+          {discount > 0 ? (
+            <span className="forge-product-badge">SAVE {discount}%</span>
+          ) : product.isFeatured ? (
+            <span className="forge-product-badge is-featured">FORGE PICK</span>
+          ) : null}
+          {wishlist}
+          <div className="forge-card-body">
+            {!compact && (
+              <div className="forge-card-meta">
+                <span>{product.brand}</span>
+                <span>{product.category}</span>
+              </div>
+            )}
+            <Link href={href} className="forge-card-title line-clamp-2">
+              {product.name}
+            </Link>
+            {!compact && specifications}
+            <div className="forge-card-rating">
+              <Star size={12} />
+              {product.ratings.totalReviews > 0 ? (
+                <>
+                  <strong>{product.ratings.average.toFixed(1)}</strong>
+                  <span>({product.ratings.totalReviews} reviews)</span>
+                </>
+              ) : (
+                <span>No reviews yet</span>
+              )}
+            </div>
+            <div className="mt-auto">
+              <div className="forge-card-pricing">
+                <strong>{formatPrice(price)}</strong>
+                {discount > 0 && (
+                  <del>{formatPrice(product.originalPrice)}</del>
+                )}
+              </div>
+              <p
+                className={cn(
+                  "forge-card-stock",
+                  unavailable && "is-unavailable",
+                )}
+              >
+                <i />
+                {product.availability}
+              </p>
+            </div>
+          </div>
+          <div className="forge-card-actions">
+            {addButton}
+            <CompareButton product={product} />
+          </div>
+        </>
+      )}
     </article>
   );
 }

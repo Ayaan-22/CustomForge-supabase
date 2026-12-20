@@ -238,6 +238,24 @@ export function matchesSpecFilters(row, selected) {
   );
 }
 
+export function catalogOptions(rows) {
+  const categories = new Map();
+  const features = new Map();
+  for (const row of rows) {
+    if (row.category)
+      categories.set(row.category, (categories.get(row.category) || 0) + 1);
+    // A comma separates exact feature values in the public query format.
+    for (const value of new Set(Array.isArray(row.features) ? row.features : [])) {
+      if (typeof value === "string" && value.trim() && value === value.trim() &&
+          value.length <= 160 && !value.includes(","))
+        features.set(value, (features.get(value) || 0) + 1);
+    }
+  }
+  const options = (counts) => Array.from(counts, ([value, count]) => ({value, count}))
+    .sort((a,b) => b.count - a.count || a.value.localeCompare(b.value));
+  return {categories: options(categories), features: options(features)};
+}
+
 export function buildCatalogFacets(rows, category) {
   const brands = new Map();
   const fields = profileFor(category);
@@ -290,6 +308,20 @@ export function parseCatalogFilters(query) {
   const filters = {};
   for (const key of ["category", "brand", "availability", "q"])
     filters[key] = scalar(query, key, key === "q" ? 200 : 160);
+  const categories = scalar(query, "categories", 4000);
+  if (categories) {
+    let values;
+    try {
+      values = JSON.parse(categories);
+    } catch {
+      throw new AppError("Invalid categories filter", 400);
+    }
+    if (filters.category || !Array.isArray(values) || !values.length ||
+        values.length > 40 || values.some(value =>
+          typeof value !== "string" || !value.trim() || value.length > 160))
+      throw new AppError("Select up to 40 valid categories", 400);
+    filters.categories = [...new Set(values.map(value => value.trim()))];
+  }
   filters.brands = [];
   const rawBrands = scalar(query, "brands", 3000);
   if (rawBrands) {
@@ -406,6 +438,7 @@ export function applyCatalogFilters(
 ) {
   query = query.eq("is_active", true);
   if (filters.category) query = query.eq("category", filters.category);
+  if (filters.categories) query = query.in("category", filters.categories);
   if (includeBrands && filters.brands.length === 1)
     query = query.eq("brand", filters.brands[0]);
   if (includeBrands && filters.brands.length > 1)

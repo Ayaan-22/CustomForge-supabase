@@ -8,6 +8,14 @@ import {
 } from "../../utils/catalogFacets.js";
 
 describe("published category facet normalization", () => {
+  it("rejects ambiguous, oversized and malformed multi-category selections", () => {
+    for (const categories of ["[", "{}", "[]", "[42]", '[""]', JSON.stringify(Array(41).fill("CPU"))]) {
+      expect(() => parseCatalogFilters({ categories })).toThrow();
+    }
+    expect(() => parseCatalogFilters({category:"CPU", categories:'["GPU"]'})).toThrow();
+    expect(() => parseCatalogFilters({categories:'["CPU","GPU"]',specs:'{"socket":["AM5"]}'})).toThrow();
+    expect(parseCatalogFilters({categories:'["GPU","GPU","CPU"]'}).categories).toEqual(["GPU","CPU"]);
+  });
   it("treats inherited object names as unknown categories instead of profiles", () => {
     expect(
       productFacetValues({

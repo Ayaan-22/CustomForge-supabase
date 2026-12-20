@@ -8,7 +8,7 @@ import { getSupabaseClient } from "../config/db.js";
 // Import lightweight utilities from Product model
 import { recalcProductRatings } from "../models/Product.js";
 import { PRODUCT_FIELDS, GAME_FIELDS, PREBUILT_FIELDS, REVIEW_FIELDS, OWN_REVIEW_FIELDS, mapPublicReview } from "../utils/storefrontFields.js";
-import { applyCatalogFilters, buildCatalogFacets, FACET_CANDIDATE_LIMIT, FACET_FIELDS, matchesSpecFilters, parseCatalogFilters } from "../utils/catalogFacets.js";
+import { applyCatalogFilters, buildCatalogFacets, catalogOptions, FACET_CANDIDATE_LIMIT, FACET_FIELDS, matchesSpecFilters, parseCatalogFilters } from "../utils/catalogFacets.js";
 
 /**
  * Validate UUID format (Supabase IDs)
@@ -223,9 +223,9 @@ export const getAllProducts = asyncHandler(async (req, res, next) => {
   const from = (page - 1) * limit;
   const sortRaw = typeof req.query.sort === "string" ? req.query.sort : "-created_at";
   const ascending = !sortRaw.startsWith("-");
-  const sortMap = {finalPrice: "final_price", name: "name", createdAt: "created_at"};
+  const sortMap = {finalPrice: "final_price", name: "name", createdAt: "created_at", rating: "ratings->average"};
   let sortField = sortMap[sortRaw.replace(/^-/, "")] || sortRaw.replace(/^-/, "");
-  const publicSorts = new Set(["final_price", "original_price", "discount_percentage", "name", "created_at", "updated_at"]);
+  const publicSorts = new Set(["final_price", "original_price", "discount_percentage", "name", "created_at", "updated_at", "ratings->average"]);
   if (!publicSorts.has(sortField)) sortField = "created_at";
   let rows, count, error;
   if (Object.keys(filters.specs).length) {
@@ -263,7 +263,7 @@ export const getAllProducts = asyncHandler(async (req, res, next) => {
 export const getCatalogFacets = asyncHandler(async (req, res, next) => {
   const filters = parseCatalogFilters(req.query);
   const {data: rows, count, error} = await applyCatalogFilters(getSupabaseClient(req).from("storefront_products")
-    .select(FACET_FIELDS, {count:"exact"}), filters, {includeBrands:false}).range(0, FACET_CANDIDATE_LIMIT);
+    .select(FACET_FIELDS + ",features", {count:"exact"}), filters, {includeBrands:false}).range(0, FACET_CANDIDATE_LIMIT);
   if (error) return next(new AppError("Filter options are temporarily unavailable", 503));
   const complete = count !== null && count <= FACET_CANDIDATE_LIMIT && rows.length === count;
   res.json({success:true, data:{
@@ -271,7 +271,7 @@ export const getCatalogFacets = asyncHandler(async (req, res, next) => {
     candidateLimit:FACET_CANDIDATE_LIMIT,
     scopeTotal:count,
     scope:"Counts reflect category, search, price, stock, rating and deal filters before brand or specification selections.",
-    ...(complete ? buildCatalogFacets(rows, filters.category) : {brands:[], specs:[]}),
+    ...(complete ? {...buildCatalogFacets(rows, filters.category), ...catalogOptions(rows)} : {brands:[], specs:[], categories:[], features:[]}),
     reason:complete ? null : `Narrow your category, search or budget to ${FACET_CANDIDATE_LIMIT} products or fewer to see specification options and exact facet counts.`,
   }});
 });

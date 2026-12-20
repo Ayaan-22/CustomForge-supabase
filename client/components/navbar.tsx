@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { isWorkshopRoute } from "@/components/forge/workshop";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -72,7 +73,7 @@ const accountLinks = [
 export function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
-  const home = pathname === "/";
+  const workshop = isWorkshopRoute(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   const [mobile, setMobile] = useState(false);
@@ -94,7 +95,11 @@ export function Navbar() {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "k") {
         event.preventDefault();
-        if (home && !searchOpen) {
+        if (document.getElementById("catalog-query")) {
+          document.getElementById("catalog-query")?.focus();
+          return;
+        }
+        if (workshop && !searchOpen) {
           setSearchOpen(true);
           return;
         }
@@ -107,10 +112,10 @@ export function Navbar() {
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [home, searchOpen]);
+  }, [workshop, searchOpen]);
   return (
     <>
-      {!home && (
+      {!workshop && (
         <div className="forge-announcement">
           <span>
             <i className="forge-status-dot" /> BUILT BY GAMERS. FOR YOUR NEXT
@@ -121,7 +126,7 @@ export function Navbar() {
           </Link>
         </div>
       )}
-      <header className={cn("forge-header", home && "workshop-header")}>
+      <header className={cn("forge-header", workshop && "workshop-header")}>
         <div className="forge-container forge-nav-main">
           <Sheet open={mobile} onOpenChange={setMobile}>
             <SheetTrigger asChild>
@@ -135,7 +140,7 @@ export function Navbar() {
             <SheetContent side="left" className="forge-navigation-sheet">
               <SheetHeader>
                 <SheetTitle>
-                  <Brand workshop={home} />
+                  <Brand workshop={workshop} />
                 </SheetTitle>
                 <SheetDescription>
                   Find the gear. Forge your advantage.
@@ -155,7 +160,7 @@ export function Navbar() {
                     Shop all products
                   </Link>
                 </Button>
-                {home && (
+                {workshop && (
                   <>
                     <Button
                       asChild
@@ -173,7 +178,7 @@ export function Navbar() {
                       className="justify-start"
                       onClick={() => setMobile(false)}
                     >
-                      <Link href="#community">Community</Link>
+                      <Link href="/#community">Community</Link>
                     </Button>
                   </>
                 )}
@@ -208,9 +213,9 @@ export function Navbar() {
             </SheetContent>
           </Sheet>
           <Link href="/" prefetch={false} aria-label="CustomForge home">
-            <Brand workshop={home} />
+            <Brand workshop={workshop} />
           </Link>
-          {home ? (
+          {workshop ? (
             <nav aria-label="Shop navigation" className="workshop-nav">
               <Link href="/pc-builder" prefetch={false}>
                 PC Builder
@@ -226,7 +231,7 @@ export function Navbar() {
               <Link href="/deals" prefetch={false}>
                 Deals
               </Link>
-              <Link href="#community">Community</Link>
+              <Link href="/#community">Community</Link>
             </nav>
           ) : (
             <div className="forge-desktop-search">
@@ -238,8 +243,18 @@ export function Navbar() {
             </div>
           )}
           <nav className="forge-nav-actions" aria-label="Account and shopping">
-            {home && (
-              <Popover open={searchOpen} onOpenChange={setSearchOpen}>
+            {workshop && (
+              <Popover
+                open={searchOpen}
+                onOpenChange={(open) => {
+                  const search = document.getElementById("catalog-query");
+                  if (open && search) {
+                    search.focus();
+                    return;
+                  }
+                  setSearchOpen(open);
+                }}
+              >
                 <PopoverTrigger asChild>
                   <button
                     className="forge-nav-icon"
@@ -326,7 +341,7 @@ export function Navbar() {
             <MiniCart />
           </nav>
         </div>
-        {!home && (
+        {!workshop && (
           <>
             <div className="forge-mobile-search forge-container">
               <SearchField

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SearchPageContent } from "@/features/search/search-page-content";
+import { Catalog } from "@/components/forge/catalog";
 import { PageShell } from "@/components/patterns/page-shell";
 import { LoadingSkeleton } from "@/components/patterns/loading-skeleton";
 
@@ -24,7 +24,7 @@ export default function SearchPage() {
         </PageShell>
       }
     >
-      <SearchPageContent />
+      <Catalog />
     </Suspense>
   );
 }

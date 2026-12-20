@@ -4,12 +4,35 @@ import {
   catalogFilterChips,
   clearCatalogFilters,
   readCatalogDraft,
+  selectedCategories,
+  setCategories,
   removeCatalogFilter,
   validateCatalogPrices,
   validateCatalogSelections,
 } from "@/lib/catalog-filters";
 
 describe("catalog filter URL behavior", () => {
+  it("combines categories and removes obsolete specification filters", () => {
+    const before = new URLSearchParams(
+      "category=GPU&specs=memory&brand=ASUS&page=3&q=RTX",
+    );
+    const multi = setCategories(before, ["GPU", "CPU"]);
+    expect(selectedCategories(multi)).toEqual(["GPU", "CPU"]);
+    expect(multi.has("category")).toBe(false);
+    expect(multi.has("specs")).toBe(false);
+    const chip = catalogFilterChips(multi).find(
+      (item) => item.category === "CPU",
+    )!;
+    const single = removeCatalogFilter(multi, chip);
+    expect(Object.fromEntries(single)).toEqual({
+      category: "GPU",
+      brand: "ASUS",
+      page: "1",
+      q: "RTX",
+    });
+    expect(clearCatalogFilters(multi).has("categories")).toBe(false);
+    expect(before.get("page")).toBe("3");
+  });
   it("keeps selection counts and serialized payloads within API bounds without truncating choices", () => {
     const draft = readCatalogDraft(new URLSearchParams("category=CPU"));
     expect(

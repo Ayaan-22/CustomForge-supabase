@@ -1,21 +1,24 @@
 "use client";
 
+import { isWorkshopRoute } from "@/components/forge/workshop";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck, Gamepad2 } from "lucide-react";
 import { Brand } from "@/components/forge/brand";
 
 export function Footer() {
-  const home = usePathname() === "/";
+  const workshop = isWorkshopRoute(usePathname());
   return (
-    <footer className={home ? "forge-footer workshop-footer" : "forge-footer"}>
+    <footer
+      className={workshop ? "forge-footer workshop-footer" : "forge-footer"}
+    >
       <div className="forge-container">
         <div className="forge-footer-top">
           <div className="forge-footer-brand">
             <Link href="/" prefetch={false}>
-              <Brand workshop={home} />
+              <Brand workshop={workshop} />
             </Link>
-            {home ? (
+            {workshop ? (
               <svg
                 viewBox="0 0 310 124"
                 className="footer-controller"
@@ -53,35 +56,38 @@ export function Footer() {
           </div>
           {[
             {
-              title: home ? "Shop" : "Find your gear",
+              title: workshop ? "Shop" : "Find your gear",
               links: [
                 [
-                  home ? "Components" : "PC components",
-                  "/products?category=GPU",
+                  workshop ? "Components" : "PC components",
+                  "/products?collection=Components",
                 ],
                 [
-                  home ? "Gaming gear" : "Gaming peripherals",
-                  "/products?category=Keyboard",
+                  workshop ? "Gaming gear" : "Gaming peripherals",
+                  "/products?collection=Gaming%20gear",
                 ],
                 ["Prebuilt PCs", "/products?category=Prebuilt%20PCs"],
                 ["Deals", "/deals"],
               ],
             },
             {
-              title: home ? "Build" : "Make it yours",
+              title: workshop ? "Build" : "Make it yours",
               links: [
                 ["PC builder", "/pc-builder"],
                 ["Compare products", "/compare"],
                 ["Wishlist", "/wishlist"],
-                [home ? "All products" : "Explore all products", "/products"],
+                [
+                  workshop ? "All products" : "Explore all products",
+                  "/products",
+                ],
               ],
             },
             {
-              title: home ? "Account" : "Your command center",
+              title: workshop ? "Account" : "Your command center",
               links: [
                 ["My account", "/profile"],
                 ["Order history", "/orders"],
-                [home ? "Addresses" : "Shipping addresses", "/addresses"],
+                [workshop ? "Addresses" : "Shipping addresses", "/addresses"],
                 ["Security & 2FA", "/profile/security"],
               ],
             },
@@ -104,12 +110,12 @@ export function Footer() {
         <div className="forge-footer-bottom">
           <p>
             © {new Date().getFullYear()} CustomForge
-            {!home && ". All rights reserved."}
+            {!workshop && ". All rights reserved."}
           </p>
           <span>
             <ShieldCheck size={15} /> Secure payments with Stripe
           </span>
-          {!home && (
+          {!workshop && (
             <span className="forge-footer-signature">
               GOOD GEAR. GREAT GAMES.
             </span>

@@ -72,7 +72,41 @@ describe("homepage shopping and reviews", () => {
     expect(html).not.toContain("Fits my case.");
   });
 
-  it("keeps full specifications on catalog cards and accessible actions on compact cards", () => {
+  it("keeps product actions, discounts and ratings available on the new catalog cards", () => {
+    const html = renderToStaticMarkup(
+      <ProductCard
+        catalog
+        product={{
+          ...product("a"),
+          discountPercentage: 20,
+          ratings: { average: 4.5, totalReviews: 12 },
+        }}
+      />,
+    );
+    for (const text of [
+      "/products/a",
+      "12 GB",
+      "Compare Graphics card a",
+      "Quick view Graphics card a",
+      "Add to cart: Graphics card a",
+      "4.5 stars from 12 reviews",
+      "$80",
+      "<del>$100</del>",
+      "−20%",
+    ]) {
+      expect(html).toContain(text);
+    }
+    const sold = renderToStaticMarkup(
+      <ProductCard
+        catalog
+        product={{ ...product("b"), availability: "Out of Stock" }}
+      />,
+    );
+    expect(sold).toContain("Out of stock: Graphics card b");
+    expect(sold).toContain("Sold out");
+    expect(sold).toContain("No reviews yet");
+  });
+  it("keeps full specifications on standard cards and accessible actions on compact cards", () => {
     const item = product("stock");
     const catalog = renderToStaticMarkup(<ProductCard product={item} />);
     const compact = renderToStaticMarkup(

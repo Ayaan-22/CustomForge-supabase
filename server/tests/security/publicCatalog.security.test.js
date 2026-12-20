@@ -102,6 +102,31 @@ describe("anonymous catalog controllers", () => {
       expect(state.requests.every((req) => !req.headers.authorization)).toBe(true);
       expect(JSON.stringify(body)).not.toMatch(/PRIVATE|supplier_info|internal_cost|hidden_stock_metadata|salesCount|report_reason/);
     });
+  it("applies multiple categories before pagination and uses the published rating for sorting", async () => {
+    const original = state.rows.storefront_products[0];
+    state.rows.storefront_products.push(
+      {...original, id: "cpu", category: "CPU"},
+      {...original, id: "ram", category: "RAM"},
+      {...original, id: "hidden", category: "GPU", is_active: false},
+    );
+    const params = new URLSearchParams({categories: JSON.stringify(["GPU","CPU"]),sort:"-rating",limit:"1",page:"2"});
+    const body = await (await fetch(base + "/products?" + params)).json();
+    expect(body.total).toBe(2);
+    expect(body.data.map(p=>p.id)).toEqual(["cpu"]);
+    expect(state.calls[0].orders).toEqual(["ratings->average","id"]);
+    const facets = await (await fetch(base + "/products/facets?" + params)).json();
+    expect(facets.data.categories).toEqual([{value:"CPU",count:1},{value:"GPU",count:1}]);
+  });
+  it("counts only selectable public features once per product", async () => {
+    const original = state.rows.storefront_products[0];
+    state.rows.storefront_products = [
+      {...original,features:["RGB","RGB","a,b",null]},
+      {...original,id:"other",features:["RGB","Wi-Fi"]},
+      {...original,id:"hidden",features:["Private"],is_active:false},
+    ];
+    const body = await (await fetch(base + "/products/facets")).json();
+    expect(body.data.features).toEqual([{value:"RGB",count:2},{value:"Wi-Fi",count:1}]);
+  });
   it("filters ratings before counting and paging", async () => {
     state.rows.storefront_products.unshift({...state.rows.storefront_products[0], id: 'low-rating', ratings:{average:1,totalReviews:2}});
     const body = await (await fetch(base + '/products?minRating=4&page=1&limit=1')).json();
