@@ -4,7 +4,7 @@
 
 ## Identity and tokens
 
-An energetic hardware showroom for gamers and PC builders. Electric cyan draws attention to purchase actions and focus; violet adds an RGB-style secondary accent. Raised navy surfaces, off-white text and restrained glow make the dark canvas readable. The current storefront root uses the dark theme; the admin's light theme is a separate system.
+The [workshop homepage](../client/app/workshop.css) uses orange actions, warm white panels and condensed Anton headings. The catalog, builder and checkout use the shared dark theme below. The admin area has its own theme.
 
 Runtime values come from [client/app/forge.css](../client/app/forge.css), loaded after the baseline globals:
 
@@ -68,7 +68,7 @@ A desktop buy box that exceeds its viewport scrolls internally; the mobile buy b
 
 [experience.tsx](../client/components/forge/experience.tsx) owns the non-blocking, dismissible boot indicator and route entrance. The boot indicator appears once per browser session and clears after at most 1.1 seconds; it never hides the store. Reveal handling leaves first-paint sections visible and only animates later viewport entries.
 
-[hero-scene.tsx](../client/components/forge/hero-scene.tsx) uses native observers and passive/requestAnimationFrame scroll scheduling for decorative motion. Desktop showcase progress/parallax and continuous effects stop for reduced motion. Shopping never waits for animation. Preserve reduced-motion rules in every feature stylesheet as well as the shared styles.
+[hero-scene.tsx](../client/components/forge/hero-scene.tsx) pauses the hero effects when the scene leaves the viewport. The PC diagram uses CSS scroll timelines where supported and a reveal animation elsewhere. Selecting a view gives the shopper control. Reduced motion keeps the diagram interactive and skips decorative animation.
 
 Keep product-grid skeletons, bounded queries and deferred noninteractive shelf placeholders. Remove placeholder containment when real interactive content activates. Existing route/error/empty states use honest loading and retry feedback; do not create delayed simulated processing.
 
@@ -91,7 +91,7 @@ Feature styles load from their owning route/component. Use the [component guide]
 ## Asset replacement
 
 - Brand: edit the inline mark/wordmark in [brand.tsx](../client/components/forge/brand.tsx) and the [favicon](../client/public/forge-icon.svg).
-- Hero: replace [custom-gaming-pc-hero-image.jpg](../client/public/custom-gaming-pc-hero-image.jpg), used by hero-scene.tsx as the image and video poster. Optional video uses `NEXT_PUBLIC_HERO_VIDEO`; it stays muted/looped, pauses outside the viewport and falls back on error or reduced motion.
+- Replace the [hero image and video poster](../client/public/workshop/hero.webp) with a 2:1 image. The optional `NEXT_PUBLIC_HERO_VIDEO` plays muted while visible. Errors and reduced motion use the poster. See the [component and asset guide](../client/REDESIGN.md) for labels, category photography and gallery artwork.
 - Product media: edit the catalog product's image URLs. Rich media is keyed by exact SKU in [product-media.ts](../client/lib/product-media.ts); local files belong under `client/public/media/products/<sku>/`. Empty entries keep the real gallery; do not imply a 360-degree view exists when frames are absent.
 - Authentication artwork: edit the inline SVG in auth-shell.tsx. Decorative art must not interfere with form labels or focus.
 

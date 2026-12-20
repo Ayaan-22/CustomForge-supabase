@@ -1,86 +1,33 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-
-/** Decorative effects use native observers so the hero never waits for animation code. */
-function useShowcaseMotion(
-  target: React.RefObject<HTMLDivElement | null>,
-  mode: "hero" | "build",
-) {
-  useEffect(() => {
-    const element = target.current;
-    if (!element || !("IntersectionObserver" in window)) return;
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 768px)");
-    let visible = false;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (!visible || preference.matches || !desktop.matches) return;
-      if (mode === "hero") {
-        element.style.setProperty(
-          "--forge-hero-offset",
-          `${Math.min(window.scrollY, 700) * 0.1}px`,
-        );
-      } else {
-        const rect = element.getBoundingClientRect();
-        const progress = Math.max(
-          0,
-          Math.min(
-            1,
-            (window.innerHeight - rect.top) /
-              (window.innerHeight + rect.height),
-          ),
-        );
-        element.style.setProperty("--forge-build-progress", String(progress));
-      }
-    };
-    const schedule = () => {
-      if (!frame && visible && !preference.matches && desktop.matches)
-        frame = requestAnimationFrame(update);
-    };
-    const reset = () => {
-      element.style.removeProperty("--forge-hero-offset");
-      element.style.removeProperty("--forge-build-progress");
-      schedule();
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      schedule();
-    });
-    observer.observe(element);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    preference.addEventListener("change", reset);
-    desktop.addEventListener("change", reset);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      preference.removeEventListener("change", reset);
-      desktop.removeEventListener("change", reset);
-      element.style.removeProperty("--forge-hero-offset");
-      element.style.removeProperty("--forge-build-progress");
-    };
-  }, [target, mode]);
-}
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Reveal } from "./experience";
 
 export function HeroScene() {
   const target = useRef<HTMLDivElement>(null);
-  useShowcaseMotion(target, "hero");
   const [reduced, setReduced] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const source = process.env.NEXT_PUBLIC_HERO_VIDEO;
   useEffect(() => {
-    if (!source) return;
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(preference.matches);
+    const element = target.current;
+    if (!element) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(motion.matches);
     sync();
-    preference.addEventListener("change", sync);
-    return () => preference.removeEventListener("change", sync);
-  }, [source]);
+    motion.addEventListener("change", sync);
+    const observer = new IntersectionObserver(([entry]) => {
+      element.classList.toggle("in-view", entry.isIntersecting);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", sync);
+    };
+  }, []);
   useEffect(() => {
     if (!video.current) return;
     const element = video.current;
@@ -92,49 +39,139 @@ export function HeroScene() {
     return () => observer.disconnect();
   }, [source, reduced, failed]);
   return (
-    <div ref={target} className="forge-hero-media">
-      <div className="forge-hero-art absolute inset-0">
+    <div ref={target} className="workshop-scene">
+      <div className="workshop-photo">
         <Image
-          src="/custom-gaming-pc-hero-image.jpg"
-          alt="RGB gaming PC lit in cyan and violet"
+          src="/workshop/hero.webp"
+          alt="Two friends assembling a gaming PC at a workbench"
           fill
           priority
           fetchPriority="high"
-          decoding="sync"
-          quality={60}
-          sizes="(max-width: 768px) 100vw, 65vw"
-          className="object-cover"
+          sizes="(max-width: 700px) 150vw, 100vw"
         />
-        {source && reduced === false && !failed && (
+        {source && !reduced && !failed ? (
           <video
             ref={video}
             src={source}
-            poster="/custom-gaming-pc-hero-image.jpg"
+            poster="/workshop/hero.webp"
             autoPlay
             muted
             loop
             playsInline
             preload="none"
             onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover"
             aria-hidden="true"
           />
+        ) : (
+          <div className="workshop-fans" aria-hidden="true">
+            <i />
+            <i />
+          </div>
         )}
       </div>
-      <div className="forge-hero-image-shade" />
     </div>
   );
 }
 
-export function BuildStory({ children }: { children: React.ReactNode }) {
-  const target = useRef<HTMLDivElement>(null);
-  useShowcaseMotion(target, "build");
+const parts = [
+  {
+    name: "Case",
+    category: "Case",
+    detail:
+      "Check the case’s GPU clearance and motherboard size before choosing a frame.",
+  },
+  {
+    name: "Cooler",
+    category: "Cooler",
+    detail:
+      "Match the cooler to the CPU socket and check its height against the case.",
+  },
+  {
+    name: "Graphics card",
+    category: "GPU",
+    detail:
+      "Check the card’s length, slot width and power connectors against your build.",
+  },
+];
+
+export function BuildStory() {
+  const [viewMode, setViewMode] = useState<"Assembled" | "Exploded">();
+  const exploded = viewMode !== "Assembled";
+  const [selected, setSelected] = useState<(typeof parts)[number]>();
   return (
-    <div ref={target} className="forge-build-story">
-      <div className="forge-build-banner">
-        {children}
-        <i className="forge-build-scrub" aria-hidden="true" />
-      </div>
-    </div>
+    <Reveal className="workshop-paper">
+      <section
+        className="workshop-wrap parts-explorer"
+        aria-label="Explore PC components"
+      >
+        <div className="parts-copy">
+          <h2>Inside the build</h2>
+          <p>Select a part to see where it fits.</p>
+          <div className="parts-controls" role="group" aria-label="PC view">
+            {(["Assembled", "Exploded"] as const).map((view) => (
+              <button
+                key={view}
+                aria-pressed={exploded === (view === "Exploded")}
+                onClick={() => setViewMode(view)}
+              >
+                {view}
+              </button>
+            ))}
+          </div>
+          <Link href="/pc-builder" prefetch={false} className="workshop-button">
+            Start your build <ArrowUpRight />
+          </Link>
+        </div>
+        <div
+          className="parts-scene"
+          data-exploded={exploded}
+          data-mode={viewMode}
+        >
+          <div className="parts-model" aria-hidden="true">
+            <Image
+              src="/workshop/assembled.webp"
+              alt=""
+              fill
+              sizes="(max-width: 700px) 100vw, 60vw"
+            />
+            {/* The layers share one downloaded render, clipped along the part outlines. */}
+            {["chassis", "board", "gpu", "panel"].map((layer) => (
+              <Image
+                key={layer}
+                className={`part-${layer}`}
+                src="/workshop/exploded.webp"
+                alt=""
+                fill
+                sizes="(max-width: 700px) 100vw, 60vw"
+              />
+            ))}
+          </div>
+          {parts.map((part) => (
+            <button
+              key={part.category}
+              className={`part-pin pin-${part.category}`}
+              aria-pressed={selected === part}
+              aria-controls="part-info"
+              onClick={() => setSelected(selected === part ? undefined : part)}
+            >
+              {part.name}
+            </button>
+          ))}
+        </div>
+        <div id="part-info" aria-live="polite">
+          {selected && (
+            <>
+              <p>{selected.detail}</p>
+              <Link
+                className="workshop-link"
+                href={`/products?category=${selected.category}`}
+              >
+                Shop {selected.name.toLowerCase()}s <ArrowUpRight />
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+    </Reveal>
   );
 }

@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 type ProductGridProps = {
+  compact?: boolean;
   products?: Product[];
   isLoading?: boolean;
   isError?: boolean;
@@ -27,6 +28,7 @@ const GRID_CLASSNAME =
   "grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
 export const ProductGrid = memo(function ProductGrid({
+  compact = false,
   products = [],
   isLoading = false,
   isError = false,
@@ -82,7 +84,7 @@ export const ProductGrid = memo(function ProductGrid({
   return (
     <div className={cn(GRID_CLASSNAME, className)}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} className={itemClassName} />
+        <ProductCard key={product.id} product={product} className={itemClassName} compact={compact} />
       ))}
     </div>
   );

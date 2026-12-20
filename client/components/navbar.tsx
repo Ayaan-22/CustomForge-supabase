@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu,
+  Search,
   Heart,
   User,
   Monitor,
@@ -43,6 +44,11 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -66,6 +72,8 @@ const accountLinks = [
 export function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
+  const home = pathname === "/";
+  const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   const [mobile, setMobile] = useState(false);
   // URL reading is deferred so a search field never makes the global shell CSR-only.
@@ -77,6 +85,7 @@ export function Navbar() {
           : "",
       );
     syncSearch();
+    setSearchOpen(false);
     setMobile(false);
     window.addEventListener("popstate", syncSearch);
     return () => window.removeEventListener("popstate", syncSearch);
@@ -85,6 +94,10 @@ export function Navbar() {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "k") {
         event.preventDefault();
+        if (home && !searchOpen) {
+          setSearchOpen(true);
+          return;
+        }
         Array.from(
           document.querySelectorAll<HTMLInputElement>(".forge-search input"),
         )
@@ -94,19 +107,21 @@ export function Navbar() {
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [home, searchOpen]);
   return (
     <>
-      <div className="forge-announcement">
-        <span>
-          <i className="forge-status-dot" /> BUILT BY GAMERS. FOR YOUR NEXT
-          LEVEL.
-        </span>
-        <Link href="/pc-builder" prefetch={false}>
-          Your dream rig starts here <span aria-hidden="true">↗</span>
-        </Link>
-      </div>
-      <header className="forge-header">
+      {!home && (
+        <div className="forge-announcement">
+          <span>
+            <i className="forge-status-dot" /> BUILT BY GAMERS. FOR YOUR NEXT
+            LEVEL.
+          </span>
+          <Link href="/pc-builder" prefetch={false}>
+            Your dream rig starts here <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      )}
+      <header className={cn("forge-header", home && "workshop-header")}>
         <div className="forge-container forge-nav-main">
           <Sheet open={mobile} onOpenChange={setMobile}>
             <SheetTrigger asChild>
@@ -120,7 +135,7 @@ export function Navbar() {
             <SheetContent side="left" className="forge-navigation-sheet">
               <SheetHeader>
                 <SheetTitle>
-                  <Brand />
+                  <Brand workshop={home} />
                 </SheetTitle>
                 <SheetDescription>
                   Find the gear. Forge your advantage.
@@ -140,6 +155,28 @@ export function Navbar() {
                     Shop all products
                   </Link>
                 </Button>
+                {home && (
+                  <>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="justify-start"
+                      onClick={() => setMobile(false)}
+                    >
+                      <Link href="/wishlist">
+                        <Heart /> Wishlist
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="justify-start"
+                      onClick={() => setMobile(false)}
+                    >
+                      <Link href="#community">Community</Link>
+                    </Button>
+                  </>
+                )}
                 <MobileCategoryGroups
                   open={mobile}
                   onSelect={() => setMobile(false)}
@@ -171,16 +208,60 @@ export function Navbar() {
             </SheetContent>
           </Sheet>
           <Link href="/" prefetch={false} aria-label="CustomForge home">
-            <Brand />
+            <Brand workshop={home} />
           </Link>
-          <div className="forge-desktop-search">
-            <SearchField
-              value={q}
-              onChange={setQ}
-              onNavigate={() => setMobile(false)}
-            />
-          </div>
+          {home ? (
+            <nav aria-label="Shop navigation" className="workshop-nav">
+              <Link href="/pc-builder" prefetch={false}>
+                PC Builder
+              </Link>
+              <Link href="/products?category=Prebuilt%20PCs" prefetch={false}>
+                Prebuilt PCs
+              </Link>
+              <NavigationMenus
+                routeKey={pathname}
+                compact
+                onOpen={() => setSearchOpen(false)}
+              />
+              <Link href="/deals" prefetch={false}>
+                Deals
+              </Link>
+              <Link href="#community">Community</Link>
+            </nav>
+          ) : (
+            <div className="forge-desktop-search">
+              <SearchField
+                value={q}
+                onChange={setQ}
+                onNavigate={() => setMobile(false)}
+              />
+            </div>
+          )}
           <nav className="forge-nav-actions" aria-label="Account and shopping">
+            {home && (
+              <Popover open={searchOpen} onOpenChange={setSearchOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    className="forge-nav-icon"
+                    aria-label="Search products"
+                    aria-keyshortcuts="Control+K Meta+K"
+                  >
+                    <Search size={20} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className="workshop-search"
+                  align="end"
+                  aria-label="Product search"
+                >
+                  <SearchField
+                    value={q}
+                    onChange={setQ}
+                    onNavigate={() => setSearchOpen(false)}
+                  />
+                </PopoverContent>
+              </Popover>
+            )}
             <Link
               href="/wishlist"
               prefetch={false}
@@ -245,59 +326,63 @@ export function Navbar() {
             <MiniCart />
           </nav>
         </div>
-        <div className="forge-mobile-search forge-container">
-          <SearchField
-            value={q}
-            onChange={setQ}
-            onNavigate={() => setMobile(false)}
-          />
-        </div>
-        <div className="forge-nav-bottom">
-          <nav className="forge-container" aria-label="Shop navigation">
-            <Link
-              href="/products"
-              prefetch={false}
-              className={cn(
-                "forge-nav-link",
-                pathname === "/products" && "is-active",
-              )}
-              aria-current={pathname === "/products" ? "page" : undefined}
-            >
-              Shop all
-            </Link>
-            <NavigationMenus
-              routeKey={pathname}
-              onOpen={() => {
-                if (document.activeElement instanceof HTMLInputElement)
-                  document.activeElement.blur();
-              }}
-            />
-            {links.slice(1).map(({ href, label, icon: Icon }) => (
-              <Link
-                href={href}
-                prefetch={false}
-                key={href}
-                className={cn(
-                  "forge-nav-link",
-                  pathname === href && "is-active",
-                )}
-                aria-current={pathname === href ? "page" : undefined}
-              >
-                {Icon && <Icon size={15} />} {label}
-                {label === "PC builder" && (
-                  <span className="forge-small-tag">BETA</span>
-                )}
-              </Link>
-            ))}
-            <Link
-              className="forge-nav-compare"
-              href="/compare"
-              prefetch={false}
-            >
-              <GitCompareArrows size={15} /> Compare
-            </Link>
-          </nav>
-        </div>
+        {!home && (
+          <>
+            <div className="forge-mobile-search forge-container">
+              <SearchField
+                value={q}
+                onChange={setQ}
+                onNavigate={() => setMobile(false)}
+              />
+            </div>
+            <div className="forge-nav-bottom">
+              <nav className="forge-container" aria-label="Shop navigation">
+                <Link
+                  href="/products"
+                  prefetch={false}
+                  className={cn(
+                    "forge-nav-link",
+                    pathname === "/products" && "is-active",
+                  )}
+                  aria-current={pathname === "/products" ? "page" : undefined}
+                >
+                  Shop all
+                </Link>
+                <NavigationMenus
+                  routeKey={pathname}
+                  onOpen={() => {
+                    if (document.activeElement instanceof HTMLInputElement)
+                      document.activeElement.blur();
+                  }}
+                />
+                {links.slice(1).map(({ href, label, icon: Icon }) => (
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    key={href}
+                    className={cn(
+                      "forge-nav-link",
+                      pathname === href && "is-active",
+                    )}
+                    aria-current={pathname === href ? "page" : undefined}
+                  >
+                    {Icon && <Icon size={15} />} {label}
+                    {label === "PC builder" && (
+                      <span className="forge-small-tag">BETA</span>
+                    )}
+                  </Link>
+                ))}
+                <Link
+                  className="forge-nav-compare"
+                  href="/compare"
+                  prefetch={false}
+                >
+                  <GitCompareArrows size={15} /> Compare
+                </Link>
+              </nav>
+            </div>
+          </>
+        )}
       </header>
     </>
   );

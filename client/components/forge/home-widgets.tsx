@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductService } from "@/services/product-service";
 import { requireSuccess } from "@/lib/query-result";
 import { ProductGrid } from "@/components/product-grid";
@@ -57,9 +57,9 @@ export function HomeCollections() {
   }
   return (
     <>
-      <div className="forge-tabs-row">
+      <div className="workshop-tabs-row">
         <div
-          className="forge-tabs"
+          className="workshop-tabs"
           role="tablist"
           aria-label="Product collections"
           onKeyDown={handleTabKey}
@@ -75,14 +75,10 @@ export function HomeCollections() {
               onClick={() => setTab(label)}
               className={cn(tab === label && "is-active")}
             >
-              {label === "On sale" && <Zap size={14} />} {label}
+              {label}
             </button>
           ))}
         </div>
-        <span className="forge-section-note">
-          <i className="forge-status-dot" />
-          YOUR NEXT UPGRADE IS HERE
-        </span>
       </div>
       <div
         id="home-product-panel"
@@ -90,6 +86,8 @@ export function HomeCollections() {
         aria-labelledby={`tab-${tab.replaceAll(" ", "-")}`}
       >
         <ProductGrid
+          compact
+          className="workshop-grid"
           products={products}
           isLoading={active.isLoading}
           isError={active.isError}
@@ -119,33 +117,54 @@ export function HomeRecommendations() {
   });
   const hasFavorites = !!top.data?.data?.length;
   const recommendations = hasFavorites ? top : arrivals;
+  const products = (recommendations.data?.data ?? []).slice(0, 4);
+  const [first, setFirst] = useState(0);
+  const rotate = (direction: number) =>
+    setFirst(
+      (index) => (index + direction + products.length) % products.length,
+    );
   return (
     <>
-      <div className="forge-section-heading">
-        <div>
-          <p className="forge-eyebrow">
-            {hasFavorites ? "THE COMMUNITY'S LOADOUT" : "FRESH FROM THE FORGE"}
-          </p>
-          <h2>
-            {hasFavorites ? "Player favorites." : "More ways to level up."}
-          </h2>
-        </div>
-        <Link
-          href={hasFavorites ? "/products?minRating=4" : "/products"}
-          className="forge-text-link"
-        >
-          {hasFavorites ? "Explore top-rated gear" : "Explore new arrivals"}{" "}
-          <ArrowRight size={16} />
+      <div className="workshop-heading">
+        <h2>{hasFavorites ? "Player favorites" : "New arrivals"}</h2>
+        <Link href="/compare" className="workshop-link">
+          Compare products <ArrowUpRight />
         </Link>
       </div>
-      <ProductGrid
-        products={(recommendations.data?.data ?? []).slice(0, 4)}
-        isLoading={recommendations.isLoading}
-        isError={recommendations.isError}
-        errorMessage={recommendations.error?.message}
-        onRetry={() => recommendations.refetch()}
-        loadingCount={4}
-      />
+      <div aria-live="polite">
+        <ProductGrid
+          compact
+          className="workshop-grid"
+          products={[...products.slice(first), ...products.slice(0, first)]}
+          isLoading={recommendations.isLoading}
+          isError={recommendations.isError}
+          errorMessage={recommendations.error?.message}
+          onRetry={() => recommendations.refetch()}
+          loadingCount={3}
+        />
+      </div>
+      <div className="favorites-more">
+        <Link
+          className="workshop-link"
+          href={hasFavorites ? "/products?minRating=4" : "/products"}
+        >
+          {hasFavorites ? "Explore top-rated gear" : "Explore new arrivals"}{" "}
+          <ArrowUpRight />
+        </Link>
+        {products.length > 3 && !recommendations.isError && (
+          <div className="review-controls">
+            <button
+              aria-label="Previous recommendation"
+              onClick={() => rotate(-1)}
+            >
+              <ChevronLeft />
+            </button>
+            <button aria-label="Next recommendation" onClick={() => rotate(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -158,7 +177,6 @@ export function HomeCommunity() {
     queryKey: ["products", "top"],
     queryFn: () => ProductService.top().then(requireSuccess),
   });
-  return (
-    <Community product={top.data?.data?.[0] ?? featured.data?.data?.[0]} />
-  );
+  const product = top.data?.data?.[0] ?? featured.data?.data?.[0];
+  return <Community key={product?.id} product={product} />;
 }

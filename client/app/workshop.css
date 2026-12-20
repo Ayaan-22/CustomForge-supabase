@@ -1,0 +1,1445 @@
+/* Homepage only. Keep checkout, account and product pages on the shared Forge theme. */
+.workshop,
+.workshop-header,
+.workshop-footer,
+.setup-view,
+.workshop-search,
+body:has(.workshop) .forge-boot {
+  --ink: #0d0c0b;
+  --paper: #fbf5eb;
+  --orange: #ff600c;
+  --primary: var(--orange);
+  --primary-foreground: var(--ink);
+  --ring: var(--orange);
+  --forge-gutter: clamp(16px, 3.4vw, 60px);
+  background: var(--ink);
+  color: var(--paper);
+  line-height: 1.4;
+}
+.workshop-wrap,
+.workshop-header .forge-container,
+.workshop-footer .forge-container {
+  width: min(100%, 1680px);
+  padding-inline: var(--forge-gutter);
+  margin-inline: auto;
+}
+.workshop-paper {
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  --muted-foreground: #5a544f;
+}
+.workshop-section {
+  padding-block: clamp(28px, 3vw, 54px);
+}
+.workshop-heading,
+.workshop-actions,
+.workshop-review,
+.workshop-brands,
+.workshop-benefits,
+.workshop-newsletter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.workshop-heading {
+  margin-bottom: clamp(20px, 2vw, 38px);
+}
+.workshop h1,
+.workshop h2:not(:where(.forge-empty h2)) {
+  width: fit-content;
+  font:
+    400 clamp(2.25rem, 4.65vw, 5rem)/1.08 var(--workshop-display),
+    Impact,
+    sans-serif;
+  letter-spacing: -0.024em;
+  transform: skewX(-11deg);
+  transform-origin: left bottom;
+  padding-right: 0.15em;
+  text-wrap: balance;
+}
+.workshop-link,
+.workshop-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28em;
+  min-height: 44px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.workshop-link {
+  font-size: clamp(1rem, 1.65vw, 1.5rem);
+  text-decoration: underline;
+  text-underline-offset: 0.34em;
+  text-decoration-thickness: 1.5px;
+}
+.workshop-button {
+  padding: 0.58em 1.05em;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: clamp(1.1rem, 2.1vw, 2rem);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.workshop-button:hover {
+  background: #ff853e;
+  transform: translateY(-2px);
+}
+.workshop-button:active {
+  transform: translateY(1px);
+}
+.workshop-link svg,
+.workshop-button svg,
+.workshop-categories svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.2s;
+}
+:is(.workshop-link, .workshop-button, .workshop-categories a):hover svg {
+  transform: translate(2px, -2px);
+}
+.workshop-link:hover,
+.setup-gallery button:hover {
+  color: var(--orange);
+}
+.workshop-paper .workshop-link:hover {
+  color: #a53a03;
+}
+.workshop-paper :focus-visible,
+.workshop-deals :focus-visible {
+  outline-color: var(--ink);
+}
+html:has(.workshop) {
+  scroll-padding-top: 76px;
+  scrollbar-color: var(--forge-scroll-thumb) var(--forge-scroll-track);
+  --background: #0d0c0b;
+  --foreground: #fbf5eb;
+  --primary: #ff600c;
+  --primary-foreground: var(--background);
+  --ring: var(--primary);
+  --card: #191715;
+  --popover: var(--card);
+  --muted: #292520;
+  --accent: #3a302b;
+  --border: #504c46;
+  --forge-menu-surface: var(--card);
+  --forge-menu-border: var(--border);
+  --forge-menu-highlight: var(--accent);
+  --forge-scroll-track: var(--background);
+  --forge-scroll-thumb: #ca571e;
+  --forge-scroll-hover: var(--primary);
+}
+body:has(.workshop) ::selection {
+  background: #ff813e;
+  color: #100c08;
+}
+body:has(.workshop)
+  :is(.forge-mega-panel, .forge-search-panel, .forge-mini-cart) {
+  background: var(--card);
+  border-color: var(--border);
+  border-top-color: var(--primary);
+}
+body:has(.workshop)
+  :is(
+    .forge-mega-icon,
+    .forge-mega-feature,
+    .forge-search-choice-icon,
+    .forge-mega-footnote,
+    .forge-search-hints
+  ) {
+  background: var(--muted);
+  border-color: var(--border);
+}
+body:has(.workshop)
+  :is(.forge-mega-category, .forge-search-choice):is(
+    :hover,
+    :focus-visible,
+    .is-selected
+  ) {
+  background: var(--accent);
+  border-color: var(--primary);
+}
+body:has(.workshop) .forge-boot {
+  border-color: var(--orange);
+}
+.workshop-header {
+  border-bottom: 1px solid #ffffff1c;
+}
+.workshop-header .forge-nav-main {
+  height: clamp(58px, 4.7vw, 76px);
+  justify-content: space-between;
+  gap: 12px;
+}
+:is(.workshop-header, .workshop-footer) .forge-brand {
+  font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+  letter-spacing: -0.05em;
+  vertical-align: middle;
+  gap: 0.22em;
+}
+:is(.workshop-header, .workshop-footer) .forge-brand span {
+  color: var(--paper);
+}
+:is(.workshop-header, .workshop-footer) .forge-mark {
+  width: 1.3em;
+  height: 1.3em;
+}
+.workshop-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.55vw, 52px);
+}
+.workshop-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  color: inherit;
+  font-size: clamp(0.95rem, 1.36vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.workshop-nav :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+.workshop-nav :is(a, button):is(:hover, [data-state="open"])::after {
+  transform: scaleX(1);
+}
+.workshop-header .forge-nav-actions {
+  margin: 0;
+  gap: 0;
+}
+.workshop-header .forge-nav-icon:hover {
+  background: #ffffff12;
+}
+.workshop-header .forge-nav-icon svg {
+  width: clamp(21px, 1.95vw, 32px);
+  height: auto;
+  stroke-width: 1.7;
+}
+.workshop-header .forge-nav-icon .hidden,
+.workshop-header .forge-nav-divider {
+  display: none;
+}
+.workshop-search[data-slot] {
+  width: min(520px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid #504c46;
+}
+.workshop-search .forge-search {
+  background: #252320;
+}
+.workshop-search .forge-search-panel {
+  min-width: 0;
+}
+@media (max-width: 1040px) {
+  .workshop-nav {
+    display: none;
+  }
+  .workshop-header .forge-nav-main > button {
+    display: flex;
+  }
+  .workshop-header .forge-nav-actions {
+    margin-left: auto;
+  }
+}
+@media (max-width: 500px) {
+  .workshop-header .forge-nav-main {
+    padding-inline: 6px;
+    gap: 2px;
+  }
+  .workshop-header .forge-nav-actions > a[href="/wishlist"] {
+    display: none;
+  }
+  .workshop-header .forge-nav-main .forge-brand {
+    font-size: clamp(1rem, 4.9vw, 1.45rem);
+  }
+  .workshop-header .forge-nav-main .forge-mark {
+    display: block;
+  }
+}
+@media (max-width: 353px) {
+  .workshop-header .forge-nav-main .forge-mark {
+    display: none;
+  }
+}
+
+/* Keep the light and fan effects registered to the 2:1 photograph at every crop. */
+.workshop-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.workshop-scene,
+.workshop-photo,
+.workshop-photo video,
+.workshop-fans {
+  position: absolute;
+  inset: 0;
+}
+.workshop-scene {
+  z-index: -1;
+}
+.workshop-photo {
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 2;
+}
+.workshop-photo video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.workshop-fans::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 49% 35%, #ff9f382b, transparent 32%),
+    radial-gradient(ellipse at 90% 62%, #ff791a22, transparent 20%);
+  mix-blend-mode: screen;
+}
+.workshop-fans i {
+  position: absolute;
+  left: 90.35%;
+  top: 56.4%;
+  width: 6.6%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 0.44 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.workshop-fans i + i {
+  top: 74%;
+}
+.workshop-fans i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: repeating-conic-gradient(#ffab594d 0deg, transparent 16deg 40deg);
+  mask: radial-gradient(transparent 14%, #000 35%, transparent 73%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .in-view .workshop-fans i::after {
+    animation: forge-spin 1.2s linear infinite;
+  }
+  .in-view .workshop-fans:before {
+    animation: workshop-light 4s ease-in-out infinite alternate;
+  }
+  .in-view .workshop-photo {
+    animation: workshop-camera 14s ease-in-out infinite alternate;
+  }
+}
+@keyframes workshop-light {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes workshop-camera {
+  to {
+    transform: scale(1.035) translateX(-0.8%);
+  }
+}
+.workshop-hero .workshop-wrap {
+  min-height: 49.5vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.workshop .workshop-hero h1 {
+  font-size: clamp(3.5rem, 8.4vw, 9rem);
+  line-height: 1.07;
+  text-indent: -0.2em;
+  letter-spacing: -0.025em;
+  position: relative;
+}
+.workshop-hero h1 svg {
+  text-indent: 0;
+  width: 95%;
+  position: absolute;
+  top: 103%;
+  left: 0.07em;
+  color: var(--orange);
+  animation: workshop-stroke 0.6s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes workshop-stroke {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.workshop-actions {
+  margin-top: clamp(42px, 6vw, 100px);
+  gap: 2.5vw;
+  justify-content: start;
+}
+.workshop-benefits {
+  padding-block: clamp(20px, 2.3vw, 42px);
+}
+.workshop-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  font-size: clamp(0.92rem, 1.6vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.workshop-benefits svg {
+  width: 2.25em;
+  height: 2.25em;
+  color: #ed5400;
+  stroke-width: 1.55;
+  flex: none;
+}
+.workshop-categories {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: min(22vw, 365px);
+  gap: clamp(8px, 1vw, 18px);
+}
+.workshop-categories a {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+}
+.workshop-categories a:nth-child(1),
+.workshop-categories a:nth-child(5) {
+  grid-column: span 3;
+}
+.workshop-categories img,
+.setup-gallery img {
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+.workshop-categories a:hover img,
+.setup-gallery button:hover img {
+  transform: scale(1.055);
+}
+.workshop-categories span {
+  z-index: 1;
+  width: 100%;
+  padding: 2em 0.65em 0.55em;
+  background: linear-gradient(transparent, #060504e0);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  font-size: clamp(1rem, 2vw, 2rem);
+}
+.workshop-brands {
+  padding-block: 1.25vw;
+  gap: 1.5vw;
+}
+.workshop-brands a {
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  font-size: clamp(1.2rem, 2.6vw, 2.6rem);
+  min-height: 44px;
+  display: flex;
+  gap: 0.18em;
+  align-items: center;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.workshop-brands a:hover {
+  color: var(--orange);
+}
+.workshop-brands svg {
+  height: 0.8em;
+  fill: currentColor;
+}
+.workshop-brands a:nth-child(2) svg {
+  order: 1;
+}
+.workshop-brands a:nth-child(4) {
+  font-size: clamp(0.95rem, 2vw, 2rem);
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+.workshop-brands a:nth-child(4) svg {
+  height: 1.45em;
+}
+.workshop-brands a:nth-child(5) {
+  letter-spacing: 0.055em;
+}
+.workshop-brands a:last-child {
+  text-transform: lowercase;
+  font-weight: 750;
+}
+/* Product shelves share the catalog's controls, availability and image swap. */
+.workshop .workshop-featured .workshop-heading {
+  margin-bottom: 12px;
+}
+@media (min-width: 701px) {
+  .workshop :is(.workshop-featured, .workshop-favorites, .workshop-newsletter) h2 {
+    font-size: min(5.8vw, 6rem);
+  }
+}
+.workshop-tabs,
+.parts-controls {
+  display: flex;
+  gap: clamp(16px, 3vw, 52px);
+  margin-bottom: 1.5rem;
+}
+.workshop-tabs button,
+.parts-controls button {
+  min-height: 46px;
+  position: relative;
+  font-weight: 650;
+  font-size: clamp(1rem, 1.9vw, 1.75rem);
+  letter-spacing: -0.03em;
+  padding-bottom: 6px;
+}
+.workshop-tabs button:after,
+.parts-controls button:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s;
+}
+.workshop-tabs button[aria-selected="true"]:after,
+.parts-controls button[aria-pressed="true"]:after {
+  transform: scaleX(1);
+}
+.workshop .workshop-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 36px);
+}
+.workshop-favorites .workshop-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workshop .forge-empty {
+  grid-column: 1/-1;
+  color: var(--foreground);
+  background: var(--card);
+}
+.workshop .forge-product-card {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  min-width: 0;
+  animation: forge-reveal-enter 0.35s ease-out;
+}
+.workshop .forge-product-card .forge-product-image {
+  height: auto;
+  aspect-ratio: 1.1;
+  background: none;
+  border: 0;
+}
+.workshop-favorites .forge-product-card .forge-product-image {
+  aspect-ratio: 1.65;
+  background: #1b1917;
+}
+.workshop .forge-product-image::after,
+.workshop .forge-product-badge.is-featured {
+  display: none;
+}
+.workshop .forge-product-card .forge-product-image .forge-card-photo {
+  padding: 0;
+  object-fit: contain;
+}
+.workshop-featured .forge-card-image-link {
+  mix-blend-mode: multiply;
+}
+.workshop .forge-product-card .forge-product-badge {
+  left: 0;
+  top: 0;
+  color: white;
+  background: var(--ink);
+  border: none;
+}
+.workshop .forge-product-card .forge-card-wishlist {
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  border-radius: 0;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+}
+.workshop .forge-card-wishlist svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+.workshop .forge-card-wishlist:is(:hover, [aria-pressed="true"]) svg {
+  color: #d64300;
+  fill: currentColor;
+}
+.workshop .forge-product-card .forge-card-body {
+  padding: 12px 0 0;
+}
+.workshop .forge-product-card .forge-card-title {
+  min-height: 0;
+  line-height: 1.25;
+  font-size: clamp(1rem, 1.7vw, 1.65rem);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.workshop-paper .forge-card-title:hover {
+  color: #a53a03;
+}
+.workshop .forge-product-card .forge-card-rating {
+  margin: 6px 0;
+  color: inherit;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.workshop .forge-product-card .forge-card-pricing {
+  margin: 6px 92px 0 0;
+  line-height: 1.3;
+}
+.workshop .forge-product-card .forge-card-pricing strong {
+  font-size: clamp(1.15rem, 1.85vw, 1.8rem);
+  font-weight: 500;
+}
+.workshop .forge-card-pricing del,
+.workshop .forge-product-card .forge-card-stock {
+  color: inherit;
+}
+.workshop .forge-product-card .forge-card-stock {
+  margin: 3px 0 0;
+}
+.workshop .forge-product-card .forge-card-actions {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0;
+  gap: 3px;
+  flex-direction: row-reverse;
+}
+.workshop .forge-product-card .forge-card-actions button {
+  border: 0;
+  color: inherit;
+  background: none;
+  border-radius: 0;
+  width: 44px;
+  height: 44px;
+}
+.workshop
+  .forge-product-card
+  .forge-card-actions
+  button:is([aria-pressed="true"], :hover) {
+  color: var(--paper);
+  background: #463327;
+}
+.workshop .forge-product-card .forge-card-actions .forge-add {
+  background: var(--orange);
+  color: var(--ink);
+  gap: 0;
+  padding: 0;
+}
+.workshop .forge-add:has(.forge-processing) > svg {
+  display: none;
+}
+.workshop .forge-add .forge-processing {
+  gap: 0;
+}
+.workshop .forge-add .forge-processing i {
+  width: 20px;
+  height: 20px;
+}
+.workshop .forge-product-card .forge-card-actions .forge-add:hover {
+  background: #ff8238;
+  color: var(--ink);
+}
+.workshop .forge-card-actions svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.workshop .forge-product-card .forge-product-image .forge-quick-view {
+  left: 0;
+  bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px;
+  gap: 0;
+  font-size: 0;
+  width: 44px;
+  justify-content: center;
+}
+.workshop .forge-quick-view svg {
+  width: 20px;
+  height: 20px;
+}
+.workshop .forge-card-media-note {
+  bottom: 2px;
+  right: 0;
+  font-size: 0.75rem;
+  color: white;
+  background: var(--ink);
+}
+.workshop .forge-product-card :focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+.workshop .forge-product-card .forge-add:focus-visible {
+  outline-color: var(--ink);
+}
+.favorites-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+@media (width > 1040px) {
+  .workshop-favorites .workshop-grid > :nth-child(4) {
+    display: none;
+  }
+}
+@media (width <= 1040px) {
+  .workshop .favorites-more .review-controls {
+    display: none;
+  }
+}
+.favorites-more .workshop-link {
+  font-size: 1rem;
+}
+@media (hover: hover) {
+  .workshop .forge-product-card:not(:hover, :focus-within) .forge-quick-view {
+    opacity: 0;
+  }
+}
+
+/* Exploded view. Coordinates are percentages of the uncropped 3:2 render. */
+.parts-explorer {
+  display: grid;
+  grid-template-columns: 34% 66%;
+  align-items: center;
+  padding-block: 1vw;
+}
+.parts-copy {
+  z-index: 1;
+}
+.workshop .parts-copy h2 {
+  font-size: clamp(2rem, 4.1vw, 4.4rem);
+}
+.parts-copy p {
+  margin: 1.1em 0 1.45em;
+  font-size: clamp(1rem, 1.7vw, 1.65rem);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.parts-controls button {
+  font-weight: 500;
+}
+.parts-controls [aria-pressed="true"] {
+  font-weight: 700;
+}
+.parts-scene {
+  position: relative;
+  aspect-ratio: 1.5;
+  container-type: inline-size;
+}
+.parts-model {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  mix-blend-mode: multiply;
+}
+.parts-model img {
+  transition:
+    translate 0.7s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.35s;
+  pointer-events: none;
+}
+.parts-model img:first-child {
+  scale: 0.9;
+}
+.parts-scene[data-exploded="true"] img:first-child {
+  opacity: 0;
+}
+.part-chassis {
+  clip-path: polygon(0 0, 41% 0, 41% 25%, 28% 31%, 28% 100%, 0 100%);
+  --offset: 18%;
+}
+.part-board {
+  clip-path: polygon(
+    41% 0,
+    55.5% 0,
+    55.5% 46%,
+    53.5% 47%,
+    55.5% 49%,
+    55.5% 100%,
+    28% 100%,
+    28% 31%,
+    41% 25%
+  );
+  --offset: 6%;
+}
+.part-gpu {
+  clip-path: polygon(
+    55.5% 0,
+    81% 0,
+    81% 100%,
+    55.5% 100%,
+    55.5% 49%,
+    53.5% 47%,
+    55.5% 46%
+  );
+  --offset: -14%;
+}
+.part-panel {
+  clip-path: inset(0 0 0 81%);
+  --offset: -23%;
+}
+.parts-scene[data-exploded="false"] img:not(:first-child) {
+  translate: var(--offset) 0;
+  opacity: 0;
+}
+.parts-scene[data-exploded="false"] img:first-child {
+  transition-delay: 0.22s;
+}
+.forge-reveal-enter .parts-scene:not([data-mode]) img:not(:first-child) {
+  animation: unpack 0.8s cubic-bezier(0.2, 0.68, 0.2, 1);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .forge-reveal-enter .parts-scene:not([data-mode]) img:not(:first-child) {
+      animation: unpack auto ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@keyframes unpack {
+  from {
+    translate: var(--offset) 0;
+    opacity: 0.2;
+  }
+}
+.part-pin {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  --label-offset: calc(0.85em + var(--line));
+  translate: -50% calc(-50% - var(--label-offset));
+  min-height: 44px;
+  padding: 0 4px;
+  font: 600 clamp(0.8rem, 2.55cqw, 1.35rem)/1.2 var(--font-geist-mono);
+  transition:
+    top 0.55s,
+    left 0.55s;
+  white-space: nowrap;
+}
+.part-pin:before {
+  content: "";
+  position: absolute;
+  top: calc(50% + 0.85em);
+  left: 50%;
+  width: 2px;
+  height: var(--line);
+  background: var(--orange);
+}
+.part-pin:after {
+  content: "";
+  position: absolute;
+  top: calc(50% + var(--label-offset));
+  left: 50%;
+  translate: -42% -40%;
+  background: var(--orange);
+  width: clamp(10px, 1.8cqw, 20px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid white;
+  transition: box-shadow 0.2s;
+}
+.part-pin:is(:hover, [aria-pressed="true"])::after {
+  box-shadow: 0 0 0 7px #ff600c66;
+}
+.part-pin[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pin-Case {
+  --x: 18%;
+  --y: 20%;
+  --line: 8cqw;
+}
+.pin-Cooler {
+  --x: 47%;
+  --y: 32%;
+  --line: 11cqw;
+}
+.pin-GPU {
+  --x: 72%;
+  --y: 38%;
+  --line: 12cqw;
+}
+.parts-scene[data-exploded="false"] .pin-Case {
+  --x: 13%;
+  --y: 25%;
+  --line: 13cqw;
+}
+.parts-scene[data-exploded="false"] .pin-Cooler {
+  --x: 59%;
+  --y: 35%;
+  --line: calc(21cqw - 0.85em);
+}
+.parts-scene[data-exploded="false"] .pin-GPU {
+  --x: 86%;
+  --y: 62%;
+  --line: -26cqw;
+}
+.parts-scene[data-exploded="false"] :is(.pin-Case, .pin-GPU) {
+  translate: -50% calc(-50% - 0.85em);
+}
+.parts-scene[data-exploded="false"] :is(.pin-Case, .pin-GPU):before {
+  width: max(var(--line), calc(-1 * var(--line)));
+  height: 2px;
+  left: calc(50% + min(0px, var(--line)));
+}
+.parts-scene[data-exploded="false"] :is(.pin-Case, .pin-GPU):after {
+  top: calc(50% + 0.85em);
+  left: calc(50% + var(--line));
+}
+@container (width < 500px) {
+  .parts-scene[data-exploded="false"] .pin-GPU {
+    --x: 60%;
+    --line: 19cqw;
+    translate: -50% calc(-50% + var(--label-offset));
+  }
+  .parts-scene[data-exploded="false"] .pin-GPU:before {
+    width: 2px;
+    height: var(--line);
+    top: calc(50% - var(--label-offset));
+  }
+  .parts-scene[data-exploded="false"] .pin-GPU:after {
+    top: calc(50% - var(--label-offset));
+    left: 50%;
+  }
+}
+#part-info {
+  grid-column: 1/-1;
+}
+#part-info:not(:empty) {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid #15110e40;
+  padding-block: 14px;
+  animation: forge-reveal-enter 0.3s ease-out;
+}
+#part-info p {
+  font-size: 1rem;
+}
+/* Deals, setup gallery and footer */
+.workshop-deals {
+  background: #ff5900;
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.workshop-deals img {
+  object-fit: cover;
+  object-position: 50% 43%;
+  left: auto !important;
+  width: 76% !important;
+  mask-image: linear-gradient(90deg, transparent, #000 18%);
+  z-index: -1;
+  transition: transform 0.65s;
+}
+.workshop-deals:hover img {
+  transform: scale(1.025);
+}
+.workshop-deals .workshop-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  min-height: clamp(240px, 29vw, 528px);
+  padding-block: 2.5rem;
+}
+.workshop .workshop-deals h2 {
+  font-size: clamp(2.3rem, 6.15vw, 6.4rem);
+}
+.workshop-deals .workshop-button {
+  background: var(--ink);
+  color: white;
+  margin-top: 1em;
+}
+.workshop-deals .forge-countdown {
+  color: inherit;
+  flex-wrap: wrap;
+  background: var(--orange);
+  padding: 4px;
+}
+#community h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+}
+#community h2 svg {
+  width: 1.35em;
+  transform: skewX(11deg);
+  color: var(--orange);
+  flex: none;
+  margin-block: -0.32em;
+}
+.setup-gallery {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr;
+  gap: clamp(10px, 1vw, 18px);
+}
+.setup-gallery button {
+  text-align: left;
+  font-size: clamp(1rem, 2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  align-self: start;
+}
+.setup-gallery span {
+  display: block;
+  position: relative;
+  height: min(22vw, 370px);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.setup-view[data-slot] {
+  width: min(94vw, 1000px);
+  max-width: none;
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid #504c46;
+  border-radius: 0;
+}
+.setup-view h2 {
+  margin-right: 40px;
+  font-size: 1.65rem;
+}
+.setup-view p {
+  color: #e5ded4;
+}
+.setup-links,
+.setup-pagination,
+.review-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.setup-links :is(a, button) {
+  font-size: 1rem;
+}
+.setup-links .workshop-button {
+  margin-left: auto;
+}
+.setup-pagination {
+  justify-content: center;
+}
+.setup-pagination button,
+.review-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff55;
+  display: grid;
+  place-items: center;
+}
+.setup-pagination button:hover,
+.review-controls button:hover {
+  color: var(--orange);
+}
+.workshop-review {
+  margin-top: 2.1vw;
+  border-top: 1px solid #ffffff60;
+  padding-top: 2.1vw;
+  overflow-wrap: anywhere;
+}
+.workshop-review > div:first-child {
+  max-width: 26%;
+  font-size: 1rem;
+}
+.workshop-review .workshop-link {
+  flex: none;
+}
+.workshop-review blockquote {
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  animation: forge-reveal-enter 0.3s ease-out;
+}
+.workshop-review blockquote p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-controls {
+  gap: 4px;
+  flex: none;
+}
+.workshop-newsletter {
+  padding-block: clamp(28px, 3.5vw, 64px);
+}
+.workshop-newsletter p {
+  margin-top: 0.6em;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+}
+.workshop-newsletter form {
+  width: 44%;
+  flex: none;
+}
+.workshop-newsletter form > div {
+  display: flex;
+  border: 1px solid var(--ink);
+}
+.workshop-newsletter form > div:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.workshop-newsletter input {
+  min-width: 0;
+  flex: 1;
+  padding-inline: 1em;
+  outline: none;
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+}
+.workshop-newsletter input::placeholder {
+  color: #625c56;
+}
+.workshop-newsletter button {
+  border-radius: 0;
+  width: clamp(52px, 5vw, 78px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.workshop-newsletter button svg {
+  width: 26px;
+  height: 26px;
+}
+.workshop-newsletter form p {
+  font-size: 0.965rem;
+}
+.workshop-footer {
+  overflow: hidden;
+  border: 0;
+}
+.workshop-footer .forge-footer-top {
+  grid-template-columns: 1.85fr 1fr 1fr 1fr;
+}
+.workshop-footer .forge-brand {
+  font-size: clamp(1.6rem, 3vw, 3.25rem);
+}
+.footer-controller {
+  width: min(90%, 360px);
+  margin-left: calc(-1 * var(--forge-gutter));
+  color: var(--orange);
+  overflow: visible;
+}
+.workshop-footer h2 {
+  font-size: clamp(1.2rem, 2vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.workshop-footer li a,
+.workshop-footer .forge-footer-bottom {
+  color: var(--paper);
+  font-size: clamp(0.95rem, 1.4vw, 1.375rem);
+}
+.workshop-footer .forge-footer-bottom {
+  border-color: #ffffff55;
+}
+.workshop-footer li svg {
+  flex: none;
+}
+body:has(.forge-compare-dock) .workshop-footer {
+  padding-bottom: 100px;
+}
+@media (max-width: 1040px) {
+  .workshop .workshop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workshop .forge-product-card .forge-product-image {
+    aspect-ratio: 1.5;
+  }
+  .workshop .forge-deferred-collections,
+  .workshop .forge-deferred-recommendations {
+    --forge-shelf-placeholder-height: 840px;
+  }
+  .workshop-benefits {
+    gap: 10px;
+  }
+  .workshop-benefits svg {
+    width: 1.65em;
+    height: 1.65em;
+  }
+  .workshop-review {
+    flex-wrap: wrap;
+  }
+  .workshop-review blockquote {
+    flex: 1 1 44%;
+  }
+  .workshop-footer .forge-footer-top {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .workshop-footer .forge-footer-brand {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-controller {
+    width: 155px;
+  }
+  .workshop-deals img {
+    width: 70% !important;
+  }
+}
+@media (max-width: 700px) {
+  .workshop-hero .workshop-wrap {
+    min-height: 0;
+    padding-top: 61vw;
+    padding-bottom: 32px;
+  }
+  .workshop-scene {
+    bottom: auto;
+    height: 80vw;
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+  .workshop-photo {
+    width: 160%;
+    inset: 0 0 auto auto;
+  }
+  .workshop .workshop-hero h1 {
+    font-size: clamp(3.25rem, 14vw, 5.5rem);
+    line-height: 1.02;
+  }
+  .workshop-actions {
+    gap: 15px;
+    margin-top: 42px;
+    flex-wrap: wrap;
+  }
+  .workshop-actions .workshop-link {
+    font-size: clamp(0.85rem, 3.7vw, 1rem);
+  }
+  .workshop-button {
+    font-size: 1rem;
+    padding: 0.75em 0.9em;
+  }
+  .workshop-benefits {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 16px 10px;
+  }
+  .workshop-benefits li {
+    font-size: clamp(0.8rem, 3.3vw, 1rem);
+    gap: 8px;
+  }
+  .workshop-heading {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .workshop-heading .workshop-link {
+    font-size: 0.9rem;
+  }
+  .workshop h2:not(:where(.forge-empty h2)) {
+    font-size: clamp(1.85rem, 7.9vw, 3rem);
+  }
+  .workshop-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 40vw;
+  }
+  .workshop-categories a:nth-child(n) {
+    grid-column: span 1;
+  }
+  .workshop-categories span {
+    font-size: clamp(0.91rem, 3.75vw, 1.2rem);
+    padding: 0.56em;
+    min-height: 50%;
+    align-items: flex-end;
+  }
+  .workshop-brands {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-block: 12px;
+  }
+  .workshop-brands a {
+    justify-content: center;
+    font-size: clamp(0.9rem, 4.5vw, 1.4rem);
+  }
+  .workshop-brands a:nth-child(4) {
+    font-size: clamp(0.7rem, 3.4vw, 1.1rem);
+  }
+  .workshop .forge-product-card .forge-product-image {
+    aspect-ratio: 1;
+  }
+  .workshop .forge-product-card .forge-card-actions {
+    position: static;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .workshop .forge-product-card .forge-card-pricing {
+    margin-right: 0;
+  }
+  .workshop .forge-product-card .forge-product-badge {
+    font-size: 0.72rem;
+    top: 0;
+    padding: 5px;
+  }
+  .workshop .forge-card-media-note {
+    font-size: 0.68rem;
+  }
+  .workshop-tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .workshop-tabs button {
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+  }
+  .parts-explorer {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding-block: 32px;
+    gap: 18px;
+  }
+  .parts-copy {
+    display: contents;
+  }
+  .workshop .parts-copy h2 {
+    font-size: clamp(1.85rem, 7.9vw, 3rem);
+  }
+  .parts-copy p {
+    margin: 0;
+  }
+  .parts-controls {
+    gap: 24px;
+    margin: 0;
+  }
+  .parts-copy .workshop-button {
+    order: 2;
+  }
+  .parts-scene {
+    width: 100%;
+    margin-top: 12px;
+  }
+  #part-info:not(:empty) {
+    padding-bottom: 0;
+    gap: 4px;
+  }
+  .part-pin {
+    font-size: clamp(0.75rem, 3.3vw, 0.95rem);
+  }
+  .workshop-deals .workshop-wrap {
+    padding-block: 26px;
+    min-height: 54vw;
+    justify-content: start;
+  }
+  .workshop .workshop-deals h2 {
+    font-size: 8vw;
+    max-width: 4em;
+  }
+  .workshop-deals img {
+    width: 65% !important;
+    object-position: 24% 50%;
+  }
+  .workshop-deals .workshop-button {
+    font-size: 0.95rem;
+  }
+  .setup-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .setup-gallery button:first-child {
+    grid-column: 1/-1;
+  }
+  .setup-gallery span {
+    height: 36vw;
+  }
+  .setup-links .workshop-button {
+    margin: 0;
+  }
+  .workshop-review {
+    margin-top: 22px;
+    padding-top: 22px;
+    gap: 12px;
+  }
+  .workshop-review > div:first-child {
+    max-width: none;
+    width: 100%;
+  }
+  .workshop-review blockquote {
+    flex-basis: 100%;
+  }
+  .workshop-newsletter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .workshop-newsletter form {
+    width: 100%;
+  }
+  .workshop-footer .forge-footer-top {
+    padding-block: 28px;
+    gap: 25px 14px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .workshop-footer .forge-footer-bottom {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .workshop-footer li a {
+    min-height: 44px;
+  }
+  .footer-controller {
+    width: 30%;
+  }
+}
+@media (max-width: 360px) {
+  .workshop-actions {
+    gap: 8px;
+  }
+  .workshop-button {
+    font-size: 0.9rem;
+  }
+  .workshop-benefits li {
+    gap: 4px;
+    font-size: 0.74rem;
+  }
+  .workshop-tabs button {
+    font-size: 0.85rem;
+  }
+  .workshop .forge-card-media-note {
+    max-width: 75px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop-categories a:hover img,
+  .setup-gallery button:hover img,
+  .workshop-deals:hover img,
+  .workshop-button:hover {
+    transform: none;
+  }
+}

@@ -1,7 +1,8 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, MessageSquare } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ReviewService } from "@/services/review-service";
 import { requireSuccess } from "@/lib/query-result";
 import { RatingStars } from "@/components/rating-stars";
@@ -16,57 +17,59 @@ export function Community({ product }: { product?: Product }) {
         requireSuccess,
       ),
   });
-  return (
-    <section className="forge-community forge-container">
-      <div>
-        <p className="forge-eyebrow">THE CUSTOMFORGE COMMUNITY</p>
-        <h2>
-          Real gear.
-          <br />
-          <span className="text-muted-foreground">Real player feedback.</span>
-        </h2>
-        <p>See what other players think before choosing your next upgrade.</p>
+  const [index, setIndex] = useState(0);
+  const items = reviews.data?.data ?? [];
+  const current = items[index] ?? items[0];
+  if (!current) {
+    return (
+      <div className="workshop-review" role="status">
+        {reviews.isLoading ? (
+          "Loading player feedback…"
+        ) : reviews.isError ? (
+          <button className="workshop-link" onClick={() => reviews.refetch()}>
+            Retry loading reviews
+          </button>
+        ) : (
+          <p>What do you play on? Share your experience with your gear.</p>
+        )}
         <Link
+          className="workshop-link"
           href={product ? `/products/${product.id}#reviews` : "/products"}
-          className="forge-text-link"
         >
-          Explore community reviews <ArrowUpRight size={17} />
+          {product ? "View product reviews" : "Find your gear"} <ArrowUpRight />
         </Link>
       </div>
-      <div className="forge-review-cards">
-        {reviews.data?.data?.length ? (
-          reviews.data.data.map((review) => (
-            <article className="forge-review" key={review.id}>
-              <RatingStars value={review.rating} />
-              <h3>{review.title || "Player feedback"}</h3>
-              <p>{review.comment}</p>
-              <div className="forge-review-meta">
-                <MessageSquare size={15} />
-                <span>{product?.name}</span>
-              </div>
-            </article>
-          ))
-        ) : (
-          <article className="forge-review">
-            <MessageSquare size={26} className="text-primary" />
-            <h3>
-              {reviews.isLoading
-                ? "Loading player feedback…"
-                : reviews.isError
-                  ? "Feedback is temporarily unavailable"
-                  : "Your experience matters."}
-            </h3>
-            <p>
-              {reviews.isError
-                ? "Open a product page to retry loading its reviews."
-                : "Product reviews come from the community. Explore the catalog and share your experience with your gear."}
-            </p>
-            <Link href="/products" className="forge-text-link">
-              Find your next upgrade <ArrowUpRight size={16} />
-            </Link>
-          </article>
-        )}
+    );
+  }
+  return (
+    <div className="workshop-review">
+      <div>
+        <RatingStars value={current.rating} />
+        <strong>{product?.name}</strong>
       </div>
-    </section>
+      <blockquote aria-live="polite" key={current.id}>
+        {current.title && <strong>{current.title}</strong>}
+        {current.comment && <p>“{current.comment}”</p>}
+      </blockquote>
+      {items.length > 1 && (
+        <div className="review-controls">
+          <button
+            aria-label="Previous review"
+            onClick={() => setIndex((index + items.length - 1) % items.length)}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            aria-label="Next review"
+            onClick={() => setIndex((index + 1) % items.length)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      )}
+      <Link className="workshop-link" href={`/products/${product?.id}#reviews`}>
+        Read reviews <ArrowUpRight />
+      </Link>
+    </div>
   );
 }

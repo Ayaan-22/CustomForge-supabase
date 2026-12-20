@@ -17,7 +17,10 @@ import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/format";
 import { announceCartAddition } from "./mini-cart";
 
-export function QuickView({ product }: { product: Product }) {
+export function QuickView({
+  product,
+  children,
+}: React.PropsWithChildren<{ product: Product }>) {
   const [open, setOpen] = useState(false);
   const { addToCart, isPending } = useCart();
   return (
@@ -55,6 +58,7 @@ export function QuickView({ product }: { product: Product }) {
             <p className="text-sm text-muted-foreground line-clamp-4">
               {product.description}
             </p>
+            {children}
             <span className="text-xs text-primary">{product.availability}</span>
             <Button
               disabled={

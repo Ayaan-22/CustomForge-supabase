@@ -102,9 +102,11 @@ function CategoryStatus({
 
 export function NavigationMenus({
   routeKey,
+  compact,
   onOpen,
 }: {
   routeKey: string;
+  compact?: boolean;
   onOpen?: () => void;
 }) {
   const [open, setOpen] = useState<"components" | "gear" | null>(null);
@@ -130,9 +132,19 @@ export function NavigationMenus({
                 type="button"
                 className="forge-nav-link forge-mega-trigger"
               >
-                <Icon size={15} aria-hidden="true" />
-                {isComponents ? "PC components" : "Gaming gear"}
-                <ChevronDown size={13} aria-hidden="true" />
+                {compact ? (
+                  isComponents ? (
+                    "Components"
+                  ) : (
+                    "Gear"
+                  )
+                ) : (
+                  <>
+                    <Icon size={15} aria-hidden="true" />
+                    {isComponents ? "PC components" : "Gaming gear"}
+                    <ChevronDown size={13} aria-hidden="true" />
+                  </>
+                )}
               </button>
             </PopoverTrigger>
             <PopoverContent

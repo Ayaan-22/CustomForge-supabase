@@ -24,9 +24,11 @@ import { getProductHighlights } from "@/lib/product-highlights";
 export function ProductCard({
   product,
   className,
+  compact = false,
 }: {
   product: Product;
   className?: string;
+  compact?: boolean;
 }) {
   const { addToCart, isPending } = useCart();
   const [added, setAdded] = useState(false);
@@ -45,6 +47,16 @@ export function ProductCard({
     (source, index) => index > 0 && source && source !== primaryImage,
   );
   const highlights = getProductHighlights(product);
+  const specifications = highlights.length > 0 && (
+    <dl className="forge-card-highlights" aria-label="Key specifications">
+      {highlights.map(({ label, value }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd title={value}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   const isDemo =
     product.sku.startsWith("CF-DEMO-") || /\(demo\)/i.test(product.name);
   const showAlternate =
@@ -103,7 +115,7 @@ export function ProductCard({
             />
           )}
         </Link>
-        <QuickView product={product} />
+        <QuickView product={product}>{compact && specifications}</QuickView>
         {isDemo && <span className="forge-card-media-note">Demo listing</span>}
       </div>
       {discount > 0 ? (
@@ -117,23 +129,16 @@ export function ProductCard({
         className="forge-card-wishlist"
       />
       <div className="forge-card-body">
-        <div className="forge-card-meta">
-          <span>{product.brand}</span>
-          <span>{product.category}</span>
-        </div>
+        {!compact && (
+          <div className="forge-card-meta">
+            <span>{product.brand}</span>
+            <span>{product.category}</span>
+          </div>
+        )}
         <Link href={href} className="forge-card-title line-clamp-2">
           {product.name}
         </Link>
-        {highlights.length > 0 && (
-          <dl className="forge-card-highlights" aria-label="Key specifications">
-            {highlights.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd title={value}>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {!compact && specifications}
         <div className="forge-card-rating">
           <Star size={12} />
           {product.ratings.totalReviews > 0 ? (
@@ -174,13 +179,13 @@ export function ProductCard({
           aria-label={`${unavailable ? "Out of stock" : isPending(product.id) ? "Adding…" : added ? "Add another" : "Add to cart"}: ${product.name}`}
         >
           {added ? <Check size={15} /> : <ShoppingBag size={15} />}
-          {unavailable ? (
-            "Out of stock"
-          ) : isPending(product.id) ? (
+          {isPending(product.id) ? (
             <span className="forge-processing">
               <i />
-              Adding…
+              {!compact && "Adding…"}
             </span>
+          ) : compact ? null : unavailable ? (
+            "Out of stock"
           ) : added ? (
             "Add another"
           ) : (
