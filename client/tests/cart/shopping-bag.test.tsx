@@ -72,9 +72,11 @@ function render(overrides: Record<string, unknown> = {}, signed = false) {
   );
 }
 describe("Workshop shopping bag", () => {
-  it("uses the shared storefront on the bag without changing checkout", () => {
+  it("uses the shared storefront through checkout and confirmation", () => {
     expect(isWorkshopRoute("/cart")).toBe(true);
-    expect(isWorkshopRoute("/checkout")).toBe(false);
+    expect(isWorkshopRoute("/checkout")).toBe(true);
+    expect(isWorkshopRoute("/orders/abc")).toBe(true);
+    expect(isWorkshopRoute("/orders/abc/payment")).toBe(false);
   });
   it("shows guest savings, quantity controls, wishlist and a subtotal without inventing charges", () => {
     const html = render();

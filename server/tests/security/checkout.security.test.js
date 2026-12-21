@@ -4,6 +4,7 @@ vi.mock('../../config/db.js', () => ({ getSupabaseClient: mocks.client }));
 vi.mock('../../middleware/logger.js', () => ({ logger: { error: vi.fn() } }));
 vi.mock('../../utils/email.js', () => ({ default: class { sendOrderConfirmation = mocks.send; } }));
 import { createOrder } from '../../controllers/orderController.js';
+import { createOrderSchema } from '../../validation/orderSchemas.js';
 
 afterEach(() => vi.clearAllMocks());
 async function checkout(result, body = {}) {
@@ -17,6 +18,23 @@ async function checkout(result, body = {}) {
   return { req, res, next };
 }
 describe('atomic checkout controller', () => {
+  it('keeps customer instructions separate from staff notes on replay', async () => {
+    const order = { id: 'created', customer_note: 'Original', notes: 'Private' };
+    const { res } = await checkout({ data: { order, reused: true } }, { customerNote: ' New ', notes: 'Other' });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('checkout_cart_with_note', {
+      p_shipping_address_id: 'address', p_shipping_address: null, p_payment_method: 'cod',
+      p_idempotency_key: 'stable-key', p_customer_note: 'New',
+    });
+    expect(res.json.mock.calls[0][0].data.customerNote).toBe('Original');
+    expect(res.json.mock.calls[0][0].data).not.toHaveProperty('notes');
+  });
+  it('rejects long notes and lets shoppers recover if note support is unavailable', async () => {
+    const body = { shippingAddressId: '10000000-0000-4000-8000-000000000001', idempotencyKey: 'stable-key' };
+    expect(createOrderSchema.safeParse({ ...body, customerNote: 'x'.repeat(180) }).success).toBe(true);
+    expect(createOrderSchema.safeParse({ ...body, customerNote: 'x'.repeat(181) }).success).toBe(false);
+    const { next } = await checkout({ error: { code: 'PGRST202' } }, { customerNote: 'Ring bell' });
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 422 }));
+  });
   it('passes only shipping/payment/key using the request-scoped client', async () => {
     const order = { id: 'created', orderItems: [{ quantity: 2 }] };
     const { req, res } = await checkout({ data: { order, reused: false } }, { user_id: 'victim', total_price: 0, is_paid: true });

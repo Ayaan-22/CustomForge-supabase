@@ -16,6 +16,7 @@ export const createOrderSchema = z
     shippingAddressId: z.string().uuid().optional(),
     paymentMethod: z.enum(["stripe", "paypal", "cod"]).optional(),
     idempotencyKey: z.string().min(8).max(255),
+    customerNote: z.string().trim().max(180).optional(),
   })
   .refine((data) => Boolean(data.shippingAddress || data.shippingAddressId), {
     message: "shippingAddress or shippingAddressId is required",

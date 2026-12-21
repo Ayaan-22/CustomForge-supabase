@@ -25,6 +25,7 @@ export type AdminUserRow = {
   active: boolean; is_email_verified: boolean; two_factor_enabled: boolean; created_at: string;
 };
 export type AdminOrder = {
+  customer_note?: string | null;
   id: string; user_id: string; status: string; is_paid: boolean; total_price: number;
   items_price: number; tax_price: number; shipping_price: number; discount_amount: number;
   payment_method: string; created_at: string; return_status: string;

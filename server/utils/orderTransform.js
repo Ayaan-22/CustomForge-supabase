@@ -20,6 +20,7 @@ export function mapOrderToFrontend(order) {
     tax: order.tax_price,
     total: order.total_price,
     address: order.shipping_address,
+    customerNote: order.customer_note ?? undefined,
     paymentIntentId: order.payment_intent_id,
     createdAt: order.created_at,
     updatedAt: order.updated_at,

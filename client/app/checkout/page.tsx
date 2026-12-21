@@ -1,5 +1,5 @@
 "use client";
-import "../forge-checkout.css";
+
 import { requireSuccess } from "@/lib/query-result";
 
 import { useState, useEffect, useRef } from "react";
@@ -10,30 +10,22 @@ import { useCart } from "@/hooks/use-cart";
 import { CartService } from "@/services/cart-service";
 import { UserService } from "@/services/user-service";
 import { OrderService } from "@/services/order-service";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  AlertCircle,
-  Plus,
   ArrowLeft,
   ArrowRight,
-  Check,
-  CheckCircle2,
-  CreditCard,
   Banknote,
+  Check,
+  ChevronRight,
   LockKeyhole,
-  MapPin,
-  Package,
-  RefreshCw,
+  Plus,
   ShieldCheck,
-  Ticket,
+  StickyNote,
+  Tag,
+  Truck,
 } from "lucide-react";
-import { formatPrice } from "@/lib/format";
+import { PaymentService } from "@/services/payment-service";
+import type { Address } from "@/lib/types";
+import type { CartResponse } from "@/services/cart-service";
 import { toast } from "sonner";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { missingShippingFields } from "@/lib/address-validation";
@@ -43,21 +35,50 @@ import {
   clearCheckoutAttempt,
   type CheckoutAttempt,
 } from "@/lib/checkout-attempt";
-import { syncCheckoutCart } from "@/lib/checkout-cart";
-import { CheckoutTotals } from "@/components/checkout-totals";
 import {
   hasCheckoutTotals,
   checkoutSummaryChanged,
 } from "@/lib/checkout-summary";
-import { CheckoutStepper } from "@/components/forge/checkout-stepper";
-import { ProductImage } from "@/components/forge/product-image";
+import { CheckoutAvatar, PackageArt } from "@/components/forge/checkout-art";
 import {
+  AddressPicker,
+  CheckoutSheet,
+  NewAddress,
+  OrderReview,
+  PaymentPicker,
+  Plastic,
+  cardLabel,
+  expiry,
+  type Panel,
+} from "@/components/forge/checkout-panels";
+import {
+  CheckoutFrame,
+  CheckoutReceipt,
+  Destination,
+  shippingLabel,
+  type ReceiptLine,
   CheckoutWaiting,
   CheckoutRecovery,
 } from "@/components/forge/checkout-views";
 
 export default function CheckoutPage() {
+  const { user } = useAuth();
+  return <Checkout key={user?.id} />;
+}
+function Checkout() {
   const router = useRouter();
+  const [note, setNote] = useState("");
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const [review, setReview] = useState<{
+    totals: CartResponse["totals"];
+    address: Address;
+    email: string;
+    lines: ReceiptLine[];
+  } | null>(null);
+  const [cardId, setCardId] = useState<string>();
+
   const {
     user,
     isAuthenticated,
@@ -67,6 +88,7 @@ export default function CheckoutPage() {
   const {
     items,
     acceptCheckout,
+    setCoupon,
     isPending,
     isLoading: cartLoading,
     isRefreshing,
@@ -95,7 +117,7 @@ export default function CheckoutPage() {
   }, [user?.id]);
   const submitting = useRef(false);
 
-  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+  const [addressId, setAddressId] = useState<string>("");
   const [selectedPaymentType, setSelectedPaymentType] = useState<
     "stripe" | "cod"
   >("stripe");
@@ -112,14 +134,27 @@ export default function CheckoutPage() {
   } = useQuery({
     queryKey: ["addresses", user?.id],
     queryFn: () => UserService.getAddresses().then(requireSuccess),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isEmailVerified,
   });
 
   const addresses = addressesResponse?.data || [];
 
-  const selectedAddress = addresses.find(
-    (address) => address.id === selectedAddressId,
+  const cardQuery = useQuery({
+    queryKey: ["stripe-payment-methods", user?.id],
+    queryFn: () => PaymentService.getPaymentMethods().then(requireSuccess),
+    enabled: isAuthenticated && isEmailVerified,
+    retry: false,
+  });
+  const cards = (cardQuery.data?.data ?? []).filter(
+    (m) => m.type === "card" && m.card,
   );
+  const card =
+    cardId === undefined ? cards[0] : cards.find((m) => m.id === cardId);
+  const valid = addresses.filter((a) => !missingShippingFields(a).length);
+  const selectedAddress = addressId
+    ? addresses.find((a) => a.id === addressId)
+    : (valid.find((a) => a.isDefault) ?? valid[0] ?? addresses[0]);
+  const selectedAddressId = selectedAddress?.id;
   const missingFields = selectedAddress
     ? missingShippingFields(selectedAddress)
     : [];
@@ -132,34 +167,30 @@ export default function CheckoutPage() {
     retry: false,
   });
   const coupon = useMutation({
-    mutationFn: async () => {
-      await syncCheckoutCart(items);
-      return requireSuccess(
-        await CartService.applyCoupon({ code: couponCode }),
-      );
+    mutationFn: (code: string | undefined) => setCoupon(code),
+    onSuccess: (_, code) => {
+      setCouponCode("");
+      toast.success(code ? "Coupon applied" : "Coupon removed");
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["cart"] });
-      toast.success("Coupon applied");
-    },
-    onError: (error) => toast.error(error.message),
   });
-
   // Redirect if not authenticated or verified
   useEffect(() => {
-    if (authLoading || cartLoading || !recoveryLoaded) return;
+    if (authLoading) return;
     if (!isAuthenticated) {
-      router.push("/login");
+      router.replace("/login?redirect=/checkout");
       return;
     }
 
     if (!isEmailVerified) {
-      router.push("/verify-email");
+      router.replace("/verify-email");
       return;
     }
 
     // Redirect if cart is empty
     if (
+      !cartLoading &&
+      recoveryLoaded &&
+      !cartError &&
       items.length === 0 &&
       !isCreatingOrder &&
       !checkoutAttempt &&
@@ -174,6 +205,7 @@ export default function CheckoutPage() {
     recoveryLoaded,
     authLoading,
     cartLoading,
+    cartError,
     isAuthenticated,
     isEmailVerified,
     items.length,
@@ -183,15 +215,16 @@ export default function CheckoutPage() {
 
   // Show loading/redirect state while checking
   if (
+    !user ||
     !isAuthenticated ||
     !isEmailVerified ||
     !recoveryLoaded ||
-    (items.length === 0 && !checkoutAttempt && !recoveryError)
+    (items.length === 0 && !cartError && !checkoutAttempt && !recoveryError)
   ) {
     return (
       <CheckoutWaiting
         message={
-          authLoading || cartLoading || !recoveryLoaded
+          authLoading || cartLoading || (isAuthenticated && !recoveryLoaded)
             ? "Checking your account and saved checkout…"
             : !isAuthenticated
               ? "Opening sign in to continue…"
@@ -203,33 +236,47 @@ export default function CheckoutPage() {
     );
   }
 
+  const currentLines = items.map(({ id, product, quantity }) => ({
+    id,
+    name: product.name,
+    quantity,
+    brand: product.brand,
+    image: product.images[0],
+    amount: totals?.items?.find((i) => i.product.id === id)?.lineTotal,
+  }));
+  const cod = selectedPaymentType === "cod";
+  const busy =
+    isPending() || coupon.isPending || isRefreshing || isCreatingOrder;
+  const unavailable =
+    cartError?.message ||
+    cartIssue ||
+    (!summaryReady || currentLines.some((l) => l.amount === undefined)
+      ? "Refresh your bag to check the full order total."
+      : undefined);
+  const blocked =
+    unavailable ||
+    (busy
+      ? "Updating your order…"
+      : loadingAddresses
+        ? "Checking addresses…"
+        : addressError
+          ? "Refresh your shipping addresses."
+          : !selectedAddress
+            ? "Choose a shipping address to continue."
+            : missingFields.length
+              ? "Complete your shipping address."
+              : undefined);
+  const changed =
+    review &&
+    (!summaryReady ||
+      checkoutSummaryChanged(review.totals, totals) ||
+      JSON.stringify(selectedAddress) !== JSON.stringify(review.address) ||
+      review.email !== user?.email);
+
   const handleCreateOrder = async () => {
     if (submitting.current || isPending() || coupon.isPending) return;
     if (!user?.id || recoveryError) return;
-    if (!checkoutAttempt && cartError) {
-      toast.error(cartError.message);
-      return;
-    }
-    if (!checkoutAttempt && (!summaryReady || isRefreshing || cartIssue)) {
-      toast.error(
-        cartIssue || "Wait for your full order total before placing the order.",
-      );
-      return;
-    }
-    if (!checkoutAttempt && !selectedAddressId) {
-      toast.error("Please select a shipping address", {
-        duration: 5000,
-      });
-      return;
-    }
-
-    if (!checkoutAttempt && (!selectedAddress || missingFields.length > 0)) {
-      toast.error(
-        `Please edit your shipping address and add: ${missingFields.join(", ") || "a valid address"}.`,
-      );
-      return;
-    }
-
+    if (!checkoutAttempt && (!review || changed || blocked)) return;
     submitting.current = true;
     setIsCreatingOrder(true);
     setOrderError(null);
@@ -254,13 +301,14 @@ export default function CheckoutPage() {
               "Please review your cart.",
           );
         }
-        if (checkoutSummaryChanged(totals, freshTotals)) {
+        if (!review || checkoutSummaryChanged(review.totals, freshTotals)) {
           throw new Error(
             "Your cart or prices changed. Review the updated total, then place your order again.",
           );
         }
         attempt = {
-          shippingAddressId: selectedAddressId,
+          shippingAddressId: review.address.id,
+          ...(note.trim() ? { customerNote: note.trim() } : {}),
           paymentMethod: selectedPaymentType,
           idempotencyKey: crypto.randomUUID(),
         };
@@ -294,22 +342,19 @@ export default function CheckoutPage() {
       clearCheckoutAttempt(sessionStorage, user.id);
       setCheckoutAttempt(null);
       acceptCheckout();
-      if (orderId) {
-        if (
-          paymentMethod === "cod" ||
-          response.data?.isPaid ||
-          response.data?.status !== "pending"
-        ) {
-          toast.success("Order confirmed.", {
-            duration: 5000,
-          });
-          router.push(`/orders/${orderId}?success=true`);
-        } else {
-          toast.success("Order created! Redirecting to payment...", {
-            duration: 5000,
-          });
-          router.push(`/orders/${orderId}/payment`);
-        }
+      if (
+        paymentMethod === "cod" ||
+        response.data?.isPaid ||
+        response.data?.status !== "pending"
+      ) {
+        if (paymentMethod === "cod" || response.data?.isPaid)
+          toast.success("Order confirmed.", { duration: 5000 });
+        router.push(`/orders/${orderId}?success=true`);
+      } else {
+        toast.success("Order created! Redirecting to payment...", {
+          duration: 5000,
+        });
+        router.push(`/orders/${orderId}/payment`);
       }
     } catch (error) {
       setOrderError(
@@ -328,10 +373,24 @@ export default function CheckoutPage() {
       setIsCreatingOrder(false);
     } finally {
       submitting.current = false;
+      close();
     }
   };
 
-  if (checkoutAttempt || recoveryError)
+  if (isCreatingOrder && !sheetOpen)
+    return <CheckoutWaiting message="Confirming your order…" />;
+  if (cartError && !items.length && !checkoutAttempt && !recoveryError)
+    return (
+      <CheckoutFrame>
+        <section className="co-group co-recovery">
+          <p role="alert">{cartError.message}</p>
+          <button className="orange" onClick={() => reloadCart()}>
+            Retry cart
+          </button>
+        </section>
+      </CheckoutFrame>
+    );
+  if ((checkoutAttempt || recoveryError) && !isCreatingOrder)
     return (
       <CheckoutRecovery
         error={recoveryError}
@@ -341,468 +400,369 @@ export default function CheckoutPage() {
       />
     );
 
-  // Both purchase actions use the original checkout preflight conditions.
-  // Pricing, creation, recovery and payment decisions remain in the flow above.
-  const orderDisabled =
-    isCreatingOrder ||
-    isPending() ||
-    !selectedAddressId ||
-    missingFields.length > 0 ||
-    !!cartError ||
-    coupon.isPending ||
-    !summaryReady ||
-    isRefreshing ||
-    !!cartIssue;
-  const readinessMessage = isCreatingOrder
-    ? "Confirming your order…"
-    : coupon.isPending
-      ? "Wait for your coupon and updated total."
-      : isRefreshing
-        ? "Updating your order total…"
-        : !summaryReady
-          ? "Waiting for shipping, tax and your full total."
-          : cartError || cartIssue
-            ? "Review the cart message before continuing."
-            : !selectedAddressId
-              ? "Choose a shipping address to continue."
-              : missingFields.length
-                ? "Complete the selected address to continue."
-                : selectedPaymentType === "stripe"
-                  ? "Next: secure payment in Stripe Checkout."
-                  : "Payment is due on delivery.";
-  const orderLabel = isCreatingOrder ? (
-    <span className="forge-processing" role="status">
-      <i />
-      Securing your loadout…
-    </span>
-  ) : summaryReady ? (
-    <>
-      Place order <ArrowRight size={16} />
-    </>
-  ) : (
-    "Place order"
+  function close() {
+    // Retain the panel contents through the sheet's exit animation.
+    setSheetOpen(false);
+  }
+  function open(next: Panel) {
+    setOrderError(null);
+    setOpener(
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null,
+    );
+    setPanel(next);
+    setSheetOpen(true);
+  }
+  function chooseAddress(id: string) {
+    setAddressId(id);
+    close();
+  }
+  const action = (
+    <button
+      className="orange"
+      disabled={!!blocked}
+      onClick={() => {
+        if (!selectedAddress || !summaryReady || blocked) return;
+        setOrderError(null);
+        setReview({
+          address: selectedAddress,
+          totals,
+          lines: currentLines,
+          email: user.email,
+        });
+        open("review");
+      }}
+    >
+      Place order <ArrowRight className="ico" />
+    </button>
   );
-
+  const code = totals?.coupon?.code;
   return (
-    <div className="forge-container forge-checkout">
-      <header className="forge-checkout-heading">
-        <div>
-          <p className="forge-eyebrow">THE FINAL UPGRADE</p>
-          <h1>Make it yours.</h1>
-          <p>
-            Choose where it goes and how you pay. Review your full total before
-            placing the order.
-          </p>
-        </div>
-        <Link href="/cart" className="forge-text-link">
-          <ArrowLeft size={15} />
-          Back to your loadout
-        </Link>
-      </header>
-      <CheckoutStepper step={1} />
-
-      <div className="forge-checkout-layout">
-        <div className="forge-checkout-fields">
-          {/* Shipping Address */}
-          <Card className="forge-checkout-card">
-            <CardHeader>
-              <h2 className="forge-checkout-section-title">
-                <span>
-                  <i>01</i>Shipping address
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push("/addresses?redirect=/checkout")}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add address
-                </Button>
-              </h2>
-            </CardHeader>
-            <CardContent>
-              {missingFields.length > 0 && (
-                <Alert className="forge-checkout-alert">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    Complete your shipping address: {missingFields.join(", ")}.
-                    <Link
-                      className="ml-2 underline"
-                      href="/addresses?redirect=/checkout"
-                    >
-                      Edit address
-                    </Link>
-                  </AlertDescription>
-                </Alert>
-              )}
-              {addressError ? (
-                <div role="alert" className="forge-checkout-empty">
-                  <AlertCircle />
-                  <h3>Addresses couldn’t load.</h3>
-                  <p>{addressError.message}</p>
-                  <Button variant="outline" onClick={() => reloadAddresses()}>
-                    <RefreshCw size={15} />
-                    Retry addresses
-                  </Button>
-                </div>
-              ) : loadingAddresses ? (
-                <div
-                  className="space-y-3"
-                  aria-busy="true"
-                  aria-label="Loading shipping addresses"
-                >
-                  <Skeleton className="h-32 w-full" />
-                  <Skeleton className="h-32 w-full" />
-                </div>
-              ) : addresses.length === 0 ? (
-                <div className="forge-checkout-empty">
-                  <MapPin />
-                  <h3>Where should your loadout go?</h3>
-                  <p>
-                    Add a shipping address to continue. You can review it before
-                    placing your order.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => router.push("/addresses?redirect=/checkout")}
-                  >
-                    <Plus size={15} />
-                    Add shipping address
-                  </Button>
-                </div>
-              ) : (
-                <RadioGroup
-                  value={selectedAddressId}
-                  onValueChange={setSelectedAddressId}
-                  aria-label="Shipping address"
-                  className="forge-address-options"
-                >
-                  {addresses.map((address) => (
-                    <div
-                      key={address.id}
-                      className={`forge-checkout-choice forge-address-choice ${selectedAddressId === address.id ? "is-selected" : ""}`}
-                    >
-                      <RadioGroupItem
-                        value={address.id}
-                        id={`address-${address.id}`}
-                      />
-                      <Label
-                        htmlFor={`address-${address.id}`}
-                        className="forge-address-label"
-                      >
-                        <span className="forge-address-name">
-                          {address.fullName}
-                          {address.isDefault && (
-                            <span className="forge-address-default">
-                              Default
-                            </span>
-                          )}
-                        </span>
-                        <span className="forge-address-line">
-                          {address.address}
-                        </span>
-                        <span className="forge-address-line">
-                          {address.city}, {address.state} {address.postalCode}
-                        </span>
-                        <span className="forge-address-line">
-                          {address.country}
-                        </span>
-                      </Label>
-                      {selectedAddressId === address.id && (
-                        <Check
-                          size={16}
-                          className="forge-choice-check"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                  ))}
-                </RadioGroup>
-              )}
-              {addresses.length > 0 && !loadingAddresses && (
-                <Link
-                  href="/addresses?redirect=/checkout"
-                  className="forge-checkout-manage"
-                >
-                  Manage your saved addresses <ArrowRight size={14} />
-                </Link>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="forge-checkout-card">
-            <CardHeader>
-              <h2 className="forge-checkout-section-title">
-                <span>
-                  <i>02</i>Payment method
-                </span>
-                <LockKeyhole size={18} />
-              </h2>
-            </CardHeader>
-            <CardContent>
-              <RadioGroup
-                aria-label="Payment method"
-                value={selectedPaymentType}
-                onValueChange={(value) =>
-                  setSelectedPaymentType(value as "stripe" | "cod")
-                }
+    <CheckoutFrame>
+      <div className="co-grid">
+        <div className="order-details">
+          <section className="co-group">
+            <div className="row split">
+              <h2 className="display">Contact</h2>
+              <button
+                className="under"
+                aria-label="Change contact"
+                onClick={() => open("contact")}
               >
-                <div
-                  className={`forge-checkout-choice forge-payment-choice ${selectedPaymentType === "stripe" ? "is-selected" : ""}`}
-                >
-                  <RadioGroupItem value="stripe" id="stripe" />
-                  <Label htmlFor="stripe">
-                    <CreditCard size={22} />
-                    <span>
-                      <strong>Pay by card</strong>
-                      <small>
-                        Continue to secure Stripe Checkout after your order is
-                        created. Card details are entered there.
-                      </small>
-                    </span>
-                  </Label>
-                  {selectedPaymentType === "stripe" && (
-                    <Check
-                      size={16}
-                      className="forge-choice-check"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                <div
-                  className={`forge-checkout-choice forge-payment-choice ${selectedPaymentType === "cod" ? "is-selected" : ""}`}
-                >
-                  <RadioGroupItem value="cod" id="cod" />
-                  <Label htmlFor="cod">
-                    <Banknote size={22} />
-                    <span>
-                      <strong>Cash on delivery</strong>
-                      <small>
-                        Place your order now and pay when it is delivered.
-                      </small>
-                    </span>
-                  </Label>
-                  {selectedPaymentType === "cod" && (
-                    <Check
-                      size={16}
-                      className="forge-choice-check"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-              </RadioGroup>
-            </CardContent>
-          </Card>
-
-          {/* Coupon Code */}
-          <Card className="forge-checkout-card forge-checkout-coupon">
-            <CardHeader>
-              <h2 className="forge-checkout-section-title">
+                Change
+              </button>
+            </div>
+            <div className="row co-user">
+              <CheckoutAvatar />
+              <div>
+                <strong className="co-name">{user.name}</strong>
+                <p className="co-email">{user.email}</p>
+              </div>
+              <span className="verified row">
                 <span>
-                  <Ticket size={19} />
-                  Have a coupon?
+                  <Check className="ico" />
                 </span>
-                <small>Optional</small>
-              </h2>
-            </CardHeader>
-            <CardContent>
+                Verified
+              </span>
+            </div>
+          </section>
+
+          <section className="co-group">
+            <div className="row split">
+              <h2 className="display">Shipping address</h2>
+              {!loadingAddresses && !addressError && (
+                <button
+                  className="under"
+                  aria-label={
+                    addresses.length ? "Change shipping address" : "Add address"
+                  }
+                  onClick={() => open(addresses.length ? "shipping" : "add")}
+                >
+                  {addresses.length ? "Change" : "Add address"}
+                </button>
+              )}
+            </div>
+            <div className="co-destination row split">
+              {loadingAddresses ? (
+                <p role="status">Loading addresses…</p>
+              ) : addressError ? (
+                <div role="alert">
+                  {addressError.message}
+                  <br />
+                  <button className="under" onClick={() => reloadAddresses()}>
+                    Retry addresses
+                  </button>
+                </div>
+              ) : selectedAddress ? (
+                <Destination address={selectedAddress} />
+              ) : (
+                <div>
+                  <p>
+                    {addresses.length
+                      ? "Select a saved address."
+                      : "Where should we send your order?"}
+                  </p>
+                  <button
+                    className="under"
+                    onClick={() => open(addresses.length ? "shipping" : "add")}
+                  >
+                    {addresses.length
+                      ? "Choose address"
+                      : "Add shipping address"}
+                  </button>
+                </div>
+              )}
+              <PackageArt />
+            </div>
+            {missingFields.length > 0 && (
+              <p className="notice" role="alert">
+                Missing {missingFields.join(", ")}.{" "}
+                <Link href="/addresses?redirect=/checkout" className="under">
+                  Edit address
+                </Link>
+              </p>
+            )}
+            <div className="co-shipping row">
+              <Truck className="ico" />
+              <span>Standard shipping</span>
+              <b>{shippingLabel(summaryReady ? totals.shipping : undefined)}</b>
+            </div>
+          </section>
+
+          <section className="co-group">
+            <div className="row split">
+              <h2 className="display">Payment</h2>
+              <button
+                className="under"
+                aria-label="Change payment method"
+                onClick={() => open("payment")}
+              >
+                Change
+              </button>
+            </div>
+            <button
+              className="co-pay row"
+              aria-label="Select payment method"
+              onClick={() => open("payment")}
+            >
+              {cod ? <Banknote size={45} /> : <Plastic method={card} />}
+              <span>
+                <strong>{cod ? "Cash on delivery" : cardLabel(card)}</strong>
+                <small>
+                  {cod
+                    ? "Pay when your order arrives"
+                    : card
+                      ? expiry(card)
+                      : "Secure payment with Stripe"}
+                </small>
+              </span>
+              <ChevronRight className="ico" />
+            </button>
+            <p className="co-policy row">
+              <LockKeyhole className="ico" />
+              {cod
+                ? "No online payment is required."
+                : card
+                  ? "Choose your final card on Stripe after placing your order."
+                  : "Payment details are handled by Stripe."}
+            </p>
+          </section>
+
+          <details className="co-notes">
+            <summary className="row">
+              <StickyNote className="ico" />
+              Order note <span className="optional">(optional)</span>
+              <span>
+                <Plus className="ico" />
+              </span>
+            </summary>
+            <textarea
+              maxLength={180}
+              rows={3}
+              value={note}
+              onChange={(e) => {
+                setOrderError(null);
+                setNote(e.target.value);
+              }}
+              aria-label="Order note"
+              placeholder="E.g. Please use the side entrance."
+            />
+            <div className="co-length">{note.length} / 180</div>
+          </details>
+          <Link href="/cart" className="back">
+            <ArrowLeft className="ico" />
+            Back to bag
+          </Link>
+        </div>
+
+        <CheckoutReceipt
+          lines={currentLines}
+          charges={summaryReady ? totals : undefined}
+          code={code}
+          action={action}
+          safety={
+            <>
+              <ShieldCheck className="ico" />
+              {cod ? "Pay on delivery" : "Secure checkout with Stripe"}
+            </>
+          }
+        >
+          <div className="co-code">
+            {!code && (
               <form
-                className="flex gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (!coupon.isPending && couponCode.trim()) coupon.mutate();
+                className="coupon"
+                autoComplete="off"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!busy && couponCode.trim())
+                    coupon.mutate(couponCode.trim());
                 }}
               >
-                <Input
-                  aria-label="Coupon code"
-                  placeholder="Enter coupon code"
-                  autoComplete="off"
-                  aria-describedby="checkout-coupon-feedback"
-                  aria-invalid={coupon.isError}
-                  disabled={coupon.isPending}
-                  value={couponCode}
-                  onChange={(e) => {
-                    setCouponCode(e.target.value.toUpperCase());
-                    coupon.reset();
-                  }}
-                />
-                <Button
-                  type="submit"
-                  variant="outline"
-                  disabled={coupon.isPending || !couponCode.trim()}
-                >
-                  {coupon.isPending ? "Applying…" : "Apply"}
-                </Button>
-              </form>
-              <div
-                id="checkout-coupon-feedback"
-                className={`forge-coupon-feedback ${coupon.isError ? "is-error" : ""}`}
-                aria-live="polite"
-              >
-                {coupon.isPending ? (
-                  <span className="forge-processing">
-                    <i />
-                    Checking your code and updating totals…
+                <div className="row">
+                  <span>
+                    <Tag className="ico" />
                   </span>
-                ) : coupon.isError ? (
-                  <>
-                    <AlertCircle size={14} />
-                    {coupon.error.message}
-                  </>
-                ) : totals?.coupon?.code ? (
-                  <>
-                    <CheckCircle2 size={14} />
-                    Applied coupon: {totals.coupon.code}
-                  </>
-                ) : coupon.isSuccess ? (
-                  <>
-                    <CheckCircle2 size={14} />
-                    Coupon request accepted. Check the updated summary for any
-                    confirmed discount.
-                  </>
-                ) : (
-                  "Discounts appear in your order summary after validation."
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Order Summary */}
-        <div className="forge-checkout-summary-column">
-          <Card
-            id="checkout-order-summary"
-            className="forge-checkout-card forge-checkout-summary"
-          >
-            <CardHeader>
-              <p className="forge-eyebrow">REVIEW YOUR LOADOUT</p>
-              <h2 className="forge-checkout-section-title">
-                <span>Order summary</span>
-                <Package size={20} />
-              </h2>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="forge-checkout-items" aria-label="Order items">
-                {totals?.items?.map(({ product, quantity, lineTotal }) => {
-                  const photo = items.find((item) => item.id === product.id)
-                    ?.product.images[0];
-                  return (
-                    <li key={product.id}>
-                      <Link
-                        href={`/products/${product.id}`}
-                        className="forge-checkout-item-photo"
-                        aria-label={`View ${product.name}`}
-                      >
-                        <ProductImage
-                          src={photo || "/gaming-component.jpg"}
-                          alt=""
-                          fill
-                          sizes="64px"
-                        />
-                      </Link>
-                      <div>
-                        <Link href={`/products/${product.id}`}>
-                          {product.name}
-                        </Link>
-                        <span>Quantity {quantity}</span>
-                      </div>
-                      <strong>{formatPrice(lineTotal)}</strong>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="forge-checkout-total-lines border-t pt-4 space-y-2">
-                {(cartError || cartIssue) && (
-                  <div
-                    role="alert"
-                    className="forge-checkout-alert forge-checkout-summary-error"
-                  >
-                    <AlertCircle size={17} />
-                    <p>{cartError?.message || cartIssue}</p>
-                  </div>
-                )}
-                <CheckoutTotals totals={totals} />
-                {isRefreshing && (
-                  <p role="status" className="forge-checkout-updating">
-                    <RefreshCw size={13} />
-                    Updating total…
-                  </p>
-                )}
-                {(!summaryReady || cartError || cartIssue) && (
-                  <Button
-                    variant="outline"
-                    disabled={isRefreshing}
-                    onClick={() => reloadCart()}
-                  >
-                    <RefreshCw size={14} />
-                    Refresh cart totals
-                  </Button>
-                )}
-              </div>
-
-              {orderError && (
-                <div
-                  className="forge-checkout-alert forge-checkout-summary-error"
-                  role="alert"
-                >
-                  <AlertCircle size={17} />
-                  <p>{orderError}</p>
+                  <input
+                    type="text"
+                    aria-label="Promo code"
+                    placeholder="Promo code"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={couponCode}
+                    onChange={(e) => {
+                      setCouponCode(e.target.value);
+                      if (coupon.isError) coupon.reset();
+                    }}
+                    disabled={busy}
+                  />
+                  <button disabled={busy || !couponCode.trim()}>
+                    {coupon.isPending ? "Applying…" : "Apply"}
+                  </button>
                 </div>
-              )}
+                <div className="code-footer">One promo code per order.</div>
+              </form>
+            )}
+            {(code || totals?.couponError) && (
+              <div className="code-footer">
+                <div className="applied row">
+                  {code ? (
+                    <>
+                      <Check className="ico" />
+                      {code} applied
+                    </>
+                  ) : (
+                    "Invalid promo code"
+                  )}
+                  <button
+                    className="under"
+                    disabled={busy}
+                    onClick={() => coupon.mutate(undefined)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            )}
+            {coupon.error && (
+              <p className="co-error" role="alert">
+                {coupon.error.message}
+              </p>
+            )}
+            {orderError && (
+              <p className="co-error" role="alert">
+                {orderError}
+              </p>
+            )}
+            {blocked && (
+              <p className="co-error" role="status">
+                {blocked}
+              </p>
+            )}
+            {unavailable && (
+              <button
+                className="under"
+                onClick={() => reloadCart()}
+                disabled={busy}
+              >
+                Refresh cart
+              </button>
+            )}
+          </div>
+        </CheckoutReceipt>
+      </div>
 
-              <Button
-                className="w-full forge-checkout-submit"
-                size="lg"
-                onClick={handleCreateOrder}
-                disabled={orderDisabled}
-                aria-describedby="checkout-readiness"
-              >
-                {orderLabel}
-              </Button>
-              <p
-                className="forge-checkout-readiness"
-                id="checkout-readiness"
-                role="status"
-              >
-                {readinessMessage}
-              </p>
-              <p className="forge-checkout-secure">
-                <ShieldCheck size={14} />
-                {selectedPaymentType === "stripe"
-                  ? "Card details stay in Stripe Checkout."
-                  : "Cash payment is due on delivery."}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-      <div
-        className="forge-checkout-mobile-action"
-        aria-label="Mobile order action"
+      <CheckoutSheet
+        open={sheetOpen}
+        opener={opener}
+        panel={panel}
+        pending={isCreatingOrder}
+        close={close}
       >
-        <div>
-          <span>Order total</span>
-          <strong>
-            {summaryReady ? formatPrice(totals.total) : "Confirming…"}
-          </strong>
-        </div>
-        <Button
-          className="forge-checkout-submit"
-          disabled={orderDisabled}
-          onClick={handleCreateOrder}
-          aria-describedby="checkout-readiness"
-        >
-          {orderLabel}
-        </Button>
-        <a
-          href="#checkout-order-summary"
-          aria-label={`Review order summary. ${readinessMessage}`}
-        >
-          {readinessMessage}
-          <ArrowRight size={13} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
+        {panel === "contact" && (
+          <>
+            <p className="about">
+              Order updates go to your verified account email.
+            </p>
+            <div className="review-part">
+              <strong>{user.name}</strong>
+              <small>{user.email}</small>
+            </div>
+            <div className="stack">
+              <Link className="outline" href="/profile">
+                Edit profile
+              </Link>
+              <button className="orange" onClick={close}>
+                Done
+              </button>
+            </div>
+          </>
+        )}
+        {panel === "shipping" && (
+          <AddressPicker
+            addresses={addresses}
+            selected={selectedAddressId}
+            select={chooseAddress}
+            add={() => setPanel("add")}
+          />
+        )}
+        {panel === "add" && (
+          <NewAddress
+            select={chooseAddress}
+            back={() => (addresses.length ? setPanel("shipping") : close())}
+          />
+        )}
+        {panel === "payment" && (
+          <PaymentPicker
+            cards={cards}
+            failed={cardQuery.isError}
+            selected={card?.id}
+            cod={cod}
+            select={(type, id) => {
+              setSelectedPaymentType(type);
+              setCardId(id);
+              close();
+            }}
+          />
+        )}
+        {panel === "review" && review && (
+          <OrderReview
+            address={review.address}
+            email={review.email}
+            cod={cod}
+            note={note.trim()}
+            lines={review.lines}
+            total={review.totals.total}
+            disabled={
+              changed
+                ? "Your order changed. Go back and review the updated details."
+                : blocked
+            }
+            confirm={handleCreateOrder}
+            back={close}
+          />
+        )}
+      </CheckoutSheet>
+    </CheckoutFrame>
   );
 }

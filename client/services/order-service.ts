@@ -14,6 +14,7 @@ export type CreateOrderPayload = {
   shippingAddressId?: string;
   paymentMethod?: "stripe" | "cod";
   idempotencyKey: string;
+  customerNote?: string;
 };
 
 export const OrderService = {

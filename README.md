@@ -252,6 +252,7 @@ For a fresh database, execute these files in order, waiting for each to succeed:
 | 8 | [20261008_stripe_reservation_recovery.sql](server/models/migrations/20261008_stripe_reservation_recovery.sql) | Durable Stripe attempts, expired reservation release and atomic settlement/reconciliation. |
 | 9 | [20261008_order_email_outbox.sql](server/models/migrations/20261008_order_email_outbox.sql) | Transactional confirmation-email outbox, worker leases and durable retries. |
 | 10 | [20261009_stripe_payment_deadline.sql](server/models/migrations/20261009_stripe_payment_deadline.sql) | Fixed two-hour Stripe order deadlines, deadline-fenced checkout and safe legacy recovery. |
+| 11 | [20261010_checkout_customer_note.sql](server/models/migrations/20261010_checkout_customer_note.sql) | Saves optional customer instructions with the order, separate from staff notes. Apply before enabling order notes. |
 
 For an existing project, inspect which schema changes have already been applied and apply the missing migrations in sequence. Back up the target database before changing an existing deployment. Do not rerun the older hardening migration after the public-storefront migration: later migrations establish the current access policy. Do not use `admin/scripts/schema.sql` as the setup authority; it is a stale alternate schema.
 

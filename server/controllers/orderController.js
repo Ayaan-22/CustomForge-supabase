@@ -31,7 +31,9 @@ export const createOrder = asyncHandler(async (req, res, next) => {
   const { shippingAddress, shippingAddressId, paymentMethod = "stripe", idempotencyKey } = req.body;
   if (paymentMethod === "paypal") return next(new AppError("PayPal checkout is unavailable", 503));
   if (typeof idempotencyKey !== 'string' || idempotencyKey.length < 8 || idempotencyKey.length > 255) return next(new AppError('A stable checkout idempotency key is required',400));
-  const { data, error } = await supabase.rpc("checkout_cart", {
+  const note = req.body.customerNote?.trim();
+  const { data, error } = await supabase.rpc(note ? "checkout_cart_with_note" : "checkout_cart", {
+    ...(note ? { p_customer_note: note } : {}),
     p_shipping_address_id: shippingAddressId || null,
     p_shipping_address: shippingAddress || null,
     p_payment_method: paymentMethod,
@@ -40,6 +42,9 @@ export const createOrder = asyncHandler(async (req, res, next) => {
 
   if (error) {
     logger.error("Atomic checkout failed", { userId: req.user.id, code: error.code, error: error.message });
+    if (note && error.code === "PGRST202") {
+      return next(new AppError("Order notes are unavailable. Remove the note or try again later.", 422));
+    }
     const status = { "22023": 400, "42501": 403, P0001: 409, "23505": 409 }[error.code];
     if (status) return next(new AppError(
       error.code === "23505" ? "Checkout conflict. Please use a new checkout attempt." : error.message, status

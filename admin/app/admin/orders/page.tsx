@@ -245,7 +245,13 @@ export default function OrdersPage() {
                           </div>) : <p className="fc-muted">No item details returned for this order.</p>}</section>
                     <section>
                       <h3>
-                        <MapPin size={16} />Ship to</h3>{order.shipping_address && Object.keys(order.shipping_address).length > 0 ? <address className="fc-order-address">{order.shipping_address.fullName && <strong>{order.shipping_address.fullName}</strong>}{order.shipping_address.address && <span>{order.shipping_address.address}</span>}<span>{[order.shipping_address.city, order.shipping_address.state, order.shipping_address.postalCode].filter(Boolean).join(", ")}</span>{order.shipping_address.country && <span>{order.shipping_address.country}</span>}{order.shipping_address.phoneNumber && <span>{order.shipping_address.phoneNumber}</span>}</address> : <p className="fc-muted">Shipping address unavailable.</p>}</section>
+                        <MapPin size={16} />Ship to</h3>{order.shipping_address && Object.keys(order.shipping_address).length > 0 ? <address className="fc-order-address">{order.shipping_address.fullName && <strong>{order.shipping_address.fullName}</strong>}{order.shipping_address.address && <span>{order.shipping_address.address}</span>}<span>{[order.shipping_address.city, order.shipping_address.state, order.shipping_address.postalCode].filter(Boolean).join(", ")}</span>{order.shipping_address.country && <span>{order.shipping_address.country}</span>}{order.shipping_address.phoneNumber && <span>{order.shipping_address.phoneNumber}</span>}</address> : <p className="fc-muted">Shipping address unavailable.</p>}
+                      {order.customer_note && (
+                        <p className="break-words whitespace-pre-wrap">
+                          <strong>Customer note</strong>{" "}{order.customer_note}
+                        </p>
+                      )}
+                    </section>
                     <section>
                       <h3>
                         <CreditCard size={16} />Payment</h3>

@@ -1,5 +1,6 @@
 "use client";
 import "../../forge-order-detail.css";
+import { CheckoutConfirmation } from "@/components/forge/checkout-views";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ export default function OrderDetailsPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const actionTrigger = useRef<HTMLButtonElement | null>(null);
 
-  // This URL only requests a banner. Its content uses the server's payment record.
+  // The return URL alone is never proof of payment.
   useEffect(() => {
     if (searchParams.get("success") === "true") {
       setShowSuccessBanner(true);
@@ -72,6 +73,7 @@ export default function OrderDetailsPage() {
     queryFn: () => OrderService.get(orderId).then(requireSuccess),
     refetchInterval: (state) =>
       searchParams.get("success") === "true" &&
+      state.state.data?.data?.paymentMethod !== "cod" &&
       !state.state.data?.data?.isPaid &&
       state.state.dataUpdateCount < 12
         ? 5000
@@ -201,6 +203,13 @@ export default function OrderDetailsPage() {
   const exportReady = hasInvoicePricing(order);
   const paymentReview = orderNeedsPaymentReview(order);
   const stopped = paymentReview || ["cancelled", "returned", "refunded"].includes(order.status);
+  if (
+    searchParams.get("success") === "true" &&
+    !query.isError && !stopped &&
+    (order.isPaid || order.paymentMethod === "cod")
+  ) {
+    return <CheckoutConfirmation order={order} />;
+  }
   const paymentLabel = paymentReview ? 'Payment received · needs review' : order.isPaid
     ? "Payment confirmed"
     : order.paymentMethod === "cod"
@@ -219,7 +228,7 @@ export default function OrderDetailsPage() {
         <ArrowLeft size={15} />
         Back to your orders
       </Link>
-      {showSuccessBanner && !stopped && <OrderCelebration order={order} />}
+      {showSuccessBanner && searchParams.get("success") === "true" && !stopped && !query.isError && <OrderCelebration order={order} />}
       {paymentReview && <div className="forge-order-detail-notice" role="status">
         <AlertCircle size={18} /><div><strong>Payment needs review</strong><p>Your payment was received after the item reservation ended. Fulfillment is paused while the store reviews it. Do not pay again; contact store support with your order number.</p></div>
       </div>}
@@ -388,6 +397,11 @@ export default function OrderDetailsPage() {
             ) : (
               <p className="forge-order-detail-empty">
                 No shipping address was included in this order record.
+              </p>
+            )}
+            {order.customerNote && (
+              <p className="break-words whitespace-pre-wrap">
+                <strong>Order note</strong>{" "}{order.customerNote}
               </p>
             )}
           </section>

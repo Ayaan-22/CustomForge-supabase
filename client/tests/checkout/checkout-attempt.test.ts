@@ -5,7 +5,7 @@ describe('checkout reload recovery',()=>{
   const sessionStorage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)},removeItem:(key:string)=>{values.delete(key)},clear:()=>values.clear()} as Storage;
   it('recovers the exact request after reload and isolates accounts',()=>{
     sessionStorage.clear();
-    const request={idempotencyKey:crypto.randomUUID(),shippingAddressId:crypto.randomUUID(),paymentMethod:'stripe' as const};
+    const request={idempotencyKey:crypto.randomUUID(),shippingAddressId:crypto.randomUUID(),paymentMethod:'stripe' as const,customerNote:'Ring bell twice'};
     saveCheckoutAttempt(sessionStorage,'owner',request);
     expect(readCheckoutAttempt(sessionStorage,'owner')).toEqual(request);
     expect(readCheckoutAttempt(sessionStorage,'other')).toBeNull();

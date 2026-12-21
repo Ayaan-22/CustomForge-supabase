@@ -98,6 +98,7 @@ export interface Cart {
 export type WishlistItem = import("./schema").WishlistItem;
 
 export interface OrderItem {
+  image?: string;
   productId: string;
   name?: string;
   price?: number;
@@ -116,6 +117,7 @@ export type OrderStatus =
   | "returned";
 
 export interface Order {
+  customerNote?: string;
   isPaid: boolean;
   paymentMethod?: "stripe" | "paypal" | "cod";
   paymentResult?: { reconciliationRequired?: boolean; [key: string]: unknown };

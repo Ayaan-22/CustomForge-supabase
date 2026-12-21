@@ -83,7 +83,7 @@ export const UserService = {
 
   addAddress(
     payload: AddressPayload
-  ): Promise<ApiResponse<{ address: Address }>> {
+  ): Promise<ApiResponse<Address | { address: Address }>> {
     return apiFetch("/users/addresses", { method: "POST", body: payload });
   },
 

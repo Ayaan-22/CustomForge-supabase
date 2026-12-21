@@ -33,6 +33,7 @@ insert into public.user_addresses(id,user_id,full_name,address,city,state,postal
 
 set local role anon;
 select pg_temp.expect_checkout_error($q$select public.checkout_cart()$q$,'42501','anonymous checkout denied');
+select pg_temp.expect_checkout_error($q$select public.checkout_cart_with_note(null,null,'cod','anon-key','Note')$q$,'42501','anonymous checkout with note denied');
 reset role;
 set local role authenticated;
 select pg_temp.expect_checkout_error($q$select public.checkout_cart()$q$,'42501','missing subject denied');
@@ -70,13 +71,15 @@ select pg_temp.assert_checkout((select count(*)=2 from public.cart_items),'late 
 
 set local role authenticated;
 do $$ declare result jsonb; replay jsonb; begin
- result := public.checkout_cart('70000000-0000-4000-8000-000000000001',null,'cod','checkout-success');
+ result := public.checkout_cart_with_note('70000000-0000-4000-8000-000000000001',null,'cod','checkout-success','Ring bell');
+ perform pg_temp.assert_checkout(result#>>'{order,customer_note}'='Ring bell','checkout saves customer instructions');
  perform pg_temp.assert_checkout(result->>'reused'='false','checkout succeeds through restricted function');
  perform pg_temp.assert_checkout(result#>>'{order,user_id}'=auth.uid()::text,'owner derived from signed subject');
  perform pg_temp.assert_checkout((result#>>'{order,total_price}')::numeric=318.98,'database calculates catalog prices discount and tax');
  perform pg_temp.assert_checkout(jsonb_array_length(result#>'{order,orderItems}')=1,'response contains order items');
  perform pg_temp.assert_checkout((result#>>'{order,is_paid}')::boolean=false,'checkout cannot mark order paid');
- replay := public.checkout_cart('70000000-0000-4000-8000-000000000001',null,'cod','checkout-success');
+ replay := public.checkout_cart_with_note('70000000-0000-4000-8000-000000000001',null,'cod','checkout-success','Updated');
+ perform pg_temp.assert_checkout(replay#>>'{order,customer_note}'='Ring bell','retry cannot overwrite the original note');
  perform pg_temp.assert_checkout(replay->>'reused'='true' and replay#>>'{order,id}'=result#>>'{order,id}','same key returns same order after cart cleared');
 end $$;
 select pg_temp.assert_checkout((select count(*)=1 from public.orders),'one order only');
