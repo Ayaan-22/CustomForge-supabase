@@ -2,7 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Analytics } from "@vercel/analytics/next";
-import { Orbitron } from "next/font/google";
+import { Anton, Orbitron } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -25,6 +25,8 @@ import "./forge-cursor.css";
 import { StoreExperience } from "@/components/forge/experience";
 import { ComparisonDock } from "@/components/forge/compare-button";
 
+// The shopping bag opens in a portal outside the current route.
+const bagDisplay = Anton({ weight: "400", subsets: ["latin"], variable: "--bag-display" });
 const orbitron = Orbitron({
   subsets: ["latin"],
   variable: "--font-orbitron",
@@ -105,7 +107,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn(orbitron.variable, "antialiased dark")}>
+    <html lang="en" className={cn(orbitron.variable, bagDisplay.variable, "antialiased dark")}>
       <body className={`font-sans ${GeistSans.variable}`}>
         <Providers>
           <a className="forge-skip" href="#main-content">

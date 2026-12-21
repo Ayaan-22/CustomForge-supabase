@@ -1,0 +1,618 @@
+.forge-bag {
+  --ink: #0d0c0b;
+  --bone: #fbf5eb;
+  --fire: #ff600c;
+  --text2: #635b53;
+  --rule: #d3cabe;
+  --shop-font: var(--font-geist-sans), Arial, sans-serif;
+  --headline: var(--bag-display), Impact, "Arial Narrow", sans-serif;
+  background: var(--bone);
+  color: var(--ink);
+  font: 500 14px/1.35 var(--shop-font);
+  letter-spacing: -0.02em;
+  --bench: url("/workshop/hero.webp");
+  --muted-foreground: var(--text2);
+  --border: var(--rule);
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.forge-bag * {
+  box-sizing: border-box;
+}
+.forge-bag :is(h1, h2, h3, p, ul, figure, form) {
+  margin: 0;
+  padding: 0;
+}
+.forge-bag :where(button) {
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  border-radius: 0;
+  color: inherit;
+  margin: 0;
+}
+.forge-bag :where(button, a) {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: inherit;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    transform 0.18s;
+}
+.forge-bag button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.forge-bag [hidden] {
+  display: none !important;
+}
+.forge-bag :is(button, summary):focus-visible {
+  outline: 3px solid #ce4900;
+  outline-offset: 2px;
+}
+.forge-bag svg {
+  display: block;
+  flex: none;
+}
+.forge-bag .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.forge-bag .split {
+  justify-content: space-between;
+}
+.forge-bag .gutter {
+  padding-inline: max(3.4vw, (100% - 1560px) / 2);
+}
+.forge-bag .night {
+  color: var(--bone);
+  background: var(--ink);
+}
+.forge-bag .display {
+  font: 400 clamp(32px, 4.4vw, 62px)/1.08 var(--headline);
+  letter-spacing: -0.022em;
+  transform: skewX(-11deg);
+  transform-origin: bottom left;
+  width: fit-content;
+}
+.forge-bag .ico {
+  width: 1.33em;
+  height: 1.33em;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.forge-bag .caps {
+  font-size: clamp(11px, 1.1vw, 14px);
+  text-transform: uppercase;
+  font-weight: 790;
+  letter-spacing: 0.075em;
+}
+.forge-bag .under {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.forge-bag .under:hover,
+.forge-bag .back:hover,
+.forge-bag .itemname:hover {
+  color: #b33d00;
+}
+.forge-bag .orange,
+.forge-bag .black,
+.forge-bag .outline {
+  min-height: 46px;
+  font-size: clamp(14px, 1.57vw, 20px);
+  padding: 0.9em 1em;
+  background: var(--fire);
+  color: var(--ink);
+  font-weight: 760;
+  gap: 10px;
+  line-height: 1.25;
+}
+.forge-bag .orange:hover {
+  background: #ff7e39;
+  transform: translateY(-2px);
+}
+.forge-bag .orange svg {
+  transition: translate 0.2s;
+}
+.forge-bag .orange:hover svg {
+  translate: 4px;
+}
+.forge-bag .black {
+  background: var(--ink);
+  color: var(--bone);
+}
+.forge-bag .black:hover {
+  background: #36312e;
+}
+.forge-bag .outline {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+}
+.forge-bag .outline:hover {
+  background: #e9e0d4;
+}
+.forge-bag .artbox {
+  width: 100%;
+  aspect-ratio: 1.14;
+  display: block;
+  overflow: hidden;
+  background: #27221c;
+  position: relative;
+}
+.forge-bag .artbox img {
+  transition: scale 0.46s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.forge-bag .artbox:hover img {
+  scale: 1.075;
+}
+.forge-bag .meta {
+  font-size: clamp(11px, 1.12vw, 14px);
+  color: var(--text2);
+  letter-spacing: 0.07em;
+  font-weight: 740;
+  text-transform: uppercase;
+}
+.forge-bag .itemname {
+  display: block;
+  font-size: clamp(16px, 1.96vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+  margin: 3px 0 5px;
+  overflow-wrap: anywhere;
+}
+.forge-bag .spec {
+  color: var(--text2);
+  font-size: clamp(12px, 1.3vw, 16px);
+}
+.forge-bag .availability {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(11px, 1.23vw, 15px);
+  font-weight: 670;
+  color: #256037;
+  margin-top: 7px;
+}
+.forge-bag .availability:before {
+  content: "";
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.forge-bag .low {
+  color: #a03b00;
+}
+.forge-bag .heart[aria-pressed="true"] svg {
+  fill: var(--fire);
+  stroke: var(--ink);
+}
+.forge-bag .stepper {
+  display: grid;
+  grid-template-columns: 1fr 25% 1fr;
+  align-items: stretch;
+  border: 1px solid #948c81;
+  font-size: clamp(14px, 1.48vw, 18px);
+  font-weight: 720;
+  height: clamp(36px, 4vw, 48px);
+  background: var(--bone);
+}
+.forge-bag .stepper button {
+  min-width: 0;
+  height: 100%;
+}
+.forge-bag .stepper .ico {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.forge-bag .stepper button:hover:enabled {
+  background: var(--ink);
+  color: var(--bone);
+}
+.forge-bag .stepper output {
+  align-self: center;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: inherit;
+}
+.forge-bag .cost {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.forge-bag .cost b {
+  display: block;
+  font-size: clamp(16px, 2vw, 27px);
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.forge-bag del {
+  color: var(--text2);
+  font-size: clamp(12px, 1.37vw, 17px);
+}
+.forge-bag .cost small {
+  display: block;
+  color: var(--text2);
+  font-size: 12px;
+}
+.forge-bag .subtotal {
+  font-weight: 740;
+  font-size: clamp(15px, 1.68vw, 20px);
+  letter-spacing: -0.03em;
+}
+.forge-bag .subtotal strong {
+  font: 400 clamp(28px, 3.27vw, 46px)/1.16 var(--headline);
+  letter-spacing: -0.01em;
+}
+.forge-bag .notice {
+  background: #f3e6d7;
+  padding: 10px 13px;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-left: 3px solid var(--fire);
+  margin-block: 10px;
+  animation: cfUp 0.23s;
+}
+.forge-bag .notice button {
+  flex: none;
+}
+.forge-bag .empty {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  text-align: center;
+  padding: 44px 10px;
+}
+.forge-bag .empty > .ico {
+  color: var(--fire);
+  width: 56px;
+  height: 56px;
+  transform: rotate(-11deg);
+  stroke-width: 1.5;
+}
+.forge-bag .empty h2 {
+  font-size: clamp(26px, 3.6vw, 38px);
+}
+.forge-bag .empty p {
+  max-width: 33ch;
+  color: var(--text2);
+}
+.forge-bag .empty .row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.forge-bag .drawtop {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 18px 22px;
+  border-bottom: 4px solid var(--fire);
+}
+.forge-bag .drawtop h2 {
+  line-height: 1.2;
+  font-size: 32px;
+  margin-right: 5px;
+}
+.bag-sheet > button {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+}
+.bag-sheet > button:hover {
+  color: var(--fire);
+}
+.forge-bag .drawbody {
+  padding: 0 22px 22px;
+}
+.forge-bag .minirow {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.forge-bag .minirow .artbox {
+  aspect-ratio: 1/1.1;
+}
+.forge-bag .minirow .artbox img {
+  object-fit: contain;
+  background: #181511;
+}
+.forge-bag .minirow .itemname {
+  font-size: 16px;
+  line-height: 1.16;
+  margin: 0;
+}
+.forge-bag .minirow .availability {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.forge-bag .minirow .stepper {
+  height: 32px;
+  width: 88px;
+  font-size: 14px;
+}
+.forge-bag .minirow .row {
+  gap: 5px;
+}
+.forge-bag .minirow .tools {
+  margin-top: 9px;
+}
+.forge-bag .minirow .remove {
+  width: 25px;
+  height: 30px;
+  color: var(--text2);
+}
+.forge-bag .minirow .remove:hover {
+  color: #b33d00;
+}
+.forge-bag .minirow .cost b {
+  font-size: 17px;
+}
+.forge-bag .minirow .cost del {
+  font-size: 12px;
+  margin-right: 4px;
+}
+.forge-bag .minirow .cost {
+  display: flex;
+  align-items: baseline;
+}
+.bag-sheet .subtotal {
+  margin-top: 19px;
+  gap: 10px;
+  font-size: 17px;
+}
+.bag-sheet .subtotal strong {
+  font-size: 29px;
+}
+.bag-sheet .hint {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 6px;
+}
+.bag-sheet .hint b {
+  color: #a73900;
+}
+.forge-bag .stack {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+.bag-sheet .stack button {
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+}
+.forge-bag .miniadd {
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.forge-bag .miniadd .row {
+  margin-top: 12px;
+  gap: 12px;
+}
+.forge-bag .miniadd .artbox {
+  width: 70px;
+  flex: none;
+  aspect-ratio: 1.12;
+}
+.forge-bag .miniadd .itemname {
+  font-size: 15px;
+}
+.forge-bag .miniadd .quick {
+  width: 40px;
+  aspect-ratio: 1;
+  flex: none;
+  margin-left: auto;
+  border: 1px solid var(--ink);
+}
+.bag-sheet .feature {
+  margin: 20px 0 12px;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+}
+.bag-sheet .about {
+  margin: 14px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.forge-bag .flash {
+  animation: cfBounce 0.31s;
+}
+@keyframes cfUp {
+  from {
+    opacity: 0.25;
+    translate: 0 8px;
+  }
+}
+@keyframes cfBounce {
+  50% {
+    scale: 1.09;
+    color: #cb4100;
+  }
+}
+@container tray (max-width:370px) {
+  .forge-bag .drawbody {
+    padding-inline: 14px;
+  }
+  .forge-bag .minirow {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .forge-bag .minirow .itemname {
+    font-size: 14px;
+  }
+  .forge-bag .minirow .cost b {
+    font-size: 15px;
+  }
+  .forge-bag .minirow .cost del {
+    display: none;
+  }
+  .forge-bag .drawtop {
+    padding: 14px;
+  }
+}
+.forge-bag .artbox img,
+.forge-bag .feature img {
+  object-fit: cover;
+}
+.forge-bag .line-warning {
+  color: #9a3707;
+  grid-column: 1/-1;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.forge-bag .notice {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.forge-bag .notice .under {
+  margin: 4px 10px 4px 0;
+}
+.forge-bag .stepper output {
+  background: none;
+  padding: 0;
+}
+.forge-bag :is(a, button):active:not(:disabled) {
+  transform: translateY(1px);
+}
+.forge-bag :is(.stepper, .cost, .subtotal, .bill) {
+  font-variant-numeric: tabular-nums;
+}
+.forge-bag .loading {
+  display: grid;
+  gap: 20px;
+  padding-block: 24px;
+}
+.forge-bag .loading div {
+  height: clamp(90px, 14vw, 180px);
+  background: #eee5d7;
+  animation: bagLoad 0.9s alternate infinite;
+}
+@keyframes bagLoad {
+  to {
+    opacity: 0.38;
+  }
+}
+.bag-sheet.forge-bag {
+  width: min(100%, 405px);
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  gap: 0;
+  container: tray / inline-size;
+  box-shadow: -10px 15px 55px #0d0c0b47;
+  z-index: 82;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body [data-slot="sheet-overlay"]:has(+ .bag-sheet) {
+  z-index: 81;
+  backdrop-filter: blur(3px);
+  background: #0d0c0b87;
+}
+.bag-sheet.forge-bag > button {
+  color: var(--fire);
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  opacity: 1;
+}
+.bag-sheet > button svg {
+  width: 24px;
+  height: 24px;
+}
+.bag-sheet .drawtop {
+  padding-right: 60px;
+  flex: none;
+  min-height: 72px;
+}
+.bag-sheet .drawbody {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.bag-sheet .feature {
+  position: relative;
+}
+.bag-sheet .stack :is(button, a) {
+  font-size: 15px;
+}
+.bag-sheet .minirow .tools {
+  flex-wrap: wrap;
+}
+.bag-sheet .minirow .cost {
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.bag-sheet .minirow .remove {
+  flex: none;
+}
+.bag-sheet .miniadd .quick:is(:focus-visible, :hover) {
+  background: var(--ink);
+  color: var(--bone);
+}
+.bag-sheet .miniadd .quick span {
+  display: none;
+}
+.bag-sheet .about {
+  color: var(--text2);
+}
+.bag-sheet .notice {
+  font-size: 13px;
+}
+.forge-cart-trigger .forge-cart-count {
+  animation: cfBounce 0.34s;
+}
+.workshop-header .forge-cart-trigger .forge-cart-count {
+  left: auto;
+  right: -1px;
+  min-width: 17px;
+  min-height: 17px;
+  border-radius: 0;
+  font:
+    800 11px/1 var(--font-geist-sans),
+    sans-serif;
+}
+@media (pointer: coarse) {
+  .forge-bag .stepper,
+  .forge-bag .minirow .stepper {
+    height: 42px;
+  }
+  .forge-bag .minirow .remove {
+    min-width: 36px;
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forge-bag,
+  .forge-bag *,
+  .forge-cart-trigger .forge-cart-count,
+  body [data-slot="sheet-overlay"]:has(+ .bag-sheet) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

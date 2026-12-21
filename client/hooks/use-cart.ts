@@ -6,12 +6,14 @@ import { CartService, type CartProduct } from '@/services/cart-service';
 import { requireSuccess } from '@/lib/query-result';
 import type { Product } from '@/lib/types';
 import { toast } from 'sonner';
+import { cartSpecifications } from '@/lib/cart-presentation';
 
 function productDto(p: CartProduct): Product {
   return {id: p.id, name: p.name || 'Unavailable product', images: p.images || [],
     originalPrice: Number(p.original_price ?? 0), finalPrice: Number(p.final_price ?? p.original_price ?? 0),
     stock: p.stock, availability: p.is_active && (p.stock ?? 0) > 0 ? 'In Stock' : 'Out of Stock',
-    brand: '', category: '', sku: '', description: '', ratings: {average: 0, totalReviews: 0}};
+    brand: p.brand ?? '', category: p.category ?? '', specifications: cartSpecifications(p.specifications),
+    sku: '', description: '', ratings: {average: 0, totalReviews: 0}};
 }
 export function useCart() {
   const {user, isAuthenticated, isEmailVerified, isLoading: authLoading} = useAuth();
@@ -39,7 +41,7 @@ export function useCart() {
   });
   const mutation = useMutation({
     mutationKey: ['cart'], scope: {id: 'cart-writes'},
-    mutationFn: async (action: {type: 'add' | 'update' | 'remove' | 'clear'; id?: string; product?: Product; quantity?: number}) => {
+    mutationFn: async (action: {type: 'add' | 'update' | 'remove' | 'clear' | 'coupon'; id?: string; product?: Product; quantity?: number; code?: string}) => {
       if (!isAuthenticated) {
         if (action.type === 'add') guest.add(action.product!, action.quantity!);
         if (action.type === 'update') guest.update(action.id!, action.quantity!);
@@ -47,7 +49,8 @@ export function useCart() {
         if (action.type === 'clear') guest.clear();
         return;
       }
-      const result = action.type === 'add' ? await CartService.add({productId: action.product!.id, quantity: action.quantity!})
+      const result = action.type === 'coupon' ? (action.code ? await CartService.applyCoupon({code: action.code}) : await CartService.removeCoupon())
+        : action.type === 'add' ? await CartService.add({productId: action.product!.id, quantity: action.quantity!})
         : action.type === 'update' ? await CartService.updateItem(action.id!, {quantity: action.quantity!})
         : action.type === 'remove' ? await CartService.removeItem(action.id!) : await CartService.clear();
       requireSuccess<unknown>(result);
@@ -67,6 +70,9 @@ export function useCart() {
   return {items, subtotal, count: items.reduce((sum, i) => sum + i.quantity, 0),
     addToCart, addItem, removeItem: remove, removeFromCart: remove, updateQty: update, updateQuantity: update,
     clear, clearCart: clear, getTotalPrice: () => subtotal,
+    removeAsync: (id: string) => mutation.mutateAsync({type: 'remove', id}),
+    clearAsync: () => mutation.mutateAsync({type: 'clear'}),
+    setCoupon: (code?: string) => mutation.mutateAsync({type: 'coupon', code}),
     acceptCheckout: () => { guest.clear(); qc.removeQueries({queryKey: ['cart']}); qc.invalidateQueries({queryKey: ['orders']}); },
     isPending: (_id?: string) => pending, isLoading: authLoading || (isAuthenticated && query.isLoading),
     error: query.error, retry: query.refetch, isRefreshing: query.isFetching, totals: query.data?.data?.totals,

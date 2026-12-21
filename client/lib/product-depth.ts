@@ -280,6 +280,38 @@ const complements: Record<ProductProfile, ProductProfile[]> = {
   pc: ["monitor", "keyboard"],
 };
 
+/** Rank complementary categories first without presenting alternatives as a fit. */
+export function bagSuggestions(parts: Product[], products: Product[]) {
+  const present = new Set(parts.map(getProductProfile));
+  const paired: Product[] = [],
+    others: Product[] = [];
+  const seen = new Set(parts.map((p) => p.id));
+  const categories = new Set<string>();
+  for (const product of products) {
+    if (
+      seen.has(product.id) ||
+      product.isActive === false ||
+      product.availability !== "In Stock" ||
+      product.stock === 0
+    )
+      continue;
+    seen.add(product.id);
+    const profile = getProductProfile(product);
+    if (profile && present.has(profile)) continue;
+    const relevant = parts.filter((part) => {
+      const source = getProductProfile(part);
+      return source && profile && complements[source].includes(profile);
+    });
+    if (relevant.some((part) => !describeComplement(part, product))) continue;
+    const category = profile ?? product.category;
+    if (relevant.length && !categories.has(category)) {
+      paired.push(product);
+      categories.add(category);
+    } else others.push(product);
+  }
+  return { paired, products: [...paired, ...others] };
+}
+
 // Only a published system recommendation can justify suggesting a PSU.
 // GPU board power alone doesn't include the rest of the system.
 function listedWatts(product: Product, labels: string[]) {

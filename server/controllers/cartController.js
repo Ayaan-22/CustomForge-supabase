@@ -121,6 +121,9 @@ const loadCartWithDetails = async (supabase, userId) => {
         product:products (
           id,
           name,
+          brand,
+          category,
+          specifications,
           images,
           original_price,
           final_price,

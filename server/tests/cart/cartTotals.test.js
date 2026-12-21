@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../config/db.js', () => ({ getSupabaseClient: vi.fn() }));
-import { computeCartTotals } from '../../controllers/cartController.js';
+import { computeCartTotals, getCart } from '../../controllers/cartController.js';
+import { getSupabaseClient } from '../../config/db.js';
 
 const cart = (prices, coupon = null) => ({ coupon, items: prices.map((price, index) => ({
   quantity: 1, product: { id: String(index), name: `Item ${index}`, final_price: price, original_price: price, stock: 5, is_active: true },
@@ -8,6 +9,32 @@ const cart = (prices, coupon = null) => ({ coupon, items: prices.map((price, ind
 const coupon = { code: 'SAVE10', discount_type: 'percentage', discount_value: 10, is_active: true, applicable_products: [], excluded_products: [] };
 
 describe('cart preview matches checkout_cart tax and shipping', () => {
+  it('returns product details with the signed-in shopper’s own cart and authoritative prices', async () => {
+    const user = { id: '0e3a224c-49b1-4c13-a35b-b42b068fd435' };
+    const data = cart([549]);
+    Object.assign(data.items[0].product, {
+      brand: 'Forge', category: 'GPU', specifications: { Memory: '12 GB' },
+    });
+    const query = {
+      from: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data }),
+    };
+    getSupabaseClient.mockReturnValueOnce(query);
+    const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+    const next = vi.fn();
+    await getCart({ user }, res, next);
+    expect(next).not.toHaveBeenCalled();
+    expect(query.eq).toHaveBeenCalledWith('user_id', user.id);
+    const columns = query.select.mock.calls[0][0].match(/product:products\s*\(([^)]+)\)/)[1];
+    expect(columns.split(',').map(column => column.trim())).toEqual(
+      expect.arrayContaining(['brand', 'category', 'specifications', 'stock', 'original_price', 'final_price']),
+    );
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      data: { cart: data, totals: expect.objectContaining({ subtotal: 549 }) },
+    }));
+  });
   it('shows the screenshot total before an order is created', () => {
     expect(computeCartTotals(cart([159,224.1]))).toMatchObject({ subtotal:383.1,discount:0,shipping:0,tax:38.31,total:421.41 });
   });

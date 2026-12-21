@@ -1,386 +1,263 @@
 "use client";
-
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowLeft,
-  AlertCircle,
-  Check,
-  Cpu,
-  Minus,
+  ArrowUpRight,
+  ChevronRight,
+  LockKeyhole,
   Plus,
-  RefreshCw,
-  ShoppingBag,
-  Trash2,
+  Tag,
+  Truck,
 } from "lucide-react";
-import { useCart } from "@/hooks/use-cart";
-import { useAuth } from "@/lib/auth-context";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ProductImage } from "@/components/forge/product-image";
-import { CheckoutTotals } from "@/components/checkout-totals";
-import { CheckoutStepper } from "@/components/forge/checkout-stepper";
-import { formatPrice } from "@/lib/format";
-import { hasCheckoutTotals } from "@/lib/checkout-summary";
-import { cartStockState } from "@/lib/cart-presentation";
+import {
+  BagFeedback,
+  BagItem,
+  BagTotal,
+  BagStatus,
+  BagIssues,
+  CheckoutAction,
+} from "@/components/forge/bag-items";
+import { BagSuggestions } from "@/components/forge/bag-suggestions";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import {
+  useShoppingBag,
+  type ShoppingBagState,
+} from "@/hooks/use-shopping-bag";
+import { displayMoney } from "@/lib/product-detail";
+import "@/app/workshop.css";
+import "@/app/forge-bag.css";
 import "@/app/forge-commerce.css";
 
-export default function CartPage() {
-  const {
-    items,
-    count,
-    updateQty,
-    removeItem,
-    subtotal,
-    clear,
-    isLoading,
-    isPending,
-    isRefreshing,
-    error,
-    retry,
-    totals,
-  } = useCart();
-  const { isAuthenticated, isEmailVerified } = useAuth();
-  const hasServerTotal = hasCheckoutTotals(totals);
-  const needsServerTotal = isAuthenticated && isEmailVerified;
-  const notices = [
-    ...new Set([
-      ...(totals?.couponError ? [totals.couponError] : []),
-      ...(totals?.warnings?.map((warning) => warning.message) ?? []),
-      ...items
-        .map(
-          ({ product, quantity }) =>
-            cartStockState(product, quantity).blockingMessage,
-        )
-        .filter((message): message is string => !!message),
-    ]),
-  ];
-  const checkoutBlocked =
-    isPending() ||
-    isRefreshing ||
-    notices.length > 0 ||
-    (needsServerTotal && !hasServerTotal);
-  const totalLabel = hasServerTotal ? "Order total" : "Subtotal";
-  const shownTotal = hasServerTotal ? totals.total : subtotal;
-
-  const checkoutAction = (mobile = false) =>
-    checkoutBlocked ? (
-      <Button
-        disabled
-        className={mobile ? "forge-cart-mobile-action" : "w-full"}
-      >
-        {isPending() || isRefreshing ? "Updating cart…" : "Review your cart"}
-        <ArrowRight size={18} />
-      </Button>
-    ) : (
-      <Button
-        asChild
-        className={mobile ? "forge-cart-mobile-action" : "w-full"}
-      >
-        <Link href="/checkout" prefetch={false}>
-          Checkout
-          <ArrowRight size={18} />
-        </Link>
-      </Button>
-    );
-
-  if (isLoading)
-    return (
-      <div
-        className="forge-container forge-cart-page"
-        aria-busy="true"
-        aria-label="Loading your cart"
-      >
-        <p className="forge-eyebrow">ASSEMBLING YOUR LOADOUT</p>
-        <h1>Your next level.</h1>
-        <div className="forge-cart-layout">
-          <div className="space-y-4">
-            {Array.from({ length: 3 }, (_, index) => (
-              <Skeleton key={index} className="h-40 rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-80 rounded-xl" />
-        </div>
-        <span className="sr-only" role="status">
-          Loading your cart…
-        </span>
-      </div>
-    );
-
-  if (error)
-    return (
-      <div className="forge-container forge-cart-page">
-        <div className="forge-cart-state" role="alert">
-          <div className="forge-cart-state-icon">
-            <AlertCircle size={36} />
-          </div>
-          <p className="forge-eyebrow">CONNECTION INTERRUPTED</p>
-          <h1>Let’s get your gear back.</h1>
-          <p>{error.message}</p>
-          <Button onClick={() => retry()}>
-            <RefreshCw size={18} />
-            Retry cart
-          </Button>
-        </div>
-      </div>
-    );
-
-  if (!items.length)
-    return (
-      <div className="forge-container forge-cart-page">
-        <div className="forge-cart-state">
-          <div className="forge-cart-state-icon">
-            <ShoppingBag size={36} />
-          </div>
-          <p className="forge-eyebrow">YOUR NEXT UPGRADE STARTS HERE</p>
-          <h1>No gear. Yet.</h1>
-          <p>
-            Find your next favorite peripheral or start putting together your
-            dream rig.
-          </p>
-          <div className="forge-cart-state-actions">
-            <Button asChild>
-              <Link href="/products" prefetch={false}>
-                Explore the shop
-                <ArrowRight size={18} />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/pc-builder" prefetch={false}>
-                <Cpu size={18} />
-                Build your PC
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-
+function ClearBag({ bag }: { bag: ShoppingBagState }) {
   return (
-    <div className="forge-container forge-cart-page">
-      <CheckoutStepper step={0} />
-      <header className="forge-cart-heading">
-        <div>
-          <p className="forge-eyebrow">LOCK IN YOUR LOADOUT</p>
-          <h1>
-            Your next level<span>.</span>
-          </h1>
-          <p>
-            {count} {count === 1 ? "item" : "items"} · {items.length}{" "}
-            {items.length === 1 ? "product" : "products"} ready for review
-          </p>
+    <Sheet>
+      <SheetTrigger asChild>
+        <button className="under destructive" disabled={bag.busy}>
+          Clear bag
+        </button>
+      </SheetTrigger>
+      <SheetContent className="forge-bag bag-sheet">
+        <div className="drawtop">
+          <SheetTitle className="display">Clear your bag?</SheetTitle>
         </div>
-        <Link href="/products" prefetch={false}>
-          <ArrowLeft size={16} />
-          Continue shopping
-        </Link>
-      </header>
-      <div className="forge-cart-layout">
-        <section
-          aria-label="Products in your cart"
-          className="forge-cart-products"
-        >
-          {items.map(({ product, quantity }) => {
-            const stock = cartStockState(product, quantity);
-            const serverLine = totals?.items.find(
-              (item) => item.product.id === product.id,
-            );
-            const unitPrice =
-              serverLine?.unitPrice ??
-              product.finalPrice ??
-              product.originalPrice;
-            const lineTotal = serverLine?.lineTotal ?? unitPrice * quantity;
-            const busy = isPending(product.id);
-            return (
-              <article
-                key={product.id}
-                className="forge-cart-item"
-                aria-busy={busy}
+        <div className="drawbody">
+          <SheetDescription className="about">
+            Remove {bag.count} {bag.count === 1 ? "item" : "items"} from your
+            bag? Your wishlist will stay as it is.
+          </SheetDescription>
+          <div className="stack">
+            <SheetClose asChild>
+              <button
+                className="black"
+                disabled={bag.busy || !bag.count}
+                onClick={() => bag.remove()}
               >
-                <Link
-                  href={"/products/" + product.id}
-                  prefetch={false}
-                  className="forge-cart-image"
-                >
-                  <ProductImage
-                    src={product.images[0] || "/gaming-component.jpg"}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 639px) 88px, 132px"
-                    className="object-contain p-2"
-                  />
-                </Link>
-                <div className="forge-cart-item-details">
-                  {(product.brand || product.category) && (
-                    <p className="forge-cart-meta">
-                      {[product.brand, product.category]
-                        .filter(Boolean)
-                        .join(" / ")}
-                    </p>
-                  )}
-                  <h2>
-                    <Link href={"/products/" + product.id} prefetch={false}>
-                      {product.name}
-                    </Link>
-                  </h2>
-                  <p
-                    className={
-                      "forge-cart-stock " +
-                      (stock.blockingMessage ? "is-warning" : "")
-                    }
-                  >
-                    {stock.blockingMessage ? (
-                      <AlertCircle size={13} />
-                    ) : (
-                      <Check size={13} />
-                    )}
-                    {stock.label}
-                  </p>
-                  <p className="forge-cart-unit">
-                    {formatPrice(unitPrice)} <span>/ each</span>
-                  </p>
-                </div>
-                <div className="forge-cart-item-controls">
-                  <div
-                    className="forge-cart-quantity"
-                    aria-label={"Quantity for " + product.name}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={"Decrease quantity for " + product.name}
-                      disabled={quantity <= 1 || busy}
-                      onClick={() => updateQty(product.id, quantity - 1)}
-                    >
-                      <Minus size={16} />
-                    </Button>
-                    <span aria-live="polite">{quantity}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={"Increase quantity for " + product.name}
-                      disabled={busy || !stock.canIncrease}
-                      onClick={() => updateQty(product.id, quantity + 1)}
-                    >
-                      <Plus size={16} />
-                    </Button>
-                  </div>
-                  <strong className="forge-cart-line-total">
-                    {formatPrice(lineTotal)}
-                  </strong>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="forge-cart-remove"
-                    aria-label={"Remove " + product.name + " from cart"}
-                    disabled={busy}
-                    onClick={() => removeItem(product.id)}
-                  >
-                    <Trash2 size={18} />
-                  </Button>
-                </div>
-                {stock.blockingMessage && (
-                  <p className="forge-cart-item-notice" role="status">
-                    {stock.blockingMessage}
-                  </p>
-                )}
-              </article>
-            );
-          })}
-          <div className="forge-cart-list-footer">
-            <p>
-              Prices and availability are checked again before your order is
-              placed.
-            </p>
-            <Button
-              variant="ghost"
-              onClick={() => clear()}
-              disabled={isPending()}
-            >
-              <Trash2 size={16} />
-              Clear cart
-            </Button>
+                Clear bag
+              </button>
+            </SheetClose>
+            <SheetClose asChild>
+              <button className="outline">Keep shopping bag</button>
+            </SheetClose>
           </div>
-        </section>
-        <aside
-          className="forge-cart-summary"
-          aria-labelledby="cart-summary-title"
-        >
-          <p className="forge-eyebrow">THE FINAL CHECK</p>
-          <h2 id="cart-summary-title">Order summary</h2>
-          <div className="forge-cart-summary-count">
-            <ShoppingBag size={17} />
-            <span>
-              {count} {count === 1 ? "item" : "items"} in your loadout
-            </span>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function Summary({ bag }: { bag: ShoppingBagState }) {
+  const { confirmed, subtotal, savings, count } = bag;
+  const checkout = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!checkout.current || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.intersectionRatio >= 0.95),
+      { rootMargin: "-60px 0px 0px", threshold: 0.95 },
+    );
+    observer.observe(checkout.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <aside className="side" aria-label="Order summary">
+      <div className="receipt" data-visible={visible}>
+        <div className="row split">
+          <h2 className="display">Order summary</h2>
+          <i className="slashes" />
+        </div>
+        <dl className="bill">
+          <div className="row split">
+            <dt>Items ({count})</dt>
+            <dd>{displayMoney(subtotal + savings)}</dd>
           </div>
-          {notices.length > 0 && (
-            <div className="forge-cart-alert" role="alert">
-              <AlertCircle size={18} />
-              <div>
-                <strong>Your cart needs a quick review</strong>
-                {notices.map((message) => (
-                  <p key={message}>{message}</p>
-                ))}
-              </div>
+          {savings > 0 && (
+            <div className="row split saved">
+              <dt>Product savings</dt>
+              <dd>−{displayMoney(savings)}</dd>
             </div>
           )}
-          {hasServerTotal ? (
-            <CheckoutTotals totals={totals} />
-          ) : (
-            <>
-              <dl className="forge-cart-subtotal">
-                <dt>Subtotal</dt>
-                <dd>{formatPrice(subtotal)}</dd>
-              </dl>
-              <p className="forge-cart-note">
-                {needsServerTotal
-                  ? "Waiting for shipping, tax and your full order total."
-                  : "Sign in at checkout to see shipping, tax and your full order total."}
-              </p>
-            </>
+          {confirmed && confirmed.discount > 0 && (
+            <div className="row split saved">
+              <dt>Coupon discount {confirmed.coupon?.code}</dt>
+              <dd>−{displayMoney(confirmed.discount)}</dd>
+            </div>
           )}
-          {isRefreshing && (
-            <p className="forge-cart-note" role="status">
-              Refreshing prices and availability…
-            </p>
-          )}
-          {needsServerTotal && (!hasServerTotal || notices.length > 0) && (
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => retry()}
-              disabled={isRefreshing || isPending()}
-            >
-              <RefreshCw size={16} />
-              Refresh cart
-            </Button>
-          )}
-          {checkoutAction()}
-          <p className="forge-cart-note">
-            Review shipping and payment before placing your order.
-          </p>
-          <Link
-            href="/pc-builder"
-            prefetch={false}
-            className="forge-cart-builder-link"
-          >
-            <Cpu size={20} />
-            <span>
-              Building a PC?
-              <small>Check your selected parts in the builder.</small>
-            </span>
-            <ArrowRight size={16} />
-          </Link>
-        </aside>
-      </div>
-      <div className="forge-cart-mobile-bar" aria-label="Cart checkout action">
-        <div>
-          <span>{totalLabel}</span>
-          <strong>{formatPrice(shownTotal)}</strong>
+          <div className="row split">
+            <dt>Shipping</dt>
+            {confirmed ? (
+              <dd>{displayMoney(confirmed.shipping)}</dd>
+            ) : (
+              <dd className="muted">At checkout</dd>
+            )}
+          </div>
+          <div className="row split">
+            <dt>Tax</dt>
+            {confirmed ? (
+              <dd>{displayMoney(confirmed.tax)}</dd>
+            ) : (
+              <dd className="muted">At checkout</dd>
+            )}
+          </div>
+        </dl>
+        <div className="cut" />
+        <BagTotal bag={bag} />
+        <BagIssues bag={bag} />
+        <div ref={checkout}>
+          <CheckoutAction bag={bag} />
         </div>
-        {checkoutAction(true)}
+        <div className="safety row">
+          <LockKeyhole className="ico" /> Secure checkout with Stripe
+        </div>
       </div>
+      <div className="help">
+        <details>
+          <summary>
+            <Tag className="ico" />
+            Have a promo code?
+            <Plus className="ico" />
+          </summary>
+          <p>Enter your code at checkout to see the discount before you pay.</p>
+        </details>
+        <details>
+          <summary>
+            <Truck className="ico" />
+            Shipping &amp; taxes
+            <Plus className="ico" />
+          </summary>
+          <p>
+            {confirmed
+              ? "Shipping and tax are included in the order total above."
+              : "Sign in at checkout to see shipping, tax and your full order total."}{" "}
+            Prices and availability are checked again before you place your
+            order.
+          </p>
+        </details>
+      </div>
+    </aside>
+  );
+}
+
+export default function CartPage() {
+  const bag = useShoppingBag();
+  const ready = !bag.isLoading && !bag.error && !!bag.items.length;
+  return (
+    <div className="forge-bag bag-page">
+      <div className="gutter">
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <ChevronRight className="ico" />
+          <Link href="/products">Shop all</Link>
+          <ChevronRight className="ico" />
+          <strong>Shopping bag</strong>
+        </nav>
+        <div className="topline">
+          <div className="title">
+            <h1 className="display">
+              Your bag
+              <svg className="swoop" viewBox="0 0 300 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M1 17Q137 -10 283 6L277 7L300 13L284 12L291 16Q133 6 13 24L19 20L0 23L9 19ZM18 12Q151 -9 269 4Q151 -5 18 15Z"
+                />
+              </svg>
+            </h1>
+            {!bag.isLoading && !bag.error && (
+              <span className="tally">({bag.count})</span>
+            )}
+          </div>
+          {ready && (
+            <nav className="steps row" aria-label="Checkout progress">
+              <span className="current" aria-current="step">
+                <b>1</b>Bag
+              </span>
+              <i />
+              <span>
+                <b>2</b>Checkout
+              </span>
+              <i />
+              <span>
+                <b>3</b>Confirmation
+              </span>
+            </nav>
+          )}
+        </div>
+        {ready ? (
+          <div className="bag-grid">
+            <section
+              className="lines"
+              aria-label="Products in your cart"
+              aria-busy={bag.busy}
+            >
+              <BagFeedback bag={bag} />
+              <div className="cols caps">
+                <span>Product</span>
+                <span>Quantity</span>
+                <span>Total</span>
+              </div>
+              {bag.lines.map((line) => (
+                <BagItem key={line.id} line={line} bag={bag} />
+              ))}
+              <div className="row split afterlist">
+                <Link href="/products" className="back">
+                  <ArrowLeft className="ico" />
+                  Continue shopping
+                </Link>
+                <ClearBag bag={bag} />
+              </div>
+            </section>
+            <Summary bag={bag} />
+          </div>
+        ) : (
+          <>
+            <BagFeedback bag={bag} />
+            <BagStatus bag={bag} />
+          </>
+        )}
+        {!bag.isLoading && !bag.error && <BagSuggestions bag={bag} />}
+      </div>
+      <section className="night banner">
+        <div className="gutter">
+          <h2 className="display">Will it all fit?</h2>
+          <p>Check the parts in your build before you head to checkout.</p>
+          <Link className="orange" href="/pc-builder">
+            Open PC builder <ArrowUpRight className="ico" />
+          </Link>
+        </div>
+      </section>
+      {ready && (
+        <div className="bag-mobile" aria-label="Cart checkout action">
+          <BagTotal bag={bag} />
+          <CheckoutAction bag={bag} />
+        </div>
+      )}
     </div>
   );
 }

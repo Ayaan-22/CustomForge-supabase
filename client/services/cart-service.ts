@@ -3,6 +3,7 @@ import type { Cart } from "@/lib/types";
 
 // The Express cart endpoint returns joined products, not just product IDs.
 export type CartProduct = {
+  brand?: string; category?: string; specifications?: unknown;
   id: string; name?: string; images?: string[]; original_price?: number;
   final_price?: number; stock?: number; is_active?: boolean;
 };
