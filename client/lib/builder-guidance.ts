@@ -104,12 +104,14 @@ export function buildBudgetStatus(total: number, budget: number) {
   };
 }
 
-const checkSlots: Record<string, BuildSlot[]> = {
+export const checkSlots: Record<string, BuildSlot[]> = {
   "CPU / motherboard socket": ["CPU", "Motherboard"],
   "Memory generation": ["RAM", "Motherboard"],
   "Cooler socket support": ["Cooler", "CPU"],
   "Estimated power headroom": ["Power Supply", "GPU", "CPU"],
   "GPU / case clearance": ["Case", "GPU"],
+  "Motherboard / case size": ["Case", "Motherboard"],
+  "Storage interface": ["Storage", "Motherboard"],
 };
 
 export function guidanceForCheck(check: CompatibilityCheck): {
@@ -124,6 +126,8 @@ export function guidanceForCheck(check: CompatibilityCheck): {
       slots: [],
     };
   const actions: Record<string, string> = {
+    "Motherboard / case size": "Confirm board dimensions and supported mounting positions in the case manual.",
+    "Storage interface": "Check drive size, connector, free slots and shared lanes in the motherboard manual.",
     "CPU / motherboard socket":
       "Compare the CPU and motherboard socket. For missing data, open both product specifications and manufacturer CPU-support lists.",
     "Memory generation":

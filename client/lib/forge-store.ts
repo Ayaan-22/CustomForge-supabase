@@ -14,9 +14,13 @@ export const BUILD_SLOTS = [
   "Case",
 ] as const;
 export type BuildSlot = (typeof BUILD_SLOTS)[number];
+export type Build = Partial<Record<BuildSlot, Product>>;
 type ForgeStore = {
   comparison: Product[];
-  build: Partial<Record<BuildSlot, Product>>;
+  build: Build;
+  buildName: string;
+  buildImage?: string;
+  replaceBuild: (build: Build, buildName: string, buildImage?: string) => void;
   toggleCompare: (product: Product) => void;
   clearComparison: () => void;
   selectPart: (slot: BuildSlot, product?: Product) => void;
@@ -30,6 +34,9 @@ export const useForgeStore = create<ForgeStore>()(
     (set) => ({
       comparison: [],
       build: {},
+      buildName: "Ember 01",
+      replaceBuild: (build, buildName, buildImage) =>
+        set({ build, buildName, buildImage }),
       toggleCompare: (product) =>
         set((state) => ({
           comparison: state.comparison.some((p) => p.id === product.id)
@@ -41,7 +48,8 @@ export const useForgeStore = create<ForgeStore>()(
       clearComparison: () => set({ comparison: [] }),
       selectPart: (slot, product) =>
         set((state) => ({ build: { ...state.build, [slot]: product } })),
-      clearBuild: () => set({ build: {} }),
+      clearBuild: () =>
+        set({ build: {}, buildName: "Ember 01", buildImage: undefined }),
     }),
     { name: "customforge-loadout-v1", skipHydration: true },
   ),

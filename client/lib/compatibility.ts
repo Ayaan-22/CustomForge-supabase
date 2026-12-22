@@ -8,7 +8,7 @@ export type CompatibilityCheck = {
 };
 type Build = Partial<Record<BuildSlot, Product>>;
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
-function spec(product: Product | undefined, aliases: string[]) {
+export function spec(product: Product | undefined, aliases: string[]) {
   const found = product?.specifications?.find((item) =>
     aliases.map(key).includes(key(item.key)),
   );
@@ -43,6 +43,18 @@ export function gpuLengthMm(product: Product) {
       "graphics card length",
     ]),
   );
+}
+
+export function buildPower(build: Build) {
+  const cpu = watts(spec(build.CPU, ["power", "tdp", "power consumption"]));
+  const gpu = watts(
+    spec(build.GPU, ["power", "tdp", "power consumption", "board power"]),
+  );
+  const psu = watts(
+    spec(build["Power Supply"], ["output", "wattage", "power"]),
+  );
+  const draw = cpu && gpu ? cpu + gpu + 100 : 0;
+  return { draw, psu, estimate: Math.ceil(draw * 1.25) };
 }
 
 // Deliberately conservative: missing catalog metadata is "unknown", never a pass.
@@ -105,22 +117,12 @@ export function checkCompatibility(build: Build): CompatibilityCheck[] {
     });
   }
   if (build.CPU && build.GPU && build["Power Supply"]) {
-    const cpu = watts(spec(build.CPU, ["power", "tdp", "power consumption"])),
-      gpu = watts(
-        spec(build.GPU, ["power", "tdp", "power consumption", "board power"]),
-      ),
-      psu = watts(spec(build["Power Supply"], ["output", "wattage", "power"]));
-    const estimate = Math.ceil((cpu + gpu + 100) * 1.25);
+    const { draw, psu, estimate } = buildPower(build);
     checks.push({
       label: "Estimated power headroom",
-      state:
-        !cpu || !gpu || !psu
-          ? "unknown"
-          : psu >= estimate
-            ? "pass"
-            : "conflict",
+      state: !draw || !psu ? "unknown" : psu >= estimate ? "pass" : "conflict",
       detail:
-        !cpu || !gpu || !psu
+        !draw || !psu
           ? "CPU, GPU and PSU wattage are needed. Confirm PSU connectors and manufacturer recommendations."
           : `${psu} W PSU / estimated minimum ${estimate} W including 100 W for other parts and 25% headroom. Check connectors separately.`,
     });
