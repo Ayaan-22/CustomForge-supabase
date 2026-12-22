@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { rememberView } from "@/lib/recent-products";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -306,6 +307,9 @@ function RelatedCards({ product }: { product: Product }) {
 }
 
 export function ProductDetails({ product }: { product: Product }) {
+  useEffect(() => {
+    rememberView(product.id);
+  }, [product.id]);
   return (
     <>
       <div className="workshop-detail">

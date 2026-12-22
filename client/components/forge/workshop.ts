@@ -8,6 +8,8 @@ export function isWorkshopRoute(path: string) {
       "/cart",
       "/checkout",
       "/pc-builder",
+      "/wishlist",
+      "/compare",
     ].includes(path) || /^\/(products|orders)\/[^/]+$/.test(path)
   );
 }

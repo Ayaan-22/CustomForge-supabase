@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RequestError } from "@/lib/query-result";
+import { AuthProvider } from "@/lib/auth-context";
 import type { Product } from "@/lib/types";
 
 const fixture = vi.hoisted(() => ({
@@ -58,7 +59,9 @@ describe("comparison column recovery", () => {
     });
     const html = renderToStaticMarkup(
       <QueryClientProvider client={client}>
-        <ComparePage />
+        <AuthProvider>
+          <ComparePage />
+        </AuthProvider>
       </QueryClientProvider>,
     );
     expect(html).toContain("Healthy contender");
@@ -84,7 +87,9 @@ describe("comparison column recovery", () => {
     });
     const html = renderToStaticMarkup(
       <QueryClientProvider client={client}>
-        <ComparePage />
+        <AuthProvider>
+          <ComparePage />
+        </AuthProvider>
       </QueryClientProvider>,
     );
     expect(html).toContain("$90.00");

@@ -1,5 +1,6 @@
 import type { Product } from "./types";
 import { finalPrice, formatPrice } from "./format";
+import { salePrice } from "./product-detail";
 
 export type ComparisonCell = {
   text: string;
@@ -288,6 +289,17 @@ export function comparisonRows(
           : { text: "No reviews yet", kind: "missing", comparable: null },
     ],
     ["warranty", "Published warranty", (p) => cell(p.warranty)],
+    [
+      "savings",
+      "Savings",
+      (p) => {
+        const saved = Number((p.originalPrice - salePrice(p)).toFixed(2));
+        if (!Number.isFinite(saved)) return missing();
+        return saved > 0
+          ? { ...cell(saved), text: formatPrice(saved) }
+          : cell("None");
+      },
+    ],
   ];
   const rows = overview.map(([key, label, get]) =>
     row(
@@ -316,4 +328,25 @@ export function comparisonRows(
     );
   }
   return rows;
+}
+
+export function comparisonGroups(rows: ComparisonRow[]) {
+  const groups = new Map<string, ComparisonRow[]>();
+  for (const row of rows) {
+    const [family] = row.key.split(":");
+    const title =
+      row.section === "overview"
+        ? "At a glance"
+        : /^(boardpower|power|tdp|powerconsumption|recommendedpsu|recommendedpowersupply|wattage|typicalboardpower)$/.test(
+              normalizeKey(row.label.split(" · ").at(-1) ?? ""),
+            )
+          ? "Power"
+          : family === "gpu"
+            ? "Graphics & memory"
+            : "Product details";
+    const items = groups.get(title) ?? [];
+    items.push(row);
+    groups.set(title, items);
+  }
+  return groups;
 }

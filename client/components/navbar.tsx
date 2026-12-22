@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { useWishlist } from "@/hooks/use-wishlist";
 import { Brand } from "@/components/forge/brand";
 import { MiniCart } from "@/components/forge/mini-cart";
 import {
@@ -69,6 +70,17 @@ const accountLinks = [
   { href: "/payment-methods", label: "Payment methods", icon: CreditCard },
   { href: "/profile/security", label: "Security & 2FA", icon: ShieldCheck },
 ];
+
+function CollectionHeart() {
+  const { data } = useWishlist();
+  const count = new Set(data?.map((item) => item.productId)).size;
+  return (
+    <>
+      <Heart size={20} className="collection-heart" />
+      {count > 0 && <span className="forge-cart-count">{count}</span>}
+    </>
+  );
+}
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -280,10 +292,15 @@ export function Navbar() {
             <Link
               href="/wishlist"
               prefetch={false}
-              className="forge-nav-icon"
+              className="forge-nav-icon relative"
               aria-label="Wishlist"
+              aria-current={pathname === "/wishlist" ? "page" : undefined}
             >
-              <Heart size={20} />
+              {pathname === "/wishlist" || pathname === "/compare" ? (
+                <CollectionHeart />
+              ) : (
+                <Heart size={20} />
+              )}
             </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -51,6 +51,7 @@ export function ComparisonDock() {
   if (
     !comparison.length ||
     pathname === "/compare" ||
+    pathname === "/wishlist" ||
     pathname === "/cart" ||
     pathname === "/checkout" ||
     pathname.startsWith("/orders") ||
