@@ -4,7 +4,7 @@
 .workshop-footer,
 .setup-view,
 .workshop-search,
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page) .forge-boot {
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui) .forge-boot {
   --ink: #0d0c0b;
   --paper: #fbf5eb;
   --orange: #ff600c;
@@ -113,7 +113,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page) .forge-boot {
 .workshop-deals :focus-visible {
   outline-color: var(--ink);
 }
-html:has(.workshop, .gear-catalog, .detail-page, .bag-page) {
+html:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui) {
   scroll-padding-top: 76px;
   scrollbar-color: var(--forge-scroll-thumb) var(--forge-scroll-track);
   --background: #0d0c0b;
@@ -133,17 +133,17 @@ html:has(.workshop, .gear-catalog, .detail-page, .bag-page) {
   --forge-scroll-thumb: #ca571e;
   --forge-scroll-hover: var(--primary);
 }
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page) ::selection {
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui) ::selection {
   background: #ff813e;
   color: #100c08;
 }
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page)
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui)
   :is(.forge-mega-panel, .forge-search-panel) {
   background: var(--card);
   border-color: var(--border);
   border-top-color: var(--primary);
 }
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page)
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui)
   :is(
     .forge-mega-icon,
     .forge-mega-feature,
@@ -154,7 +154,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page)
   background: var(--muted);
   border-color: var(--border);
 }
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page)
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui)
   :is(.forge-mega-category, .forge-search-choice):is(
     :hover,
     :focus-visible,
@@ -163,7 +163,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page)
   background: var(--accent);
   border-color: var(--primary);
 }
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page) .forge-boot {
+body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui) .forge-boot {
   border-color: var(--orange);
 }
 .workshop-header {

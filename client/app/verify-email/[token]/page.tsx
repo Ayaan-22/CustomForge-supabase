@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AuthShell,
@@ -55,9 +55,9 @@ export default function VerifyEmailTokenPage() {
   }, [token]);
 
   function confirmVerification() {
-    if (!token || current.status !== 'ready' || submitting.current) return;
+    if (!token || current.status !== "ready" || submitting.current) return;
     submitting.current = true;
-    setResult({ token, status: 'verifying', message: '' });
+    setResult({ token, status: "verifying", message: "" });
     // Loading an email link never consumes it. Only this explicit action submits.
     stopObserving.current = observeVerificationRequest(
       request.current(token),
@@ -89,37 +89,50 @@ export default function VerifyEmailTokenPage() {
   }
 
   const current =
-    result.token === token
-      ? result
-      : { token, status: "ready", message: "" };
+    result.token === token ? result : { token, status: "ready", message: "" };
   useEffect(() => {
-    if (current.status === 'success' || current.status === 'error') resultHeading.current?.focus();
+    if (current.status === "success" || current.status === "error")
+      resultHeading.current?.focus();
   }, [current.status, token]);
 
   return (
     <AuthShell
-      eyebrow="Account verification"
+      mail={
+        current.status === "error"
+          ? "expired"
+          : current.status === "success"
+            ? "ok"
+            : "mail"
+      }
+      compact
       title={
         current.status === "success"
-          ? "You're verified."
+          ? "Email verified."
           : current.status === "error"
-            ? "Let's recover your link."
-            : "One final checkpoint."
+            ? "Link unavailable."
+            : "Verify your email"
       }
       description={
         current.status === "success"
-          ? "Your account is ready for its next upgrade."
-          : "Confirm your email to keep your account and orders connected."
+          ? "Your account is ready. You can now save gear and track your orders."
+          : current.status === "error"
+            ? undefined
+            : "Confirm that this email address belongs to you to finish setting up your account."
       }
       variant="verify"
     >
-      {current.status === 'ready' ? (
+      {current.status === "ready" ? (
         <div className="forge-auth-form">
-          <p className="forge-auth-field-help">Select confirm to verify your email address and open your account. Opening this link alone does not verify your email.</p>
-          <Button type="button" className="forge-auth-submit" onClick={confirmVerification}>
-            <CheckCircle2 aria-hidden="true" /> Confirm email address <ArrowRight aria-hidden="true" />
+          <Button
+            type="button"
+            className="forge-auth-submit"
+            onClick={confirmVerification}
+          >
+            Confirm email address <ArrowRight aria-hidden="true" />
           </Button>
-          <div className="forge-auth-links"><Link href="/login">Back to sign in</Link></div>
+          <div className="forge-auth-links">
+            <Link href="/login">Back to sign in</Link>
+          </div>
         </div>
       ) : current.status === "verifying" ? (
         <AuthLoading message="Checking your verification link…" />
@@ -143,14 +156,9 @@ export default function VerifyEmailTokenPage() {
           </div>
           {current.status === "success" ? (
             <>
-              <div className="forge-auth-field-help">
-                Continue to your account to review your profile and security
-                settings.
-              </div>
               <Button asChild className="forge-auth-submit">
                 <Link href="/profile">
-                  <CheckCircle2 aria-hidden="true" /> Continue to account{" "}
-                  <ArrowRight aria-hidden="true" />
+                  Continue to account <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </>
@@ -162,7 +170,7 @@ export default function VerifyEmailTokenPage() {
               </p>
               <Button asChild className="forge-auth-submit">
                 <Link href="/verify-email">
-                  <RefreshCw aria-hidden="true" /> Request a new link
+                  Request a new link <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </>
@@ -170,8 +178,8 @@ export default function VerifyEmailTokenPage() {
           <div className="forge-auth-links">
             <Link href="/login">
               {current.status === "error"
-                ? "Already verified? Sign in"
-                : "Back to sign in"}
+                ? "Already verified? Log in"
+                : "Back to log in"}
             </Link>
             <Link href="/products">Explore the store</Link>
           </div>

@@ -1,21 +1,182 @@
 "use client";
 
+import "@/app/workshop.css";
+import "@/app/forge-bag.css";
 import "@/app/forge-auth.css";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import Image from "next/image";
+import { useState, type ReactNode } from "react";
 import {
-  ArrowLeft,
   AlertCircle,
   CheckCircle2,
   Info,
-  Cpu,
-  Heart,
-  Package,
-  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import { Brand } from "./brand";
 
 export type AuthVariant = "login" | "register" | "recovery" | "verify";
+const pages = {
+  login: "Log in",
+  register: "Create account",
+  verify: "Verify email",
+  recovery: "Password recovery",
+};
+const stories = [
+  {
+    src: "hero",
+    position: "77%",
+    alt: "Two friends installing components at a workbench",
+    caption: (
+      <>
+        That first
+        <br />
+        <em>boot</em> feeling.
+      </>
+    ),
+  },
+  {
+    src: "prebuilt",
+    position: "50%",
+    alt: "An orange-lit gaming PC with a glass side panel",
+    caption: (
+      <>
+        One more
+        <br />
+        <em>upgrade.</em>
+      </>
+    ),
+  },
+  {
+    src: "keyboard",
+    position: "52%",
+    alt: "Mechanical keyboard with a coiled cable on an orange desk",
+    caption: (
+      <>
+        Back in
+        <br />
+        the <em>game.</em>
+      </>
+    ),
+  },
+];
+function WorkshopPhotos({ variant }: { variant: AuthVariant }) {
+  const [index, setIndex] = useState(
+    variant === "register" ? 1 : variant === "recovery" ? 2 : 0,
+  );
+  const scene = stories[index];
+  return (
+    <aside
+      className="art"
+      data-photo={scene.src}
+      aria-label="Workshop photography"
+      aria-roledescription="carousel"
+    >
+      <div className="photo">
+        <Image
+          key={scene.src}
+          src={"/workshop/" + scene.src + ".webp"}
+          fill
+          priority
+          sizes="(max-width:705px) 94vw, 47vw"
+          alt={scene.alt}
+          style={{ objectPosition: scene.position + " center" }}
+        />
+      </div>
+      <div className="wash" />
+      <div className="story" key={index} aria-live="polite">
+        <div className="display poster">
+          {scene.caption}
+          <svg
+            className="rays"
+            viewBox="0 0 62 64"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M8 36Q12 17 11 9M23 42Q34 20 40 16M32 56L55 46" />
+          </svg>
+        </div>
+      </div>
+      <div className="film row split">
+        <div className="row">
+          <b>0{index + 1}</b>
+          <div className="row tracks">
+            {stories.map((item, i) => (
+              <button
+                key={item.src}
+                type="button"
+                className="slide"
+                aria-label={"Photo " + (i + 1)}
+                aria-pressed={index === i}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
+          <b>0{stories.length}</b>
+        </div>
+        <div className="row">
+          <button
+            className="step"
+            type="button"
+            aria-label="Previous photo"
+            onClick={() =>
+              setIndex((index + stories.length - 1) % stories.length)
+            }
+          >
+            <ChevronLeft className="ico" />
+          </button>
+          <button
+            className="step"
+            type="button"
+            aria-label="Next photo"
+            onClick={() => setIndex((index + 1) % stories.length)}
+          >
+            <ChevronRight className="ico" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+type MailState = "mail" | "ok" | "expired";
+function Envelope({ state }: { state: MailState }) {
+  return (
+    <svg
+      className="mailart"
+      viewBox="0 0 124 88"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path fill="currentColor" d="M22 38 61 9l42 29v44H22Z" />
+      <g className="letter">
+        <path fill="#fffdf9" d="M33 59V10h56v50Z" />
+        <path
+          fill="none"
+          d={
+            state === "ok"
+              ? "M51 33l8 8 14-16"
+              : state === "expired"
+                ? "M55 25l15 15m0-15L55 40"
+                : "M49 32h24M49 39h16"
+          }
+        />
+      </g>
+      <path fill="var(--fire)" d="M22 38l40 26 41-26v44H22Z" />
+      <path fill="#ff7427" d="m22 82 36-25q4-3 8 0l37 25Z" />
+      <path
+        stroke="var(--fire)"
+        strokeWidth="3.7"
+        d="m17 23-10-9m16 2-2-10M13 32 4 30m99-8 7-10m-2 18 11-4"
+      />
+    </svg>
+  );
+}
 
 export function AuthShell({
   eyebrow,
@@ -23,149 +184,61 @@ export function AuthShell({
   description,
   children,
   variant = "login",
+  mail,
+  compact = false,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  description: ReactNode;
+  description?: ReactNode;
   children: ReactNode;
   variant?: AuthVariant;
+  mail?: MailState;
+  compact?: boolean;
 }) {
   return (
-    <div
-      className="forge-auth-shell forge-container"
-      data-auth-variant={variant}
-    >
-      <Link href="/products" prefetch={false} className="forge-auth-back">
-        <ArrowLeft size={15} aria-hidden="true" /> Back to the store
-      </Link>
-      <div className="forge-auth-layout">
-        <aside
-          className="forge-auth-showcase"
-          aria-label="Your CustomForge account"
-        >
-          <div className="forge-auth-showcase-top">
-            <Brand />
-            <span>PLAYER ACCESS / 01</span>
-          </div>
-          <div className="forge-auth-showcase-copy">
-            <p className="forge-eyebrow">BUILD. PLAY. REPEAT.</p>
-            <h2>
-              Your next level <br />
-              starts <span>here.</span>
-            </h2>
-            <p>
-              Save the gear you love. Plan your next build. <br />
-              Keep every upgrade in one place.
-            </p>
-          </div>
-          <div className="forge-auth-scene" aria-hidden="true">
-            <span className="forge-auth-orbit forge-auth-orbit-one" />
-            <span className="forge-auth-orbit forge-auth-orbit-two" />
-            <svg
-              className="forge-auth-circuit"
-              viewBox="0 0 480 265"
-              fill="none"
-            >
-              <path
-                d="m45 180 195-112 195 112-195 112-195-112Z"
-                stroke="#62f0dd"
-                strokeOpacity=".18"
-              />
-              <path
-                d="m70 168 170-98 170 98M97 198l143-82 143 82M123 214l117-68 117 68M70 168l170 98 170-98"
-                stroke="#a696ff"
-                strokeOpacity=".16"
-              />
-              <path
-                d="m240 32 127 73v76l-127 74-127-74v-76l127-73Z"
-                fill="#62f0dd"
-                fillOpacity=".04"
-                stroke="#62f0dd"
-                strokeOpacity=".28"
-              />
-              <path
-                d="m240 49 112 65-112 64-112-64 112-65Z"
-                fill="#172c38"
-                stroke="#62f0dd"
-                strokeOpacity=".65"
-              />
-              <path
-                d="m128 114 112 64v57l-112-65v-56Z"
-                fill="#0b171f"
-                stroke="#62f0dd"
-                strokeOpacity=".28"
-              />
-              <path
-                d="m352 114-112 64v57l112-65v-56Z"
-                fill="#161b32"
-                stroke="#a696ff"
-                strokeOpacity=".6"
-              />
-              <path
-                d="m156 110 84-48 84 48-84 49-84-49Z"
-                fill="#090f19"
-                stroke="#a696ff"
-                strokeOpacity=".7"
-              />
-              <path
-                d="m218 100 55-1-10 10-28 1-11 7 26 1-12 10-42-2 22-26Z"
-                fill="#62f0dd"
-              />
-              <path
-                d="m269 113 14-13 11 1-40 34-27-1 12-9 12 1 18-13Z"
-                fill="#a696ff"
-              />
-              <path
-                d="M151 157v15m24-3v15m24-2v15m66-13v14m24-29v15m25-29v15M151 75l-18-11m43-5-18-11m43-3-18-11m84 11 17-10m8 24 17-10m8 24 17-10"
-                stroke="#62f0dd"
-                strokeOpacity=".5"
-                strokeWidth="2"
-              />
-              <path
-                d="m70 178-24 14H12m398-14 24 14h34M240 38V14"
-                stroke="#a696ff"
-                strokeOpacity=".5"
-              />
-              <circle cx="12" cy="192" r="3" fill="#62f0dd" />
-              <circle cx="468" cy="192" r="3" fill="#a696ff" />
-              <circle cx="240" cy="14" r="3" fill="#62f0dd" />
-            </svg>
-            <span className="forge-auth-scene-caption">
-              CUSTOMFORGE / YOUR COMMAND CENTER
-            </span>
-          </div>
-          <ul className="forge-auth-benefits">
-            <li>
-              <Heart size={15} aria-hidden="true" />
-              <span>Saved gear</span>
-            </li>
-            <li>
-              <Cpu size={15} aria-hidden="true" />
-              <span>Build planning</span>
-            </li>
-            <li>
-              <Package size={15} aria-hidden="true" />
-              <span>Order history</span>
-            </li>
-          </ul>
-        </aside>
-        <section className="forge-auth-card" aria-labelledby="forge-auth-title">
-          <header className="forge-auth-heading">
-            <p className="forge-eyebrow">{eyebrow}</p>
-            <h1 id="forge-auth-title">{title}</h1>
-            <div className="forge-auth-description">{description}</div>
-          </header>
-          {children}
-          <div className="forge-auth-assurance">
-            <ShieldCheck size={15} aria-hidden="true" />
-            <span>Your account. Your loadout. Your next move.</span>
-          </div>
-        </section>
+    <div className="forge-bag auth-ui" data-auth-variant={variant}>
+      <div className="gutter">
+        <nav className="crumb row" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <ChevronRight className="ico" />
+          <strong>{pages[variant]}</strong>
+        </nav>
+        <div className="spread">
+          <WorkshopPhotos variant={variant} />
+          <section className="formside" aria-labelledby="forge-auth-title">
+            <div className={"leaf " + variant}>
+              <header key={title} className="heading">
+                {mail ? (
+                  <Envelope state={mail} />
+                ) : (
+                  eyebrow && <div className="kicker">{eyebrow}</div>
+                )}
+                <h1
+                  id="forge-auth-title"
+                  className={"display" + (compact ? " sm" : "")}
+                >
+                  {title}
+                  <svg
+                    className="swoop"
+                    viewBox="0 0 300 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M1 17Q137 -10 283 6L277 7L300 13L284 12L291 16Q133 6 13 24L19 20L0 23L9 19ZM18 12Q151 -9 269 4Q151 -5 18 15Z"
+                    />
+                  </svg>
+                </h1>
+                {description && <div className="bodycopy">{description}</div>}
+              </header>
+              {children}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
 }
-
 export function AuthFeedback({
   tone,
   title,
@@ -179,7 +252,9 @@ export function AuthFeedback({
     tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
   return (
     <div
-      className={`forge-auth-feedback is-${tone}`}
+      className={
+        "tip " + (tone === "error" ? "alert" : tone === "success" ? "ok" : "")
+      }
       role={tone === "error" ? "alert" : "status"}
     >
       <Icon size={18} aria-hidden="true" />
@@ -190,11 +265,10 @@ export function AuthFeedback({
     </div>
   );
 }
-
 export function AuthLoading({ message }: { message: string }) {
   return (
-    <span className="forge-auth-processing" role="status">
-      <i aria-hidden="true" />
+    <span role="status" className="auth-progress">
+      <i className="spinner" aria-hidden="true" />
       {message}
     </span>
   );

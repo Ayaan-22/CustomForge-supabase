@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Mail, RefreshCw } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { AuthService } from "@/services/auth-service";
 import { requireSuccess } from "@/lib/query-result";
@@ -12,14 +12,17 @@ import {
   verificationRequestMessage,
 } from "@/lib/email-verification";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  useRegistrationEmail,
+  useResendTimer,
+} from "@/hooks/use-email-request";
 import { Label } from "@/components/ui/label";
 import {
   AuthShell,
   AuthFeedback,
   AuthLoading,
 } from "@/components/forge/auth-shell";
-import { PasswordInput } from "@/components/forge/password-input";
+import { AuthInput, PasswordInput } from "@/components/forge/password-input";
 
 type Feedback = {
   owner: string;
@@ -31,15 +34,41 @@ export default function VerifyEmailPage() {
   const router = useRouter();
   const { user, isEmailVerified, isLoading } = useAuth();
   const owner = user?.id || "guest";
+  const registered = useRegistrationEmail();
+  const resend = useResendTimer();
+  const [editing, setEditing] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [pending, setPending] = useState(false);
+  const inbox = Boolean(
+    user || (!editing && (registered || feedback?.tone === "success")),
+  );
+  const recipient = user?.email || email || registered;
+  function editRecipient(passwordOnly: boolean) {
+    setEmail(recipient);
+    setFeedback(null);
+    setEditing(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(
+          passwordOnly ? "verification-password" : "verification-email",
+        )
+        ?.focus(),
+    );
+  }
   const sending = useRef(false);
   const currentOwner = useRef(owner);
   const feedbackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (
+      currentOwner.current !== owner &&
+      currentOwner.current !== "unmounted"
+    ) {
+      setEmail("");
+      setEditing(true);
+    }
     currentOwner.current = owner;
     setPassword("");
     setFeedback(null);
@@ -59,7 +88,7 @@ export default function VerifyEmailPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current) return;
+    if ((inbox && !user) || sending.current || resend.remaining) return;
     sending.current = true;
     setPending(true);
     setFeedback(null);
@@ -73,6 +102,8 @@ export default function VerifyEmailPage() {
       );
       if (currentOwner.current !== requestOwner) return;
       setPassword("");
+      setEditing(false);
+      resend.start();
       setFeedback({
         owner: requestOwner,
         tone: "success",
@@ -96,12 +127,14 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthShell
-      eyebrow="Account verification"
-      title="Make it official."
+      eyebrow="Email verification"
+      title={inbox ? "Check your inbox" : "Get a new link"}
+      compact
+      mail={inbox ? "mail" : undefined}
       description={
-        user
-          ? "Confirm your email to unlock checkout and account features."
-          : "A fresh link gets you back on track. Use the email and password you registered with."
+        inbox
+          ? "Open the link in your CustomForge email to verify your address."
+          : "Enter your account email and password to request a fresh verification link."
       }
       variant="verify"
     >
@@ -113,19 +146,26 @@ export default function VerifyEmailPage() {
         />
       ) : (
         <form onSubmit={submit} className="forge-auth-form" aria-busy={pending}>
-          {user ? (
-            <div className="forge-auth-recipient">
-              <Mail aria-hidden="true" />
-              <div>
-                <span className="forge-auth-field-help">Account email</span>
-                <p>{user.email}</p>
-              </div>
+          {inbox ? (
+            <div className="mailbox row">
+              <Mail className="ico" aria-hidden="true" />
+              <span className="sr-only">Account email</span>
+              <strong>{recipient}</strong>
+              {!user && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => editRecipient(false)}
+                >
+                  Change
+                </button>
+              )}
             </div>
           ) : (
             <>
               <div className="forge-auth-field">
                 <Label htmlFor="verification-email">Email address</Label>
-                <Input
+                <AuthInput
                   id="verification-email"
                   type="email"
                   autoComplete="email"
@@ -154,14 +194,8 @@ export default function VerifyEmailPage() {
                     setFeedback(null);
                   }}
                   disabled={pending}
-                  aria-describedby="verification-password-help"
+                  placeholder="Enter your password"
                 />
-                <p
-                  id="verification-password-help"
-                  className="forge-auth-field-help"
-                >
-                  Use your account password to request a new verification link.
-                </p>
               </div>
             </>
           )}
@@ -186,22 +220,54 @@ export default function VerifyEmailPage() {
           {pending && (
             <AuthLoading message="Requesting a fresh verification link…" />
           )}
-          <Button
-            className="forge-auth-submit"
-            type="submit"
-            disabled={pending}
-          >
-            <RefreshCw aria-hidden="true" />
-            {pending ? "Requesting link…" : "Resend verification link"}
-            {!pending && <ArrowRight aria-hidden="true" />}
-          </Button>
+          {inbox && !user ? (
+            <Button className="forge-auth-submit" asChild>
+              <Link href="/login">
+                Back to log in <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              className="forge-auth-submit"
+              type="submit"
+              disabled={pending || !!resend.remaining}
+            >
+              {resend.remaining
+                ? "Resend in " + resend.remaining + "s"
+                : pending
+                  ? "Requesting link…"
+                  : "Resend verification link"}
+              {!pending && <ArrowRight aria-hidden="true" />}
+            </Button>
+          )}
           <p className="forge-auth-field-help">
             Check your spam folder and open the newest link. A new request
             replaces older verification links.
           </p>
-          <div className="forge-auth-links">
-            <Link href="/login">Back to sign in</Link>
-            <Link href="/forgot-password">Forgot password?</Link>
+          <div
+            className={
+              inbox && !user
+                ? "forge-auth-links forge-auth-switch"
+                : "forge-auth-links"
+            }
+          >
+            {inbox && !user ? (
+              <>
+                Didn’t get it?
+                <button
+                  type="button"
+                  disabled={!!resend.remaining}
+                  onClick={() => editRecipient(true)}
+                >
+                  {resend.remaining
+                    ? "Resend in " + resend.remaining + "s"
+                    : "Resend email"}
+                </button>
+              </>
+            ) : (
+              <Link href="/login">Back to sign in</Link>
+            )}
+            {!inbox && <Link href="/forgot-password">Forgot password?</Link>}
           </div>
         </form>
       )}

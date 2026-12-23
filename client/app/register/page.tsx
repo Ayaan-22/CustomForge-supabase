@@ -9,12 +9,15 @@ import {
   AuthFeedback,
   AuthLoading,
 } from "@/components/forge/auth-shell";
-import { PasswordInput } from "@/components/forge/password-input";
+import {
+  AuthInput,
+  PasswordInput,
+  PasswordStrength,
+} from "@/components/forge/password-input";
+import { registrationSent } from "@/hooks/use-email-request";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthService, type RegisterPayload } from "@/services/auth-service";
-import { useToast } from "@/hooks/use-toast";
 import {
   captureRegistration,
   runAuthSubmission,
@@ -23,7 +26,6 @@ import {
 } from "@/lib/auth-entry";
 
 export default function RegisterPage() {
-  const { toast } = useToast();
   const router = useRouter();
   const submitting = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -89,15 +91,12 @@ export default function RegisterPage() {
           return;
         }
         setCompleted(true);
+        registrationSent(payload.email);
         setFormData((previous) => ({
           ...previous,
           password: "",
           passwordConfirm: "",
         }));
-        toast({
-          title: "Registration successful!",
-          description: "Please check your email to verify your account.",
-        });
         router.replace("/verify-email");
       } catch {
         setRequestError(
@@ -110,9 +109,9 @@ export default function RegisterPage() {
   return (
     <AuthShell
       variant="register"
-      eyebrow="JOIN CUSTOMFORGE"
-      title="Make room for your next build."
-      description="Create an account to save gear and keep your orders in one place."
+      eyebrow="My account"
+      title="Create account"
+      compact
     >
       <form
         onSubmit={onSubmit}
@@ -139,8 +138,9 @@ export default function RegisterPage() {
         )}
 
         <div className="forge-auth-field">
-          <Label htmlFor="name">Name</Label>
-          <Input
+          <Label htmlFor="name">Full name</Label>
+          <AuthInput
+            placeholder="Your full name"
             ref={nameRef}
             id="name"
             name="name"
@@ -163,7 +163,8 @@ export default function RegisterPage() {
 
         <div className="forge-auth-field">
           <Label htmlFor="email">Email address</Label>
-          <Input
+          <AuthInput
+            placeholder="you@example.com"
             ref={emailRef}
             id="email"
             name="email"
@@ -182,7 +183,7 @@ export default function RegisterPage() {
               fieldErrors.email ? "email-error email-help" : "email-help"
             }
           />
-          <p id="email-help" className="forge-auth-field-help">
+          <p id="email-help" className="sr-only">
             We’ll send an email to verify this address before you can sign in.
           </p>
           {fieldErrors.email && (
@@ -196,6 +197,7 @@ export default function RegisterPage() {
           <Label htmlFor="password">Password</Label>
           <PasswordInput
             ref={passwordRef}
+            placeholder="Choose a password"
             id="password"
             name="password"
             autoComplete="new-password"
@@ -212,9 +214,7 @@ export default function RegisterPage() {
                 : "password-help"
             }
           />
-          <p id="password-help" className="forge-auth-field-help">
-            Use 8–128 characters. Spaces and symbols are accepted.
-          </p>
+          <PasswordStrength value={formData.password} id="password-help" />
           {fieldErrors.password && (
             <p
               id="password-error"
@@ -230,6 +230,7 @@ export default function RegisterPage() {
           <Label htmlFor="passwordConfirm">Confirm password</Label>
           <PasswordInput
             ref={confirmationRef}
+            placeholder="Repeat your password"
             id="passwordConfirm"
             name="passwordConfirm"
             visibilityLabel="confirmed password"
@@ -272,7 +273,7 @@ export default function RegisterPage() {
         <p className="forge-auth-switch">
           Already have an account?{" "}
           <Link href="/login" prefetch={false}>
-            Sign in
+            Log in
           </Link>
         </p>
         {requestError && (

@@ -65,11 +65,12 @@ function markup(item: Product) {
   );
 }
 describe("workshop product pages", () => {
-  it("uses workshop navigation only for the intended shopping routes", () => {
+  it("uses workshop navigation for shopping and account entry routes", () => {
     expect(isWorkshopRoute("/products/test-card")).toBe(true);
     expect(isWorkshopRoute("/products")).toBe(true);
     expect(isWorkshopRoute("/products/test-card/other")).toBe(false);
-    expect(isWorkshopRoute("/login")).toBe(false);
+    expect(isWorkshopRoute("/login")).toBe(true);
+    expect(isWorkshopRoute("/profile")).toBe(false);
   });
   it("renders gallery, pricing, buying, planning, feedback, and comparison actions", () => {
     const html = markup(product);

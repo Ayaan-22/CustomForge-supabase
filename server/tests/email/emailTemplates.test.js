@@ -66,6 +66,17 @@ describe('real CustomForge email rendering and transport payload', () => {
     expect(html.length).toBeLessThan(90000);
   });
 
+  it('uses the storefront design for account links and keeps a plain-text fallback', async () => {
+    await mailer(url).sendPasswordReset();
+    const { html, text } = lastMail();
+    expect(html).toContain('bgcolor="#ff600c"');
+    expect(html).toContain('bgcolor="#fbf5eb"');
+    expect(text).toContain('10 minutes');
+    expect(text).toContain(url);
+    await mailer().sendOrderConfirmation(order);
+    expect(lastMail().html).not.toContain('bgcolor="#ff600c"');
+  });
+
   it('never represents an unpaid Stripe order as paid', async () => {
     await mailer().sendOrderConfirmation({ ...order, payment_method: 'stripe' });
     expect(lastMail().text).toContain('Awaiting payment');

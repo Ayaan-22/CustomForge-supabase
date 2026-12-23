@@ -3,9 +3,10 @@
 import type React from "react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AuthInput } from "@/components/forge/password-input";
+import { useResendTimer } from "@/hooks/use-email-request";
 import { Label } from "@/components/ui/label";
 import {
   AuthFeedback,
@@ -25,6 +26,7 @@ export default function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
   const [error, setError] = useState<string>();
+  const resend = useResendTimer();
   const submitting = useRef(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
@@ -36,7 +38,10 @@ export default function ForgotPasswordPage() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || submitted) return;
+    if (!submitted) await sendLink();
+  }
+  async function sendLink() {
+    if (submitting.current || (submitted && resend.remaining)) return;
     setError(undefined);
     const validation = validateRecoveryEmail(email);
     setFieldError(validation.email);
@@ -48,7 +53,10 @@ export default function ForgotPasswordPage() {
       const response = await recoveryRequest(submitting, setPending, () =>
         AuthService.forgotPassword({ email: email.trim() }),
       );
-      if (response) setSubmitted(true);
+      if (response) {
+        if (submitted) resend.start();
+        setSubmitted(true);
+      }
     } catch (failure) {
       setError(recoveryErrorMessage(failure));
       requestAnimationFrame(() => feedback.current?.focus());
@@ -58,11 +66,13 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell
       variant="recovery"
-      eyebrow="ACCOUNT RECOVERY"
-      title={submitted ? "Check your inbox." : "Get back in the game."}
+      eyebrow="Password recovery"
+      mail={submitted ? "mail" : undefined}
+      compact
+      title={submitted ? "Check your inbox" : "Forgot password?"}
       description={
         submitted
-          ? "Your reset request was accepted. Look for a CustomForge email with your next step."
+          ? "If an account matches this address, you will receive a password reset link."
           : "Enter the email connected to your account to request a password reset link."
       }
     >
@@ -72,28 +82,52 @@ export default function ForgotPasswordPage() {
           tabIndex={-1}
           className="forge-auth-form forge-auth-result-focus"
         >
-          <AuthFeedback tone="success" title="Reset request accepted">
-            Check your inbox and spam folder for the latest reset link.
-          </AuthFeedback>
+          <div className="mailbox row">
+            <Mail className="ico" aria-hidden="true" />
+            <strong>{email.trim()}</strong>
+            <button
+              className="link"
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setSubmitted(false);
+                setError(undefined);
+                requestAnimationFrame(() => emailInput.current?.focus());
+              }}
+            >
+              Change
+            </button>
+          </div>
+          {error && (
+            <div ref={feedback} tabIndex={-1}>
+              <AuthFeedback tone="error">{error}</AuthFeedback>
+            </div>
+          )}
           <p className="forge-auth-field-help">
-            Open the latest reset email and choose a new password. If the link
-            no longer works, request another one.
+            Check your spam folder and use the newest link. It expires in 10
+            minutes.
           </p>
           <Button className="forge-auth-submit" asChild>
             <Link href="/login" prefetch={false}>
               Back to sign in <ArrowRight aria-hidden="true" size={18} />
             </Link>
           </Button>
-          <div className="forge-auth-links">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSubmitted(false);
-                requestAnimationFrame(() => emailInput.current?.focus());
-              }}
+          <div className="forge-auth-links forge-auth-switch">
+            {!resend.remaining && "Didn't get it?"}
+            <button
+              type="button"
+              disabled={pending || !!resend.remaining}
+              onClick={sendLink}
             >
-              Use a different email or request again
-            </Button>
+              {pending
+                ? "Sending..."
+                : resend.remaining
+                  ? "Resend in " + resend.remaining + "s"
+                  : "Resend email"}
+            </button>
+            {resend.remaining > 0 && (
+              <span role="status">Request accepted</span>
+            )}
           </div>
         </div>
       ) : (
@@ -119,7 +153,7 @@ export default function ForgotPasswordPage() {
           )}
           <div className="forge-auth-field">
             <Label htmlFor="recovery-email">Email address</Label>
-            <Input
+            <AuthInput
               ref={emailInput}
               id="recovery-email"
               name="email"

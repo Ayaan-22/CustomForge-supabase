@@ -1,0 +1,39 @@
+block settings
+
+doctype html
+html(lang="en" xmlns="http://www.w3.org/1999/xhtml")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    meta(name="color-scheme" content="light")
+    title= subject
+    style.
+      table { border-collapse:collapse; }
+      a:focus-visible { outline:3px solid #0d0c0b; outline-offset:3px; }
+      @media only screen and (max-width:620px) {
+        .outer { padding:20px 16px !important; }
+        .card { padding:24px 18px !important; }
+      }
+  body(style="margin:0;background:#fbf5eb;")
+    div(style="display:none;max-height:0;overflow:hidden;mso-hide:all;")= preheader
+    table(role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fbf5eb")
+      tr
+        td.outer(align="center" style="padding:40px 24px;")
+          table(role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fffdf9" style="max-width:600px;border:1px solid #0d0c0b;box-shadow:6px 6px #0d0c0b;")
+            tr
+              td.card(align="left" style="padding:36px;color:#0d0c0b;font:16px/1.55 Arial,sans-serif;")
+                p(style="margin:0 0 25px;font-size:21px;font-weight:900;letter-spacing:-1px;")
+                  span(style="background:#ff600c;padding:2px 7px;font-style:italic;") F
+                  |  CustomForge
+                h1(style="margin:0 0 18px;font-size:28px;line-height:1.15;letter-spacing:-1px;")= heading
+                p(style="margin:0 0 10px;") Hi #{firstName},
+                p(style="margin:0 0 20px;")= message
+                table(role="presentation" width="100%" cellspacing="0" cellpadding="0")
+                  tr
+                    td(bgcolor="#ff600c" style="mso-padding-alt:15px 18px;")
+                      a(href=url style="display:block;padding:15px 18px;color:#101426 !important;font-weight:bold;text-decoration:none;") #{actionLabel} &#8594;
+                p(style="margin:18px 0;color:#635b53;font-size:14px;")= note
+                p(style="border-top:1px solid #d3cabe;padding-top:18px;margin:0 0 12px;font-size:13px;") If the button doesn’t work, copy this link into your browser.
+                  br
+                  a(href=url style="color:#0d0c0b;word-break:break-all;")= url
+                p(style="margin:0;color:#635b53;font-size:12px;") This is a service email about your CustomForge account. Keep account links private. We will never ask for your password by email.

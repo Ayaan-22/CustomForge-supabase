@@ -12,7 +12,10 @@ import {
   AuthLoading,
   AuthShell,
 } from "@/components/forge/auth-shell";
-import { PasswordInput } from "@/components/forge/password-input";
+import {
+  PasswordInput,
+  PasswordStrength,
+} from "@/components/forge/password-input";
 import { AuthService } from "@/services/auth-service";
 import {
   isInvalidResetLink,
@@ -72,20 +75,22 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       variant="recovery"
-      eyebrow="ACCOUNT RECOVERY / NEW PASSWORD"
+      eyebrow={complete ? "Password updated" : "Password recovery"}
+      mail={unavailable ? "expired" : undefined}
+      compact={!complete}
       title={
         complete
-          ? "You’re back in."
+          ? "All set."
           : unavailable
-            ? "Let’s get a fresh link."
-            : "Reset. Refocus. Return."
+            ? "Link unavailable."
+            : "New password"
       }
       description={
         complete
           ? "Your password was updated. Continue to your CustomForge account."
           : unavailable
             ? "This password reset link is invalid or has expired. Request a new link to continue."
-            : "Choose a new password for your account. Use 8–128 characters and keep it unique."
+            : "Choose a password you haven’t used on CustomForge before."
       }
     >
       {complete ? (
@@ -145,6 +150,7 @@ export default function ResetPasswordPage() {
             <Label htmlFor="reset-password">New password</Label>
             <PasswordInput
               id="reset-password"
+              placeholder="Choose a new password"
               name="password"
               required
               minLength={8}
@@ -155,7 +161,9 @@ export default function ResetPasswordPage() {
               visibilityLabel="new password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={
-                errors.password ? "reset-password-error" : "reset-password-help"
+                errors.password
+                  ? "reset-password-error reset-password-help"
+                  : "reset-password-help"
               }
               onChange={(event) => {
                 setPassword(event.target.value);
@@ -166,7 +174,8 @@ export default function ResetPasswordPage() {
                 }));
               }}
             />
-            {errors.password ? (
+            <PasswordStrength value={password} id="reset-password-help" />
+            {errors.password && (
               <p
                 id="reset-password-error"
                 className="forge-auth-field-error"
@@ -174,17 +183,13 @@ export default function ResetPasswordPage() {
               >
                 {errors.password}
               </p>
-            ) : (
-              <p id="reset-password-help" className="forge-auth-field-help">
-                Use a unique password. Spaces and pasted passwords are
-                supported.
-              </p>
             )}
           </div>
           <div className="forge-auth-field">
             <Label htmlFor="reset-password-confirm">Confirm new password</Label>
             <PasswordInput
               id="reset-password-confirm"
+              placeholder="Repeat your password"
               name="passwordConfirm"
               required
               minLength={8}

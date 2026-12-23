@@ -1,13 +1,7 @@
-extends baseEmail
+extends authEmail
 block settings
-  - const preheader = verifyEmail ? 'One more step: verify your email to activate your CustomForge account.' : 'Welcome to CustomForge. Discover the gear for your next setup.'
-  - const eyebrow = 'PLAYER ONE / WELCOME'
-  - const heading = 'Your next level starts here.'
+  - const preheader = verifyEmail ? 'Verify your email to activate your CustomForge account.' : 'Welcome to CustomForge. Discover the gear for your next setup.'
+  - const heading = verifyEmail ? 'Verify your email address' : 'Welcome to CustomForge.'
   - const actionLabel = verifyEmail ? 'Verify my email' : 'Explore the store'
-block content
-  +paragraph('Welcome, ' + firstName + '.')
-  +paragraph('Make room for your next upgrade. Explore gaming hardware, discover your next build, and find gear that fits the way you play.')
-  if verifyEmail
-    +notice('Activate your account', 'Verify your email address to finish setting up your account. If you did not create this account, you can ignore this message.')
-  else
-    +notice('Your setup. Your play style.', 'Explore the catalog and manage your orders from your CustomForge account.')
+  - const message = verifyEmail ? 'Confirm your email to finish setting up your CustomForge account.' : 'Explore gaming hardware, plan your next build, and find gear that fits the way you play.'
+  - const note = verifyEmail ? 'Use the latest verification link. If you did not create this account, you can ignore this email.' : 'Manage your orders from your CustomForge account.'

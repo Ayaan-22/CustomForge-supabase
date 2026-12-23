@@ -3,15 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowLeft } from "lucide-react";
 import {
   AuthShell,
   AuthFeedback,
   AuthLoading,
 } from "@/components/forge/auth-shell";
-import { PasswordInput } from "@/components/forge/password-input";
+import { AuthInput, PasswordInput } from "@/components/forge/password-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthService } from "@/services/auth-service";
 import { useToast } from "@/hooks/use-toast";
@@ -138,203 +137,214 @@ export default function LoginPage() {
   return (
     <AuthShell
       variant="login"
-      eyebrow={challenge ? "ACCOUNT PROTECTION" : "WELCOME BACK"}
-      title={challenge ? "Confirm it’s you." : "Your next session starts here."}
+      eyebrow={challenge ? "Two-factor authentication" : "My account"}
+      title={
+        signedIn ? "You’re in." : challenge ? "One more step." : "Welcome back."
+      }
+      compact={!!challenge}
       description={
-        challenge
-          ? "Complete the authenticator check to continue signing in."
-          : "Sign in to manage your saved gear and orders."
+        challenge && (
+          <>
+            Enter the six-digit code from your authenticator app for{" "}
+            <strong>{challenge.email}</strong>.
+          </>
+        )
       }
     >
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="forge-auth-form"
-        aria-busy={isLoading}
-      >
-        {requestError && (
-          <div
-            ref={feedbackRef}
-            tabIndex={-1}
-            className="forge-auth-feedback-focus"
-          >
-            <AuthFeedback tone="error" title="Sign in needs attention">
-              {requestError}
-            </AuthFeedback>
-          </div>
-        )}
-        {!challenge ? (
-          <>
-            <div className="forge-auth-field">
-              <Label htmlFor="email">Email address</Label>
-              <Input
-                ref={emailRef}
-                id="email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={255}
-                value={formData.email}
-                onChange={(event) =>
-                  updateCredentials("email", event.target.value)
-                }
-                required
-                disabled={disabled}
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "email-error" : undefined}
-              />
-              {fieldErrors.email && (
-                <p
-                  id="email-error"
-                  className="forge-auth-field-error"
-                  role="alert"
-                >
-                  {fieldErrors.email}
-                </p>
-              )}
+      {signedIn ? (
+        <AuthLoading message="Opening your account…" />
+      ) : (
+        <form
+          onSubmit={onSubmit}
+          noValidate
+          className="forge-auth-form"
+          aria-busy={isLoading}
+        >
+          {requestError && (
+            <div
+              ref={feedbackRef}
+              tabIndex={-1}
+              className="forge-auth-feedback-focus"
+            >
+              <AuthFeedback tone="error" title="Sign in needs attention">
+                {requestError}
+              </AuthFeedback>
             </div>
-            <div className="forge-auth-field">
-              <Label htmlFor="password">Password</Label>
-              <PasswordInput
-                ref={passwordRef}
-                id="password"
-                name="password"
-                autoComplete="current-password"
-                minLength={8}
-                maxLength={128}
-                value={formData.password}
-                onChange={(event) =>
-                  updateCredentials("password", event.target.value)
-                }
-                required
-                disabled={disabled}
-                aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={
-                  fieldErrors.password ? "password-error" : undefined
-                }
-              />
-              {fieldErrors.password && (
-                <p
-                  id="password-error"
-                  className="forge-auth-field-error"
-                  role="alert"
-                >
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <AuthFeedback tone="info" title="Authenticator required">
-              Enter the current code from your authenticator app for{" "}
-              {challenge.email}.
-            </AuthFeedback>
-            <div className="forge-auth-field">
-              <Label htmlFor="twoFactorToken">
-                6-digit authentication code
-              </Label>
-              <Input
-                ref={codeRef}
-                id="twoFactorToken"
-                name="twoFactorToken"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                className="forge-auth-otp"
-                placeholder="000000"
-                value={twoFactorToken}
-                onChange={(event) => {
-                  setTwoFactorToken(
-                    event.target.value.replace(/\D/g, "").slice(0, 6),
-                  );
-                  setFieldErrors({});
-                  setRequestError(null);
-                }}
-                required
-                disabled={disabled}
-                maxLength={6}
-                aria-invalid={Boolean(fieldErrors.twoFactorToken)}
-                aria-describedby={
-                  fieldErrors.twoFactorToken
-                    ? "code-error code-help"
-                    : "code-help"
-                }
-              />
-              <p id="code-help" className="forge-auth-field-help">
-                Use your authenticator app, rather than an email verification
-                code.
-              </p>
-              {fieldErrors.twoFactorToken && (
-                <p
-                  id="code-error"
-                  className="forge-auth-field-error"
-                  role="alert"
-                >
-                  {fieldErrors.twoFactorToken}
-                </p>
-              )}
-            </div>
-          </>
-        )}
-
-        {isLoading && (
-          <AuthLoading
-            message={
-              challenge
-                ? "Checking your authentication code…"
-                : "Checking your sign-in details…"
-            }
-          />
-        )}
-        <Button type="submit" className="forge-auth-submit" disabled={disabled}>
-          {signedIn
-            ? "Opening your account…"
-            : isLoading
-              ? "Signing in…"
-              : challenge
-                ? "Verify and sign in"
-                : "Sign in"}
-          {challenge ? (
-            <ShieldCheck aria-hidden="true" size={18} />
-          ) : (
-            <ArrowRight aria-hidden="true" size={18} />
           )}
-        </Button>
+          {!challenge ? (
+            <>
+              <div className="forge-auth-field">
+                <Label htmlFor="email">Email address</Label>
+                <AuthInput
+                  ref={emailRef}
+                  placeholder="you@example.com"
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={255}
+                  value={formData.email}
+                  onChange={(event) =>
+                    updateCredentials("email", event.target.value)
+                  }
+                  required
+                  disabled={disabled}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={
+                    fieldErrors.email ? "email-error" : undefined
+                  }
+                />
+                {fieldErrors.email && (
+                  <p
+                    id="email-error"
+                    className="forge-auth-field-error"
+                    role="alert"
+                  >
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </div>
+              <div className="forge-auth-field">
+                <div className="fieldtop row split">
+                  <Label htmlFor="password">Password</Label>
+                  <Link
+                    href="/forgot-password"
+                    prefetch={false}
+                    className="link"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <PasswordInput
+                  ref={passwordRef}
+                  placeholder="Enter your password"
+                  id="password"
+                  name="password"
+                  autoComplete="current-password"
+                  minLength={8}
+                  maxLength={128}
+                  value={formData.password}
+                  onChange={(event) =>
+                    updateCredentials("password", event.target.value)
+                  }
+                  required
+                  disabled={disabled}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={
+                    fieldErrors.password ? "password-error" : undefined
+                  }
+                />
+                {fieldErrors.password && (
+                  <p
+                    id="password-error"
+                    className="forge-auth-field-error"
+                    role="alert"
+                  >
+                    {fieldErrors.password}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="forge-auth-field code">
+                <Label htmlFor="twoFactorToken">Authentication code</Label>
+                <AuthInput
+                  ref={codeRef}
+                  id="twoFactorToken"
+                  name="twoFactorToken"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  className="forge-auth-otp"
+                  placeholder="000000"
+                  value={twoFactorToken}
+                  onChange={(event) => {
+                    setTwoFactorToken(
+                      event.target.value.replace(/\D/g, "").slice(0, 6),
+                    );
+                    setFieldErrors({});
+                    setRequestError(null);
+                  }}
+                  required
+                  disabled={disabled}
+                  maxLength={6}
+                  aria-invalid={Boolean(fieldErrors.twoFactorToken)}
+                  aria-describedby={
+                    fieldErrors.twoFactorToken
+                      ? "code-error code-help"
+                      : "code-help"
+                  }
+                />
+                <p id="code-help" className="sr-only">
+                  Use the current six-digit code from your authenticator app.
+                </p>
+                {fieldErrors.twoFactorToken && (
+                  <p
+                    id="code-error"
+                    className="forge-auth-field-error"
+                    role="alert"
+                  >
+                    {fieldErrors.twoFactorToken}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
 
-        {challenge ? (
+          {isLoading && (
+            <AuthLoading
+              message={
+                challenge
+                  ? "Checking your authentication code…"
+                  : "Checking your sign-in details…"
+              }
+            />
+          )}
           <Button
-            type="button"
-            variant="ghost"
-            className="w-full"
-            onClick={backToSignIn}
+            type="submit"
+            className="forge-auth-submit"
             disabled={disabled}
           >
-            Back to sign in
+            {isLoading
+              ? "Logging in…"
+              : challenge
+                ? "Verify and log in"
+                : "Log in"}
+            <ArrowRight aria-hidden="true" size={20} />
           </Button>
-        ) : (
-          <>
-            <div className="forge-auth-links">
-              <Link href="/verify-email" prefetch={false}>
-                Resend verification email
-              </Link>
-              <Link href="/forgot-password" prefetch={false}>
-                Forgot password?
-              </Link>
-            </div>
-            <p className="forge-auth-switch">
-              New to CustomForge?{" "}
-              <Link href="/register" prefetch={false}>
-                Create an account
-              </Link>
-            </p>
-          </>
-        )}
-      </form>
+
+          {challenge ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="link"
+              onClick={backToSignIn}
+              disabled={disabled}
+            >
+              <ArrowLeft size={16} /> Back to log in
+            </Button>
+          ) : (
+            <>
+              <p className="forge-auth-switch">
+                New to CustomForge?{" "}
+                <Link href="/register" prefetch={false}>
+                  Create an account
+                </Link>
+              </p>
+              <div className="forge-auth-links supplemental">
+                <Link href="/verify-email" prefetch={false}>
+                  Resend verification email
+                </Link>
+              </div>
+            </>
+          )}
+        </form>
+      )}
     </AuthShell>
   );
 }

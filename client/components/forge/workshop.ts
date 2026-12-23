@@ -10,6 +10,11 @@ export function isWorkshopRoute(path: string) {
       "/pc-builder",
       "/wishlist",
       "/compare",
-    ].includes(path) || /^\/(products|orders)\/[^/]+$/.test(path)
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/verify-email",
+    ].includes(path) ||
+    /^\/(products|orders|verify-email|reset-password)\/[^/]+$/.test(path)
   );
 }
