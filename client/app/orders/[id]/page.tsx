@@ -1,57 +1,60 @@
 "use client";
+import "../../forge-bag.css";
 import "../../forge-order-detail.css";
 import { CheckoutConfirmation } from "@/components/forge/checkout-views";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { OrderService } from "@/services/order-service";
-import { Button } from "@/components/ui/button";
 import { OrderPaymentAction } from "@/components/order-payment-action";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertCircle,
   ArrowLeft,
   ArrowUpRight,
+  Ban,
+  ChevronRight,
+  Clock,
+  CreditCard,
   FileText,
   MapPin,
-  Package,
   RefreshCw,
-  RotateCcw,
   ShieldCheck,
-  XCircle,
+  Undo2,
 } from "lucide-react";
-import { formatPrice } from "@/lib/format";
-import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { RequestError, requireSuccess } from "@/lib/query-result";
-import {
-  OrderCelebration,
-  OrderTimeline,
-} from "@/components/forge/order-timeline";
+import { OrderTimeline } from "@/components/forge/order-timeline";
 import { Invoice } from "@/components/forge/invoice";
 import {
   OrderActionDialog,
   type OrderAction,
 } from "@/components/forge/order-action-dialog";
 import {
+  OrderPhoto,
+  OrderTotals,
+  PaymentRecord,
+  ShippingAddress,
+  amount,
+  itemCount,
+} from "@/components/forge/order-record";
+import {
   hasInvoicePricing,
   orderActionEligibility,
   orderNeedsPaymentReview,
+  orderProgress,
   recordedLineTotal,
-  recordedOrderAmount,
-  recordedOrderDate,
 } from "@/lib/order-detail";
-import { ORDER_STATUS_LABELS } from '@/lib/order-history';
-
-const amount = (value: unknown) =>
-  recordedOrderAmount(value) ? formatPrice(value) : "Not recorded";
+import { orderDate } from "@/lib/order-history";
 
 export default function OrderDetailsPage() {
   const orderId = useParams().id as string;
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [refreshed, setRefreshed] = useState(false);
   const [action, setAction] = useState<OrderAction | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reviewRequired, setReviewRequired] = useState(false);
@@ -77,14 +80,16 @@ export default function OrderDetailsPage() {
       !state.state.data?.data?.isPaid &&
       state.state.dataUpdateCount < 12
         ? 5000
-        : state.state.data?.data?.paymentMethod === 'stripe' && state.state.data.data.isPaid === false &&
-          ['pending','processing'].includes(state.state.data.data.status) ? 30_000 : false,
+        : state.state.data?.data?.paymentMethod === "stripe" &&
+            state.state.data.data.isPaid === false &&
+            ["pending", "processing"].includes(state.state.data.data.status)
+          ? 30_000
+          : false,
   });
   const order = query.data?.data;
 
   async function actionConfirmed(message: string) {
     // Acknowledged mutations still refresh the authoritative order record.
-    await queryClient.invalidateQueries({ queryKey: ["orders", orderId] });
     await queryClient.invalidateQueries({ queryKey: ["orders"] });
     setAction(null);
     setActionError(null);
@@ -138,459 +143,391 @@ export default function OrderDetailsPage() {
   }
   async function refreshActionStatus() {
     const refreshed = await query.refetch();
-    if (!refreshed.isError && refreshed.data?.data) setReviewRequired(false);
+    if (!refreshed.isError && refreshed.data?.data) {
+      setReviewRequired(false);
+      setActionError(null);
+    }
   }
 
-  if (query.isLoading)
-    return (
-      <div className="forge-container forge-order-detail" aria-busy="true">
-        <p className="forge-eyebrow">YOUR UPGRADE JOURNEY</p>
-        <h1>Opening your order.</h1>
-        <p className="forge-order-detail-intro" role="status">
-          Loading the latest order and payment record…
-        </p>
-        <div className="forge-order-detail-loading">
-          <Skeleton className="h-40 rounded-xl" />
-          <Skeleton className="h-40 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
-        </div>
-      </div>
-    );
-  if (!order) {
+  if (query.isLoading || !order) {
     const missing =
       query.error instanceof RequestError && query.error.status === 404;
     return (
-      <div className="forge-container forge-order-detail">
-        <section className="forge-order-detail-state" role="alert">
-          <span>
-            <AlertCircle size={35} />
-          </span>
-          <p className="forge-eyebrow">
-            {missing ? "ORDER UNAVAILABLE" : "CONNECTION INTERRUPTED"}
-          </p>
-          <h1>
-            {missing
-              ? "We couldn’t find this order."
-              : "Let’s reconnect your order."}
+      <div className="forge-bag order-ui">
+        <section
+          className="order-state gutter"
+          aria-busy={query.isLoading}
+          role={query.isLoading ? "status" : "alert"}
+        >
+          <div className="kicker">My orders</div>
+          <h1 className="display">
+            {query.isLoading
+              ? "Opening your order."
+              : missing
+                ? "We couldn’t find this order."
+                : "Let’s reconnect your order."}
           </h1>
-          <p>
-            {query.error?.message ||
-              "Order details could not be loaded. Refresh to retrieve the current server record."}
-          </p>
-          <div>
-            <Button disabled={query.isFetching} onClick={() => query.refetch()}>
-              <RefreshCw size={17} />
-              {query.isFetching ? "Refreshing…" : "Retry order details"}
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/orders" prefetch={false}>
-                View my orders
-              </Link>
-            </Button>
-          </div>
+          {query.isLoading ? (
+            <>
+              <p>Loading the latest order and payment record…</p>
+              <div className="order-skeleton" />
+            </>
+          ) : (
+            <>
+              <p>
+                {query.error?.message || "Order details could not be loaded."}
+              </p>
+              <div className="ctas">
+                <button
+                  className="primary"
+                  disabled={query.isFetching}
+                  onClick={() => query.refetch()}
+                >
+                  <RefreshCw className="ico" />
+                  {query.isFetching ? "Refreshing…" : "Retry order details"}
+                </button>
+                <Link className="secondary" href="/orders" prefetch={false}>
+                  View my orders
+                </Link>
+              </div>
+            </>
+          )}
         </section>
       </div>
     );
   }
-
-  // These conditions exactly preserve existing cancellation/return eligibility.
   const { canCancel, canReturn } = orderActionEligibility(order);
-  const placedDate = recordedOrderDate(order.createdAt);
-  const displayOrder = {
-    ...order,
-    createdAt: placedDate ? order.createdAt : undefined,
-  };
+  const placedDate = orderDate(order.createdAt);
+  const ref = order.id.slice(0, 8).toUpperCase();
+  const url = "/orders/" + encodeURIComponent(order.id);
   const exportReady = hasInvoicePricing(order);
   const paymentReview = orderNeedsPaymentReview(order);
-  const stopped = paymentReview || ["cancelled", "returned", "refunded"].includes(order.status);
+  const stopped =
+    paymentReview ||
+    ["cancelled", "returned", "refunded"].includes(order.status);
+  const success = searchParams.get("success") === "true";
   if (
-    searchParams.get("success") === "true" &&
-    !query.isError && !stopped &&
+    success &&
+    !query.isError &&
+    !stopped &&
     (order.isPaid || order.paymentMethod === "cod")
-  ) {
+  )
     return <CheckoutConfirmation order={order} />;
-  }
-  const paymentLabel = paymentReview ? 'Payment received · needs review' : order.isPaid
-    ? "Payment confirmed"
-    : order.paymentMethod === "cod"
-      ? "Due on delivery"
-      : "Payment not confirmed";
-  const methodLabel =
-    order.paymentMethod === "stripe"
-      ? "Card / Stripe"
-      : order.paymentMethod === "cod"
-        ? "Cash on delivery"
-        : order.paymentMethod || "Not recorded";
-
+  const invoice = searchParams.get("view") === "invoice" && exportReady;
+  const { title, description, isReturn } = orderProgress(order);
+  const refresh = (
+    <button
+      className="link"
+      disabled={query.isFetching || actionPending}
+      onClick={() => query.refetch()}
+    >
+      <RefreshCw className="ico" />
+      {query.isFetching ? "Checking…" : "Refresh order"}
+    </button>
+  );
   return (
-    <div className="forge-container forge-order-detail forge-order-page">
-      <Link href="/orders" prefetch={false} className="forge-order-detail-back">
-        <ArrowLeft size={15} />
-        Back to your orders
-      </Link>
-      {showSuccessBanner && searchParams.get("success") === "true" && !stopped && !query.isError && <OrderCelebration order={order} />}
-      {paymentReview && <div className="forge-order-detail-notice" role="status">
-        <AlertCircle size={18} /><div><strong>Payment needs review</strong><p>Your payment was received after the item reservation ended. Fulfillment is paused while the store reviews it. Do not pay again; contact store support with your order number.</p></div>
-      </div>}
-      {searchParams.get("canceled") === "true" && !order.isPaid && (
-        <div className="forge-order-detail-notice" role="status">
-          <ShieldCheck size={18} />
-          <p>
-            You returned from the payment flow. The order record below shows its
-            latest status; continue payment if it is offered.
-          </p>
-        </div>
-      )}
-      {query.isError && (
-        <div className="forge-order-detail-notice is-error" role="alert">
-          <AlertCircle size={18} />
-          <div>
-            <strong>The latest status could not be refreshed.</strong>
-            <p>
-              The last loaded record is shown. Refresh before taking an order
-              action.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            disabled={query.isFetching}
-            onClick={() => query.refetch()}
-          >
-            <RefreshCw size={15} />
-            Retry
-          </Button>
-        </div>
-      )}
-      <header className="forge-order-detail-heading">
-        <div>
-          <p className="forge-eyebrow">YOUR UPGRADE RECORD</p>
-          <h1 ref={heading} tabIndex={-1}>
-            Order #{order.id.slice(0, 8).toUpperCase()}
-          </h1>
-          <p>
-            {placedDate ? (
-              <time dateTime={placedDate.toISOString()}>
-                Placed{" "}
-                {placedDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
-            ) : (
-              "Order date not recorded"
-            )}
-          </p>
-        </div>
-        <div className={`forge-order-detail-status is-${order.status}`}>
-          <span />
-          <strong>
-            {ORDER_STATUS_LABELS[order.status] || order.status}
-          </strong>
-        </div>
-      </header>
-      <div className="forge-order-detail-signal">
-        <span>
-          <ShieldCheck size={15} />
-          {paymentLabel}
-        </span>
-        <span>{methodLabel}</span>
-        <Button
-          variant="ghost"
-          disabled={query.isFetching || actionPending}
-          onClick={() => query.refetch()}
-        >
-          <RefreshCw size={14} />
-          {query.isFetching ? "Updating…" : "Refresh status"}
-        </Button>
-      </div>
-      {!query.isError && <OrderPaymentAction order={order} />}
-      <OrderTimeline order={displayOrder} />
-
-      <div className="forge-order-detail-layout">
-        <div className="forge-order-detail-sections">
-          <section
-            className="forge-order-detail-card"
-            aria-labelledby="order-items-heading"
-          >
-            <header>
-              <div>
-                <p className="forge-eyebrow">THE GEAR YOU ORDERED</p>
-                <h2 id="order-items-heading">
-                  <Package size={19} />
-                  Your loadout
-                </h2>
-              </div>
-              <span>
-                {order.items.length}{" "}
-                {order.items.length === 1 ? "product" : "products"}
-              </span>
-            </header>
-            <ul className="forge-order-detail-items">
-              {order.items.map((item, index) => (
-                <li key={`${item.productId}-${index}`}>
-                  <span className="forge-order-item-number" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{item.name || `Item ${index + 1}`}</h3>
-                    <p>Quantity {item.quantity}</p>
-                    {item.productId && (
-                      <Link
-                        href={`/products/${encodeURIComponent(item.productId)}`}
-                        prefetch={false}
-                      >
-                        View current listing <ArrowUpRight size={12} />
-                      </Link>
-                    )}
-                  </div>
-                  <div className="forge-order-item-price">
-                    <strong>{amount(recordedLineTotal(item))}</strong>
-                    <span>
-                      {recordedOrderAmount(item.price)
-                        ? `${formatPrice(item.price)} each`
-                        : "Unit price not recorded"}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {!order.items.length && (
-              <p className="forge-order-detail-empty">
-                No line items were included in this order record.
-              </p>
-            )}
-          </section>
-
-          <section
-            className="forge-order-detail-card"
-            aria-labelledby="order-shipping-heading"
-          >
-            <header>
-              <h2 id="order-shipping-heading">
-                <MapPin size={19} />
-                Shipping address
-              </h2>
-            </header>
-            {order.address ? (
-              <address className="forge-order-shipping">
-                <strong>
-                  {order.address.fullName || "Recipient not recorded"}
-                </strong>
-                <span>
-                  {order.address.address || "Street address not recorded"}
-                </span>
-                <span>
-                  {[
-                    order.address.city,
-                    order.address.state,
-                    order.address.postalCode,
-                  ]
-                    .filter(Boolean)
-                    .join(", ") || "City and postal details not recorded"}
-                </span>
-                <span>{order.address.country || "Country not recorded"}</span>
-                {order.address.phoneNumber && (
-                  <span>{order.address.phoneNumber}</span>
-                )}
-              </address>
-            ) : (
-              <p className="forge-order-detail-empty">
-                No shipping address was included in this order record.
-              </p>
-            )}
-            {order.customerNote && (
-              <p className="break-words whitespace-pre-wrap">
-                <strong>Order note</strong>{" "}{order.customerNote}
-              </p>
-            )}
-          </section>
-
-          {(canCancel || canReturn) && (
-            <section
-              className="forge-order-detail-card forge-order-actions"
-              aria-labelledby="order-actions-heading"
-            >
-              <header>
-                <h2 id="order-actions-heading">Manage this order</h2>
-              </header>
+    <div className="forge-bag order-ui">
+      <div className="gutter" key={invoice ? "invoice" : "details"}>
+        {query.isError && (
+          <div className="tip alert" role="alert">
+            <AlertCircle />
+            <div>
+              <strong>The latest status could not be refreshed.</strong>
               <p>
-                {canCancel
-                  ? "Cancellation is offered for this pending, unpaid cash-on-delivery order. The server confirms the final result."
-                  : "A return request is available for the delivered order. The server checks eligibility and records the request."}
+                The last loaded record is shown. Refresh before taking an order
+                action.
               </p>
-              <div>
-                {canCancel && (
-                  <Button
-                    className="forge-order-cancel-button"
-                    variant="outline"
-                    disabled={
-                      actionPending || query.isFetching || query.isError
-                    }
-                    onClick={(event) => {
-                      actionTrigger.current = event.currentTarget;
-                      setAction("cancel");
-                    }}
-                  >
-                    <XCircle size={16} />
-                    Cancel order
-                  </Button>
-                )}
-                {canReturn && (
-                  <Button
-                    variant="outline"
-                    disabled={
-                      actionPending || query.isFetching || query.isError
-                    }
-                    onClick={(event) => {
-                      actionTrigger.current = event.currentTarget;
-                      setAction("return");
-                    }}
-                  >
-                    <RotateCcw size={16} />
-                    Request return
-                  </Button>
-                )}
-              </div>
-              {actionError && (
-                <p className="forge-order-action-inline-error" role="status">
-                  The last request needs review. Reopen the action to check its
-                  status before retrying.
-                </p>
-              )}
-            </section>
-          )}
-        </div>
-
-        <aside
-          className="forge-order-detail-card forge-order-detail-summary"
-          aria-labelledby="order-summary-heading"
-        >
-          <header>
-            <div>
-              <p className="forge-eyebrow">CONFIRMED ORDER RECORD</p>
-              <h2 id="order-summary-heading">Order summary</h2>
+              {refresh}
             </div>
-            <FileText size={19} />
-          </header>
-          <dl className="forge-order-amounts">
-            {(
-              [
-                ["Subtotal", order.subtotal],
-                ["Discount", order.discount],
-                ["Shipping", order.shipping],
-                ["Tax", order.tax],
-                ["Total", order.total],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd
-                  className={
-                    !recordedOrderAmount(value) ? "is-unrecorded" : undefined
-                  }
-                >
-                  {label === "Discount" &&
-                  recordedOrderAmount(value) &&
-                  value > 0
-                    ? `−${formatPrice(value)}`
-                    : amount(value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <dl className="forge-order-reference">
-            <div>
-              <dt>Order reference</dt>
-              <dd>{order.id}</dd>
-            </div>
-            <div>
-              <dt>Placed</dt>
-              <dd>
-                {placedDate
-                  ? formatDistanceToNow(placedDate, { addSuffix: true })
-                  : "Not recorded"}
-              </dd>
-            </div>
-            <div>
-              <dt>Payment method</dt>
-              <dd>{methodLabel}</dd>
-            </div>
-            <div>
-              <dt>Payment state</dt>
-              <dd>{paymentLabel}</dd>
-            </div>
-            {order.paymentIntentId && (
-              <div>
-                <dt>Payment reference</dt>
-                <dd>{order.paymentIntentId}</dd>
-              </div>
-            )}
-          </dl>
-          <p className="forge-order-record-note">
-            <ShieldCheck size={14} />
-            Amounts and status reflect the server record. Missing values remain
-            unrecorded.
-          </p>
-        </aside>
-      </div>
-
-      <section className="forge-order-invoice-area" aria-label="Order invoice">
-        <div className="forge-order-invoice-heading">
-          <div>
-            <p className="forge-eyebrow">KEEP YOUR RECORD</p>
-            <h2>Your invoice.</h2>
-          </div>
-          <FileText size={23} />
-        </div>
-        {exportReady ? (
-          <Invoice order={displayOrder} />
-        ) : (
-          <div className="forge-order-detail-notice">
-            <AlertCircle size={19} />
-            <div>
-              <strong>Complete invoice pricing is not recorded.</strong>
-              <p>
-                Some line prices or subtotal, discount, shipping, tax or total
-                fields are missing. Print/download is unavailable so absent
-                amounts cannot become $0 values. A recorded total above remains
-                valid even if line details are incomplete.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              disabled={query.isFetching}
-              onClick={() => query.refetch()}
-            >
-              <RefreshCw size={15} />
-              Refresh order
-            </Button>
           </div>
         )}
-      </section>
-      <OrderActionDialog
-        action={action}
-        orderReference={order.id.slice(0, 8).toUpperCase()}
-        eligible={
-          action === "cancel"
-            ? canCancel
-            : action === "return"
-              ? canReturn
-              : false
-        }
-        pending={actionPending}
-        checking={query.isFetching}
-        statusUnavailable={query.isError}
-        error={actionError}
-        reviewRequired={reviewRequired}
-        onClose={() => setAction(null)}
-        onConfirm={confirmAction}
-        onRefresh={refreshActionStatus}
-        onRestoreFocus={() => {
-          if (actionTrigger.current?.isConnected) actionTrigger.current.focus();
-          else heading.current?.focus();
-        }}
-      />
+        {exportReady && <Invoice order={order} visible={invoice} />}
+        {!invoice && (
+          <div className="order-body">
+            <nav className="crumb row" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <ChevronRight className="ico" />
+              <Link href="/profile">My account</Link>
+              <ChevronRight className="ico" />
+              <Link href="/orders" prefetch={false}>
+                Orders
+              </Link>
+              <ChevronRight className="ico" />
+              <strong>#{ref}</strong>
+            </nav>
+            {showSuccessBanner && success && !stopped && !query.isError && (
+              <div className="tip" role="status">
+                <ShieldCheck />
+                Order received. We’re checking your payment.
+              </div>
+            )}
+            {paymentReview && (
+              <div className="tip alert" role="status">
+                <AlertCircle />
+                <div>
+                  <strong>Payment needs review</strong>
+                  <p>
+                    Payment was received after the reservation ended. Contact
+                    store support with your order number.
+                  </p>
+                </div>
+              </div>
+            )}
+            {searchParams.get("canceled") === "true" && !order.isPaid && (
+              <div className="tip" role="status">
+                <ShieldCheck />
+                You returned from checkout. Check the latest status below before
+                continuing payment.
+              </div>
+            )}
+            <section className="banner night">
+              <Image
+                className="scene"
+                src="/workshop/keyboard.webp"
+                width={1050}
+                height={480}
+                alt=""
+                priority
+                sizes="60vw"
+              />
+              <Image
+                className="package"
+                src="/workshop/parcel.svg"
+                width={360}
+                height={218}
+                alt=""
+                priority
+              />
+              <div
+                className={"headline" + (title.length > 13 ? " longer" : "")}
+              >
+                <div className="kicker">
+                  Order #{ref}
+                  <span>
+                    ·{" "}
+                    {placedDate ? (
+                      <time dateTime={placedDate.iso}>{placedDate.label}</time>
+                    ) : (
+                      "Date not recorded"
+                    )}
+                  </span>
+                </div>
+                <h1 className="display" ref={heading} tabIndex={-1}>
+                  {title}
+                  <svg
+                    className="swoop"
+                    viewBox="0 0 300 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M1 17Q137 -10 283 6L277 7L300 13L284 12L291 16Q133 6 13 24L19 20L0 23L9 19ZM18 12Q151 -9 269 4Q151 -5 18 15Z"
+                    />
+                  </svg>
+                </h1>
+                <p>{description}</p>
+              </div>
+            </section>
+            <OrderTimeline
+              order={order}
+              open={tracking}
+              onToggle={() => {
+                setTracking(!tracking);
+                setRefreshed(false);
+              }}
+              checking={query.isFetching || actionPending}
+              refreshed={refreshed && !query.isError}
+              onRefresh={async () => {
+                const updated = await query.refetch();
+                setRefreshed(!updated.isError);
+              }}
+            />
+            <div className="layout">
+              <section className="items">
+                <div className="heading row split">
+                  <h2 className="display">Your gear</h2>
+                  <span className="caption">{itemCount(order)}</span>
+                </div>
+                <ul>
+                  {order.items.map((item, i) => {
+                    const name = item.name || "Item " + (i + 1);
+                    return (
+                      <li className="item" key={item.productId + "-" + i}>
+                        <span className="picture">
+                          <OrderPhoto item={item} />
+                        </span>
+                        <div>
+                          <strong>
+                            {item.productId ? (
+                              <Link
+                                href={
+                                  "/products/" +
+                                  encodeURIComponent(item.productId)
+                                }
+                                prefetch={false}
+                                aria-label={"View current listing for " + name}
+                              >
+                                {name}
+                                <ArrowUpRight size={14} />
+                              </Link>
+                            ) : (
+                              name
+                            )}
+                          </strong>
+                          <p className="caption">
+                            {amount(item.price)} each · Qty {item.quantity}
+                          </p>
+                        </div>
+                        <b>{amount(recordedLineTotal(item))}</b>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!order.items.length && (
+                  <p className="caption">
+                    No line items were included in this order record.
+                  </p>
+                )}
+                <div className="addresses">
+                  <div>
+                    <h3 className="row">
+                      <MapPin className="ico" />
+                      Shipping address
+                    </h3>
+                    <ShippingAddress order={order} />
+                  </div>
+                  <div>
+                    <h3 className="row">
+                      <CreditCard className="ico" />
+                      Payment
+                    </h3>
+                    <PaymentRecord order={order} />
+                  </div>
+                </div>
+                {order.customerNote && (
+                  <div className="note">
+                    <h3 className="row">
+                      <FileText className="ico" />
+                      Order note
+                    </h3>
+                    <p>{order.customerNote}</p>
+                  </div>
+                )}
+              </section>
+              <aside>
+                <div className="summary">
+                  <h2 className="display">Order summary</h2>
+                  <OrderTotals order={order} />
+                  <div className="ctas">
+                    {!query.isError && <OrderPaymentAction order={order} />}
+                    {exportReady ? (
+                      <Link
+                        className="primary invoice-link"
+                        href={url + "?view=invoice"}
+                        prefetch={false}
+                      >
+                        <FileText className="ico" />
+                        View invoice
+                      </Link>
+                    ) : (
+                      <div className="tip alert">
+                        <AlertCircle size={18} />
+                        <div>
+                          Pricing is incomplete. Printing and downloading an
+                          invoice are unavailable.{refresh}
+                        </div>
+                      </div>
+                    )}
+                    {(canCancel || canReturn) && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={
+                          actionPending || query.isFetching || query.isError
+                        }
+                        onClick={(e) => {
+                          actionTrigger.current = e.currentTarget;
+                          setAction(canCancel ? "cancel" : "return");
+                          // Fulfillment can change while the details page is open.
+                          void refreshActionStatus();
+                        }}
+                      >
+                        {canCancel ? (
+                          <>
+                            <Ban className="ico" />
+                            Cancel order
+                          </>
+                        ) : (
+                          <>
+                            <Undo2 className="ico" />
+                            Request return
+                          </>
+                        )}
+                      </button>
+                    )}
+                    {isReturn && (
+                      <button
+                        className="secondary"
+                        onClick={() => {
+                          setTracking(true);
+                          document
+                            .getElementById("order-tracking")
+                            ?.scrollIntoView({ block: "start" });
+                        }}
+                      >
+                        <Undo2 className="ico" />
+                        View return status
+                      </button>
+                    )}
+                    {actionError && (
+                      <p className="caption alerttext" role="status">
+                        The last request needs review. Check its status before
+                        retrying.
+                      </p>
+                    )}
+                  </div>
+                  {!paymentReview && order.status === "shipped" && (
+                    <p className="actionmsg caption">
+                      <Clock className="ico" />
+                      You can request a return once your order arrives.
+                    </p>
+                  )}
+                </div>
+                <div className="endlink">
+                  <Link className="link" href="/orders" prefetch={false}>
+                    <ArrowLeft className="ico" />
+                    Back to orders
+                  </Link>
+                </div>
+              </aside>
+            </div>
+          </div>
+        )}
+        <OrderActionDialog
+          action={action}
+          order={order}
+          eligible={
+            action === "cancel"
+              ? canCancel
+              : action === "return"
+                ? canReturn
+                : false
+          }
+          pending={actionPending}
+          checking={query.isFetching}
+          statusUnavailable={query.isError}
+          error={actionError}
+          reviewRequired={reviewRequired}
+          onClose={() => setAction(null)}
+          onConfirm={confirmAction}
+          onRefresh={refreshActionStatus}
+          onRestoreFocus={() => {
+            if (actionTrigger.current?.isConnected)
+              actionTrigger.current.focus();
+            else heading.current?.focus();
+          }}
+        />
+      </div>
     </div>
   );
 }

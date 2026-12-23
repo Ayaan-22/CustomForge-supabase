@@ -1,85 +1,200 @@
-import { PackageCheck, Box, Truck, CheckCircle2, Trophy } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ShoppingBag,
+  Box,
+  Truck,
+  MapPin,
+  Undo2,
+  Ban,
+  CreditCard,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 import type { Order } from "@/lib/types";
-import { orderNeedsPaymentReview } from '@/lib/order-detail';
+import { orderProgress, orderNeedsPaymentReview } from "@/lib/order-detail";
+import { orderDate, ORDER_STATUS_LABELS } from "@/lib/order-history";
+import { itemCount } from "./order-record";
+import { formatDistanceToNow } from "date-fns";
 
-export function OrderCelebration({ order }: { order: Order }) {
-  const complete = order.isPaid || order.paymentMethod === "cod";
+const icons: Record<string, typeof Box> = {
+  Placed: ShoppingBag,
+  Processing: Box,
+  Shipped: Truck,
+  Delivered: MapPin,
+  Cancelled: Ban,
+  Refunded: CreditCard,
+  Requested: Undo2,
+  Returned: Box,
+  Approved: Check,
+  Declined: Ban,
+  "In review": ShieldCheck,
+};
+
+export function OrderTimeline({
+  order,
+  open,
+  onToggle,
+  onRefresh,
+  checking,
+  refreshed,
+}: {
+  order: Order;
+  open: boolean;
+  onToggle: () => void;
+  onRefresh: () => void;
+  checking: boolean;
+  refreshed: boolean;
+}) {
+  const { steps, current, description, isReturn } = orderProgress(order);
+  const name = steps[current];
+  const title = isReturn ? "Return status" : "Order tracking";
+  const date = orderDate(order.createdAt);
+  const CurrentIcon = icons[name];
   return (
-    <section className="forge-order-success" role="status">
-      <Trophy size={42} />
-      <p className="forge-eyebrow">
-        {complete
-          ? "YOUR NEXT LEVEL IS ON ITS WAY"
-          : "YOUR LOADOUT IS RESERVED"}
-      </p>
-      <h2>{complete ? "Order unlocked." : "One more step."}</h2>
-      <p>
-        {order.isPaid
-          ? "Payment confirmed. Your upgrade journey starts now."
-          : order.paymentMethod === "cod"
-            ? "Order received. Payment will be collected on delivery."
-            : "Order received. Complete payment to unlock your next upgrade."}
-      </p>
-    </section>
-  );
-}
-export function OrderTimeline({ order }: { order: Order }) {
-  const review = orderNeedsPaymentReview(order);
-  const stopped = review || ["cancelled", "returned", "refunded"].includes(order.status);
-  const shipped = ["shipped", "delivered"].includes(order.status);
-  const steps = [
-    {
-      title: "Order placed",
-      icon: PackageCheck,
-      done: true,
-      detail: order.createdAt
-        ? new Date(order.createdAt).toLocaleDateString("en-US")
-        : "Received",
-    },
-    {
-      title: "Packing",
-      icon: Box,
-      done: false,
-      detail: shipped
-        ? "Dispatched; packing timestamp unavailable"
-        : "Packing status not provided",
-    },
-    {
-      title: "Shipped",
-      icon: Truck,
-      done: shipped,
-      detail: shipped ? "Dispatched" : "Awaiting dispatch",
-    },
-    {
-      title: "Delivered",
-      icon: CheckCircle2,
-      done: order.status === "delivered",
-      detail:
-        order.status === "delivered"
-          ? "Delivery complete"
-          : "Next stop: your setup",
-    },
-  ];
-  return (
-    <section className="forge-order-timeline">
-      <p className="forge-eyebrow">YOUR UPGRADE JOURNEY</p>
-      {stopped ? (
-        <p className="mt-3 text-sm">
-          {review ? 'Payment needs review. Fulfillment is paused while the store reviews this payment.' : `This order is ${order.status}. Fulfillment progression has stopped.`}
-        </p>
-      ) : (
-        <div>
-          {steps.map(({ title, icon: Icon, done, detail }) => (
-            <article className={done ? "is-complete" : ""} key={title}>
-              <Icon size={22} />
-              <strong className="block">{title}</strong>
-              <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
-                {detail}
-              </span>
-            </article>
-          ))}
+    <section aria-label={title} id="order-tracking">
+      <div className="progressline">
+        <ol
+          className="steps"
+          style={
+            {
+              "--count": steps.length,
+              "--step": current,
+            } as React.CSSProperties
+          }
+        >
+          {steps.map((step, i) => {
+            const Icon = i < current ? Check : icons[step];
+            return (
+              <li
+                key={step}
+                className={
+                  "step " +
+                  (i === current ? "now" : i > current ? "later" : "done")
+                }
+                aria-current={i === current ? "step" : undefined}
+              >
+                <span>
+                  <Icon className="ico" />
+                </span>
+                {step}
+              </li>
+            );
+          })}
+        </ol>
+        <button
+          type="button"
+          className="disclose"
+          aria-expanded={open}
+          aria-controls="order-events"
+          onClick={onToggle}
+        >
+          {open
+            ? "Hide details"
+            : isReturn
+              ? "Return details"
+              : order.status === "cancelled"
+                ? "View history"
+                : "Tracking details"}
+          <ChevronDown className="ico" />
+        </button>
+      </div>
+      <div className="events" id="order-events" hidden={!open}>
+        <div className="row split">
+          <h2 className="display">{title}</h2>
+          <button
+            type="button"
+            className="link"
+            disabled={checking}
+            onClick={onRefresh}
+          >
+            <RefreshCw className={"ico" + (checking ? " spin" : "")} />
+            <span aria-live="polite">
+              {checking
+                ? "Checking…"
+                : refreshed
+                  ? "Up to date"
+                  : "Check status"}
+            </span>
+          </button>
         </div>
-      )}
+        <ol>
+          {current > 0 && (
+            <li className="event">
+              <CurrentIcon className="ico" />
+              <div>
+                <strong>
+                  {isReturn && ["Requested", "Approved", "Declined"].includes(name)
+                    ? "Return " + name.toLowerCase()
+                    : name}
+                </strong>
+                <p className="caption">{description}</p>
+              </div>
+            </li>
+          )}
+          {isReturn && (
+            <li className="event">
+              <MapPin className="ico" />
+              <div>
+                <strong>Delivered</strong>
+                <p className="caption">Your original order was delivered.</p>
+              </div>
+            </li>
+          )}
+          {order.isPaid && !orderNeedsPaymentReview(order) && (
+            <li className="event">
+              <CreditCard className="ico" />
+              <div>
+                <strong>Payment received</strong>
+                <p className="caption">
+                  {order.paymentMethod === "stripe"
+                    ? "Paid through Stripe."
+                    : "Payment confirmed."}
+                </p>
+              </div>
+            </li>
+          )}
+          <li className="event">
+            <ShoppingBag className="ico" />
+            <div>
+              <strong>Order placed</strong>
+              <p className="caption">
+                {itemCount(order)}
+                {order.address?.city &&
+                  " for delivery to " +
+                    [order.address.city, order.address.state]
+                      .filter(Boolean)
+                      .join(", ")}
+              </p>
+            </div>
+            {date && <time dateTime={date.iso}>{date.label}</time>}
+          </li>
+        </ol>
+        <dl className="references caption">
+          <div>
+            <dt>Order reference</dt>
+            <dd>{order.id}</dd>
+          </div>
+          <div>
+            <dt>Order status</dt>
+            <dd>{ORDER_STATUS_LABELS[order.status] || order.status}</dd>
+          </div>
+          <div>
+            <dt>Placed</dt>
+            <dd>
+              {date
+                ? formatDistanceToNow(new Date(date.iso), { addSuffix: true })
+                : "Not recorded"}
+            </dd>
+          </div>
+          {order.paymentIntentId && (
+            <div>
+              <dt>Payment reference</dt>
+              <dd>{order.paymentIntentId}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
-import { AlertCircle, RefreshCw, RotateCcw, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AlertCircle, RefreshCw, ArrowRight, X } from "lucide-react";
+import type { Order } from "@/lib/types";
+import { OrderPhoto, amount, itemCount } from "./order-record";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,7 @@ export type OrderAction = "cancel" | "return";
 
 export function OrderActionDialog({
   action,
-  orderReference,
+  order,
   eligible,
   pending,
   checking,
@@ -28,7 +29,7 @@ export function OrderActionDialog({
   onRestoreFocus,
 }: {
   action: OrderAction | null;
-  orderReference: string;
+  order: Order;
   eligible: boolean;
   pending: boolean;
   checking: boolean;
@@ -49,7 +50,7 @@ export function OrderActionDialog({
       }}
     >
       <AlertDialogContent
-        className="forge-order-action-dialog"
+        className="forge-bag order-ui order-dialog"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onRestoreFocus();
@@ -59,24 +60,42 @@ export function OrderActionDialog({
         }}
       >
         <AlertDialogHeader>
-          <span
-            className={`forge-order-dialog-icon ${cancel ? "is-cancel" : ""}`}
-            aria-hidden="true"
-          >
-            {cancel ? <XCircle size={27} /> : <RotateCcw size={27} />}
-          </span>
-          <p className="forge-eyebrow">ORDER #{orderReference}</p>
-          <AlertDialogTitle>
-            {cancel ? "Cancel this order?" : "Request a return?"}
+          <div className="row split">
+            <div className="kicker">
+              Order #{order.id.slice(0, 8).toUpperCase()}
+            </div>
+            <button
+              type="button"
+              className="close"
+              aria-label="Close"
+              disabled={pending}
+              onClick={onClose}
+            >
+              <X size={21} />
+            </button>
+          </div>
+          <AlertDialogTitle className="display">
+            {cancel ? "Cancel order?" : "Request a return?"}
           </AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="caption">
             {cancel
-              ? "This sends a cancellation request for your pending, unpaid cash-on-delivery order. Your order status changes only after the server confirms it."
-              : "This sends a return request for your delivered order. Return eligibility and next steps are decided by the server; no refund is confirmed here."}
+              ? "This cancels the entire order. You haven’t been charged, and you won’t need to pay on delivery. This can’t be undone."
+              : "This request covers every item in the order. We’ll review it before issuing a refund."}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <div className="row split reviewline">
+          <div className="row">
+            <span className="mini-pics">
+              {order.items.slice(0, 3).map((item, i) => (
+                <OrderPhoto key={i} item={item} />
+              ))}
+            </span>
+            {itemCount(order)}
+          </div>
+          <b>{amount(order.total)}</b>
+        </div>
         {error && (
-          <div className="forge-order-action-error" role="alert">
+          <div className="tip alert" role="alert">
             <AlertCircle size={17} />
             <div>
               <strong>The request could not be confirmed.</strong>
@@ -90,14 +109,14 @@ export function OrderActionDialog({
               Refresh the order status before retrying. A connection failure can
               happen after a request reaches the server.
             </p>
-            <Button
-              variant="outline"
+            <button
+              className="link"
               disabled={checking || pending}
               onClick={onRefresh}
             >
               <RefreshCw size={15} />
               {checking ? "Checking order…" : "Refresh order status"}
-            </Button>
+            </button>
           </div>
         )}
         {statusUnavailable && (
@@ -112,22 +131,10 @@ export function OrderActionDialog({
             order details before continuing.
           </p>
         )}
-        {pending && (
-          <p className="forge-order-dialog-status" role="status">
-            <span className="forge-processing">
-              <i />
-              {cancel
-                ? "Requesting cancellation…"
-                : "Submitting return request…"}
-            </span>
-          </p>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>
-            {!eligible ? "Back to order" : cancel ? "Keep my order" : "Go back"}
-          </AlertDialogCancel>
+
+        <AlertDialogFooter className="ctas">
           <AlertDialogAction
-            className={cancel ? "forge-order-dialog-cancel" : ""}
+            className={cancel ? "primary danger" : "primary"}
             disabled={
               pending ||
               checking ||
@@ -140,13 +147,25 @@ export function OrderActionDialog({
               onConfirm();
             }}
           >
-            {cancel ? <XCircle size={15} /> : <RotateCcw size={15} />}
-            {pending
-              ? "Processing…"
-              : cancel
-                ? "Confirm cancellation"
-                : "Submit return request"}
+            {pending ? (
+              cancel ? (
+                "Requesting cancellation…"
+              ) : (
+                "Submitting return request…"
+              )
+            ) : checking ? (
+              "Checking order…"
+            ) : cancel ? (
+              "Yes, cancel order"
+            ) : (
+              <>
+                Submit return request <ArrowRight className="ico" />
+              </>
+            )}
           </AlertDialogAction>
+          <AlertDialogCancel className="secondary" disabled={pending}>
+            {!eligible ? "Back to order" : cancel ? "Keep order" : "Go back"}
+          </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

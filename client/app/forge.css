@@ -1345,9 +1345,7 @@ button:disabled {
 .forge-compare-table tr:nth-child(even) {
   background: #121b27;
 }
-.forge-invoice {
-  display: none;
-}
+
 @keyframes forge-scene {
   to {
     transform: scale(1.025) translateY(-4px);
@@ -1719,77 +1717,5 @@ button:disabled {
   [data-sonner-toaster],
   .forge-skip {
     display: none !important;
-  }
-  .forge-order-page > *:not(.forge-invoice) {
-    display: none !important;
-  }
-  .forge-invoice {
-    display: block !important;
-    background: white;
-    color: #142335;
-    font-size: 11pt;
-  }
-  .forge-invoice .forge-brand {
-    color: #142335;
-  }
-  .forge-invoice .text-primary,
-  .forge-invoice .forge-mark {
-    color: #087b6d;
-  }
-  .forge-invoice header {
-    display: flex !important;
-    justify-content: space-between;
-    padding-bottom: 20px;
-    border-bottom: 3px solid #087b6d;
-  }
-  .forge-invoice h2 {
-    font-size: 30pt;
-    font-weight: 800;
-    letter-spacing: -1px;
-  }
-  .forge-invoice-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    padding-block: 24px;
-  }
-  .forge-invoice table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 25px;
-  }
-  .forge-invoice th,
-  .forge-invoice td {
-    text-align: left;
-    padding: 12px 8px;
-    border-bottom: 1px solid #ccd4dc;
-  }
-  .forge-invoice th {
-    color: #087b6d;
-    font-size: 9pt;
-  }
-  .forge-invoice tr {
-    break-inside: avoid;
-  }
-  .forge-invoice-totals {
-    margin-left: auto;
-    width: 45%;
-  }
-  .forge-invoice-totals > div {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px;
-  }
-  .forge-invoice-totals > div:last-child {
-    border-top: 2px solid #087b6d;
-    font-weight: 800;
-    font-size: 15pt;
-  }
-  .forge-invoice-note {
-    margin-top: 45px;
-    font-size: 9pt;
-    color: #526274;
-    border-top: 1px solid #ccd4dc;
-    padding-top: 20px;
   }
 }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 218" aria-hidden="true">
+<defs><pattern id="cf9dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.15" fill="#120d0a"/></pattern></defs>
+<g transform="rotate(-10 170 107)" fill="#ff680e"><path d="M5 66 177 59 163 64ZM21 80 158 70 154 77ZM28 161 180 148 159 156ZM64 175 152 164 159 169Z"/><path fill="#fff6e5" d="m24 133 132-13v5zM59 147l76-9-8 6zM40 95l103-10-13 6z"/></g>
+<g class="carton"><g transform="rotate(-11 205 108)" stroke="#120f0b" stroke-linejoin="round">
+<path fill="#fff7e6" stroke="#fff7e6" stroke-width="15" d="M106 49 187 16 293 48 293 151 212 198 106 159Z"/>
+<g stroke-width="4.7"><path fill="#ffac41" d="M106 49 187 16 293 48 212 85Z"/>
+<path fill="#ff7211" d="M106 49 212 85 212 198 106 159Z"/>
+<path fill="#e34805" d="M212 85 293 48 293 151 212 198Z"/></g>
+<path stroke="none" fill="url(#cf9dots)" opacity=".56" d="M214 90 290 54V72L214 162ZM240 179 290 123v26Z"/>
+<path stroke-width="2" fill="#16110d" d="M137 60 217 25 241 32 161 68 161 94 155 89 151 91 146 86 141 87 137 82Z"/>
+<path stroke-width="2" d="m148 32 104 34v30"/>
+<g transform="matrix(1 .36 -.08 1 133 91)" stroke="none" fill="#15100c"><path d="M13 6H67L55 20H17L4 28ZM12 27H52L40 41H25L15 59H0Z"/></g>
+<path fill="none" stroke-width="2.4" d="m116 146 10 4m-10 1 17 6m61-1 10 4m-14-2 14 6m-14-1 14 6m-14-1 14 6"/>
+<g transform="matrix(1 -.5 0 1 224 117)">
+<rect x="0" y="0" width="57" height="50" fill="#fff8e7" stroke-width="2.4"/>
+<path stroke-width="2" d="M6 6h27M6 11h20M6 17h44M6 22h45"/>
+<path stroke-width="1.5" d="M6 28v15m8-15v15m4-15v15m12-15v15m8-15v15m5-15v15m8-15v15"/>
+<path stroke-width="3.7" d="M10 28v15m13-15v15m12-15v15m12-15v15"/></g>
+<path fill="none" stroke="#ffc25c" stroke-width="3" d="M111 60v95l47 17M207 92v49"/>
+</g></g>
+<g fill="#fff5e6"><path d="m75 25 5 13 14 4-14 4-5 14-4-14-13-4 13-4zm232 103 4 11 12 4-12 3-4 12-3-12-12-3 12-4zM109 183l3 8 9 2-9 3-3 8-2-8-9-3 9-2Z"/></g>
+<g fill="none" stroke="#ff630e" stroke-linecap="round" stroke-width="5"><path d="m303 43 23-18m-17 31 28-5m-45-22 9-17M65 117l10-14m-12 2 15 10"/></g>
+</svg>

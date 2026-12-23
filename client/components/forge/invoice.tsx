@@ -1,14 +1,43 @@
 "use client";
+import Link from "next/link";
 import { useRef } from "react";
-import { Download, Printer } from "lucide-react";
+import { ArrowLeft, Download, Printer } from "lucide-react";
 import { Brand } from "./brand";
-import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/format";
+import {
+  OrderTotals,
+  PaymentRecord,
+  ShippingAddress,
+  amount,
+  itemCount,
+} from "./order-record";
+import { recordedLineTotal, hasInvoicePricing } from "@/lib/order-detail";
+import { orderDate, ORDER_STATUS_LABELS } from "@/lib/order-history";
 import type { Order } from "@/lib/types";
 
-const standaloneStyles = `body{font:14px/1.6 Arial,sans-serif;max-width:850px;margin:40px auto;padding:30px;color:#142335}.forge-invoice header,.forge-invoice-meta{display:flex;justify-content:space-between;gap:25px}.forge-invoice header{border-bottom:3px solid #087b6d;padding-bottom:20px}.forge-brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800}.forge-mark,.text-primary{color:#087b6d}.forge-wordmark-dot{display:none}h2{font-size:36px;margin:0}h3{font-size:14px;margin-top:30px}p{margin:5px 0}.forge-invoice-meta{padding:20px 0}.forge-invoice-meta>div{max-width:50%}table{width:100%;border-collapse:collapse;margin:25px 0}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ccd4dc}th{font-size:11px;color:#087b6d}.forge-invoice-totals{margin-left:auto;width:45%}.forge-invoice-totals>div{display:flex;justify-content:space-between;padding:8px}.forge-invoice-totals>div:last-child{border-top:2px solid #087b6d;font-size:20px;font-weight:bold}.forge-invoice-note{font-size:12px;color:#526274;border-top:1px solid #ccd4dc;padding-top:20px;margin-top:40px}@media print{@page{size:A4;margin:18mm}body{margin:0;padding:0}tr{break-inside:avoid}}`;
-
-export function Invoice({ order }: { order: Order }) {
+// Keep the downloaded document self-contained, including offline print styles.
+const standaloneStyles = `
+body{font:14px/1.55 Arial,sans-serif;max-width:850px;margin:4% auto;padding:3%;color:#0d0c0b;overflow-wrap:anywhere}
+.billtop,.row,.forge-brand{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.forge-mark{color:#ff600c}.forge-brand{font-size:22px;font-weight:900;letter-spacing:-1px}
+.billtop{flex-wrap:wrap;border-bottom:2px solid;padding-bottom:18px}h1{font:bold italic 38px Arial;margin:0}
+.billinfo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;margin:30px 0}
+.billinfo b{display:block}address{font-style:normal}p,dd{margin:0}.stamp{font-weight:bold}.ico,.shortunit{display:none}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:12px 6px;border-bottom:1px solid #d3cabe}
+th{background:#0d0c0b;color:white}th:first-child,td:first-child{text-align:left}
+.sums{margin:24px 0 28px auto;max-width:340px}.sums div{padding:6px 0}.grand{border-top:1px solid;font-size:20px}
+.billend{border-top:1px dashed #aaa;padding-top:22px;flex-wrap:wrap;margin-bottom:12px}.caption{font-size:13px;color:#635b53}
+@media(max-width:500px){th:nth-child(3),td:nth-child(3){display:none}.shortunit{display:block}}
+@media print{@page{size:A4;margin:18mm}body{margin:0;padding:0}tr,.sums{break-inside:avoid}th{background:white;color:black}}
+`;
+export function Invoice({
+  order,
+  visible,
+}: {
+  order: Order;
+  visible: boolean;
+}) {
+  const date = orderDate(order.createdAt);
+  const first = order.address?.fullName?.trim().split(/\s+/)[0];
   const ref = useRef<HTMLElement>(null);
   function download() {
     if (!ref.current) return;
@@ -23,125 +52,93 @@ export function Invoice({ order }: { order: Order }) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  if (!hasInvoicePricing(order)) return null;
   return (
-    <>
-      <div className="my-6 flex flex-wrap gap-3">
-        <Button variant="outline" onClick={() => window.print()}>
-          <Printer />
-          Print / save PDF
-        </Button>
-        <Button variant="outline" onClick={download}>
-          <Download />
-          Download invoice
-        </Button>
-      </div>
-      <section
-        ref={ref}
-        className="forge-invoice"
-        aria-label="Printable order invoice"
-      >
-        <header>
+    <div className={visible ? "invoice-view" : "print-copy"}>
+      {visible && (
+        <div className="tools row split">
+          <Link
+            className="link"
+            href={"/orders/" + encodeURIComponent(order.id)}
+            prefetch={false}
+          >
+            <ArrowLeft className="ico" />
+            Order details
+          </Link>
+          <button className="link" onClick={download}>
+            <Download className="ico" />
+            Download invoice
+          </button>
+          <button className="primary" onClick={() => window.print()}>
+            <Printer className="ico" />
+            Print / Save PDF
+          </button>
+        </div>
+      )}
+      <article className="invoice" ref={ref}>
+        <div className="billtop row split">
+          <Brand workshop />
+          <h1 className="display">Invoice</h1>
+        </div>
+        <div className="billinfo">
           <div>
-            <Brand />
-            <p>Forge your advantage.</p>
+            <b>Ship to</b>
+            <ShippingAddress order={order} />
           </div>
           <div>
-            <h2>INVOICE</h2>
-            <p>Order #{order.id.slice(0, 8).toUpperCase()}</p>
-          </div>
-        </header>
-        <div className="forge-invoice-meta">
-          <div>
-            <h3>SHIP TO</h3>
-            {order.address ? (
-              <>
-                <p>
-                  <strong>{order.address.fullName}</strong>
-                </p>
-                <p>{order.address.address}</p>
-                <p>
-                  {order.address.city}, {order.address.state}{" "}
-                  {order.address.postalCode}
-                </p>
-                <p>{order.address.country}</p>
-              </>
-            ) : (
-              <p>No shipping address recorded.</p>
-            )}
+            <b>Order #{order.id.slice(0, 8).toUpperCase()}</b>
+            {date?.label || "Date not recorded"}
+            <br />
+            {itemCount(order)} ·{" "}
+            {ORDER_STATUS_LABELS[order.status] || order.status}
           </div>
           <div>
-            <h3>ORDER DETAILS</h3>
-            <p>
-              Date:{" "}
-              {order.createdAt
-                ? new Date(order.createdAt).toLocaleDateString("en-US")
-                : "Not recorded"}
-            </p>
-            <p>Status: {order.status}</p>
-            <p>
-              Payment:{" "}
-              {order.isPaid
-                ? "Paid"
-                : order.paymentMethod === "cod"
-                  ? "Due on delivery"
-                  : "Pending"}
-            </p>
-            <p>Method: {order.paymentMethod || "Not recorded"}</p>
-            <p>Currency: USD</p>
+            <b>Payment</b>
+            <PaymentRecord order={order} />
           </div>
         </div>
-        <table>
-          <caption className="sr-only">Order line items</caption>
+        <table aria-label="Invoice items">
           <thead>
             <tr>
-              <th scope="col">YOUR LOADOUT</th>
-              <th scope="col">QTY</th>
-              <th scope="col">UNIT PRICE</th>
-              <th scope="col">TOTAL</th>
+              <th scope="col">Product</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Unit price</th>
+              <th scope="col">Amount</th>
             </tr>
           </thead>
           <tbody>
-            {order.items.map((item, index) => (
-              <tr key={`${item.productId}-${index}`}>
-                <td>{item.name || `Item ${index + 1}`}</td>
+            {order.items.map((item, i) => (
+              <tr key={i}>
+                <td>
+                  <strong>{item.name || "Item " + (i + 1)}</strong>
+                  <span className="shortunit">{amount(item.price)} each</span>
+                </td>
                 <td>{item.quantity}</td>
-                <td>{formatPrice(item.price ?? 0)}</td>
-                <td>{formatPrice((item.price ?? 0) * item.quantity)}</td>
+                <td>{amount(item.price)}</td>
+                <td>{amount(recordedLineTotal(item))}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="forge-invoice-totals">
-          <div>
-            <span>Subtotal</span>
-            <span>{formatPrice(order.subtotal ?? 0)}</span>
-          </div>
-          <div>
-            <span>Discount</span>
-            <span>−{formatPrice(order.discount ?? 0)}</span>
-          </div>
-          <div>
-            <span>Shipping</span>
-            <span>{formatPrice(order.shipping ?? 0)}</span>
-          </div>
-          <div>
-            <span>Tax</span>
-            <span>{formatPrice(order.tax ?? 0)}</span>
-          </div>
-          <div>
-            <span>Total</span>
-            <span>{formatPrice(order.total ?? 0)}</span>
-          </div>
+        <OrderTotals order={order} />
+        <div className="billend row split">
+          <b>
+            {order.status === "cancelled"
+              ? "Order cancelled"
+              : order.status === "refunded"
+                ? "Order refunded"
+                : first
+                  ? "Thank you, " + first + "."
+                  : "Thank you."}
+          </b>
+          <span className="caption">All amounts in USD</span>
         </div>
-        <div className="forge-invoice-note">
-          <p>Good gear. Great games. Thanks for choosing CustomForge.</p>
-          <p>
-            Order reference: {order.id}. Payment status reflects the server
-            record at the time this invoice was generated.
-          </p>
-          <p>This is an order invoice, not a separate proof of payment.</p>
-        </div>
-      </section>
-    </>
+        <p className="caption">
+          Order reference: {order.id}. This invoice reflects the recorded order
+          and does not serve as separate proof of payment.
+        </p>
+      </article>
+    </div>
   );
 }
