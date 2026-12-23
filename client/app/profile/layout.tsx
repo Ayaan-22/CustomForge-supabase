@@ -25,14 +25,16 @@ export default function ProfileLayout({
 
   if (isLoading || !isAuthenticated || !user) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-40" />
-          <Skeleton className="h-96 w-full" />
+      <div className="account-ui forge-bag" role="status">
+        <span className="sr-only">Opening your account…</span>
+        <div className="gutter space-y-4 py-8">
+          <Skeleton className="h-6 w-40 rounded-none bg-black/10" />
+          <Skeleton className="h-44 w-full rounded-none bg-black/10" />
+          <Skeleton className="h-96 w-full rounded-none bg-black/5" />
         </div>
       </div>
     );
   }
 
-  return <AccountShell>{children}</AccountShell>;
+  return <AccountShell key={user.id}>{children}</AccountShell>;
 }

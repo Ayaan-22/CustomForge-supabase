@@ -5,16 +5,19 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ShieldCheck,
-  Shield,
   KeyRound,
-  Smartphone,
   Check,
   ArrowRight,
-  LockKeyhole,
   RefreshCw,
   AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountDelete } from "@/components/forge/account-delete";
+import { PasswordInput } from "@/components/forge/password-input";
+import {
+  SectionTitle,
+  VerificationStatus,
+} from "@/components/forge/account-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth-context";
@@ -243,76 +246,70 @@ export default function SecurityPage() {
           : -1;
   return (
     <div className="forge-security-page">
-      <header className="forge-security-heading">
-        <p className="forge-eyebrow">
-          <ShieldCheck size={16} /> ACCOUNT DEFENSE
-        </p>
-        <h1>Protect your command center.</h1>
-        <p>
-          Manage your password and add an authenticator check to your sign-in.
-        </p>
-      </header>
+      <SectionTitle title="Security &amp; 2FA" />
+      {stage === "idle" && (
+        <>
+          <div className="setting">
+            <div>
+              <h3>Email address</h3>
+              <p>{user.email}</p>
+            </div>
+            <VerificationStatus />
+          </div>
+          <div className="setting">
+            <div>
+              <h3>Password</h3>
+              <p>Use a unique password with at least eight characters.</p>
+            </div>
+            <Link href="/profile/change-password" className="link">
+              Change password
+            </Link>
+          </div>
+        </>
+      )}
       <section
         className="forge-security-panel"
         aria-labelledby="two-factor-heading"
       >
-        <div className="forge-security-overview">
-          <div className="forge-security-icon">
-            <Shield size={25} />
-          </div>
+        <div className="setting">
           <div>
-            <h2 id="two-factor-heading">Two-factor authentication</h2>
+            <h3 id="two-factor-heading">Two-factor authentication</h3>
             <p>
-              Your password plus a time-based code from your authenticator app.
+              {stage === "refresh"
+                ? "Status refresh pending"
+                : !statusKnown
+                  ? "Refresh your account to confirm its security status."
+                  : enabled
+                    ? "Your sign-in requires an authenticator code."
+                    : "Use an authenticator app to protect your account."}
             </p>
           </div>
-          <span
-            className={`forge-security-status ${enabled ? "is-enabled" : ""}`}
-          >
-            <i />
-            {stage === "refresh"
-              ? "Status refresh pending"
-              : !statusKnown
-                ? "Status unconfirmed"
-                : enabled
-                  ? "Enabled"
-                  : "Not enabled"}
-          </span>
+          {stage === "idle" && (
+            <>
+              {statusKnown ? (
+                <Button
+                  onClick={() => start(enabled ? "disable" : "password")}
+                  variant={enabled ? "outline" : "default"}
+                >
+                  {enabled ? "Turn off" : "Set up 2FA"} <ArrowRight size={16} />
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  disabled={pending}
+                  onClick={retryStatus}
+                >
+                  <RefreshCw
+                    className={pending ? "forge-security-spinner" : ""}
+                    size={16}
+                  />
+                  {pending ? "Refreshing account…" : "Refresh status"}
+                </Button>
+              )}
+            </>
+          )}
         </div>
-        {stage === "idle" ? (
-          <div className="forge-security-intro">
-            <p>
-              {!statusKnown
-                ? "Your current account response did not include a two-factor status. Refresh it before starting a security change."
-                : enabled
-                  ? "Your account currently requires an authenticator code. Keep access to the app when changing your account settings."
-                  : "Use an authenticator app to generate a fresh six-digit sign-in code. Setup is complete only after the server verifies your first code."}
-            </p>
-            {statusKnown ? (
-              <Button
-                onClick={() => start(enabled ? "disable" : "password")}
-                variant={enabled ? "outline" : "default"}
-              >
-                {enabled
-                  ? "Manage two-factor authentication"
-                  : "Set up authenticator"}
-                <ArrowRight size={16} />
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={retryStatus}
-              >
-                <RefreshCw
-                  className={pending ? "forge-security-spinner" : ""}
-                  size={16}
-                />
-                {pending ? "Refreshing account…" : "Refresh status"}
-              </Button>
-            )}
-          </div>
-        ) : (
+        {stage !== "idle" && (
           <div className="forge-security-flow">
             {setupStep >= 0 && (
               <ol
@@ -340,15 +337,16 @@ export default function SecurityPage() {
                 <h3>First, confirm it’s you.</h3>
                 <p>
                   Enter your current password to request a new authenticator
-                  setup key.
+                  setup key. Keep access to your authenticator app. CustomForge
+                  doesn’t issue backup codes.
                 </p>
                 <div className="forge-security-field">
                   <Label htmlFor="security-password">Current password</Label>
-                  <Input
+                  <PasswordInput
                     ref={passwordRef}
                     id="security-password"
                     name="password"
-                    type="password"
+                    visibilityLabel="current password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => {
@@ -541,11 +539,11 @@ export default function SecurityPage() {
                 </p>
                 <div className="forge-security-field">
                   <Label htmlFor="security-password">Current password</Label>
-                  <Input
+                  <PasswordInput
                     ref={passwordRef}
                     id="security-password"
                     name="password"
-                    type="password"
+                    visibilityLabel="current password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => {
@@ -671,36 +669,7 @@ export default function SecurityPage() {
           </div>
         )}
       </section>
-      <section
-        className="forge-security-password-panel"
-        aria-labelledby="password-heading"
-      >
-        <LockKeyhole size={24} />
-        <div>
-          <h2 id="password-heading">Your password. Your first defense.</h2>
-          <p>
-            Update your account password through the existing secure
-            password-change flow.
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/profile/change-password" prefetch={false}>
-            Change password
-            <ArrowRight size={15} />
-          </Link>
-        </Button>
-      </section>
-      <aside className="forge-security-guidance">
-        <Smartphone size={21} />
-        <div>
-          <h2>Keep your authenticator within reach.</h2>
-          <p>
-            Codes are generated by your app and change regularly. Setup and
-            status confirmation require a current account session. No backup
-            codes are issued by this flow.
-          </p>
-        </div>
-      </aside>
+      {stage === "idle" && <AccountDelete disabled={pending} />}
     </div>
   );
 }

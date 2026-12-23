@@ -1,892 +1,1286 @@
-/* Account routes share a calm command center; service and payment flows stay intact. */
-.forge-account {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 32px;
-  padding-block: 34px 70px;
-}
-.forge-account-sidebar {
-  align-self: start;
-  position: sticky;
-  top: 155px;
-  max-height: calc(100dvh - 175px);
-  border: 1px solid #2d3d50;
-  border-radius: 10px;
-  background: linear-gradient(150deg, #16212e, #101620);
-  overflow-y: auto;
-}
-.forge-account-identity {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 17px;
-  border-bottom: 1px solid #2c394b;
-}
-.forge-account-avatar {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 46px;
-  flex-shrink: 0;
-  color: #62f0dd;
-  border: 1px solid #62f0dd55;
-  background: #62f0dd09;
-  border-radius: 8px 3px 8px 3px;
-  font-size: 1.125rem;
-  font-weight: 800;
-}
-.forge-account-identity > div {
-  min-width: 0;
-}
-.forge-account-identity .forge-eyebrow {
-  font-size: 0.875rem;
-  letter-spacing: .05em;
-}
-.forge-account-identity strong {
-  display: block;
-  margin-top: 5px;
-  font-size: 1.125rem;
-  line-height: 1.5;
+.account-ui {
+  container: account / inline-size;
+  --warn: #a02f13;
+  --success: #155830;
+  --shade: #f0e8dc;
   overflow-wrap: anywhere;
 }
-.forge-account-identity div > span {
-  display: block;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  margin-top: 2px;
-  overflow-wrap: anywhere;
+.account-ui .crumb {
+  font-size: clamp(12px, 1.29cqw, 16px);
+  color: var(--text2);
+  padding-block: 2.05cqw;
+  gap: 7px;
+  flex-wrap: wrap;
 }
-.forge-account-sidebar nav {
-  display: grid;
-  gap: 5px;
-  padding: 12px;
+.account-ui .crumb .ico {
+  width: 12px;
+  height: 12px;
 }
-.forge-account-sidebar nav a {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 10px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  min-height: 58px;
-  color: #9facbf;
-  transition:
-    color 180ms,
-    background 180ms,
-    border-color 180ms;
+.account-ui .crumb strong {
+  color: var(--ink);
 }
-.forge-account-sidebar nav a:hover {
-  color: #f2f5fa;
-  background: #1b2938;
+.account-ui .crumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
-.forge-account-sidebar nav a[aria-current] {
-  color: #62f0dd;
-  background: #62f0dd0a;
-  border-color: #62f0dd3a;
-}
-.forge-account-sidebar nav a > svg {
-  flex-shrink: 0;
-}
-.forge-account-sidebar nav a span {
-  min-width: 0;
-}
-.forge-account-sidebar nav a strong {
-  display: block;
-  color: #e6eef9;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.forge-account-sidebar nav a[aria-current] strong {
-  color: #62f0dd;
-}
-.forge-account-sidebar nav a small {
-  display: block;
-  color: #9facbf;
-  font-size: 0.875rem;
-  margin-top: 3px;
-}
-.forge-account-nav-arrow {
-  margin-left: auto;
-  opacity: 0.7;
-}
-.forge-account-status {
-  display: grid;
-  gap: 10px;
-  padding: 17px 22px;
-  border-top: 1px solid #2c394b;
-}
-.forge-account-status span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: #b1bdcf;
-}
-.forge-account-status svg {
-  color: #a696ff;
-}
-.forge-account-content {
-  min-width: 0;
-}
-.forge-account-content > .container {
-  width: 100%;
-  max-width: none;
-  padding: 0;
-}
-.forge-account-content .font-heading {
-  font-family: var(--font-geist-sans), sans-serif;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-}
-.forge-account-page-heading {
-  margin-bottom: 27px;
-}
-.forge-account-page-heading h1 {
-  font-size: clamp(30px, 3.5vw, 43px);
-  font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  margin-block: 11px 14px;
-}
-.forge-account-page-heading > p:last-child {
-  max-width: 610px;
-  color: #a3adbe;
-  font-size: 1rem;
-  line-height: 1.75;
-}
-.forge-account-overview {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.forge-account-overview > div {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  padding: 19px 22px;
-  border: 1px solid #334056;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #1b2234, #101722);
-}
-.forge-account-overview > div > svg {
-  color: #a696ff;
-  margin-bottom: 6px;
-}
-.forge-account-overview > div > span {
-  color: #a3adbe;
-  font-size: 0.875rem;
-}
-.forge-account-overview strong {
-  font-size: 1.375rem;
-  font-weight: 650;
-}
-.forge-account-overview a {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 2px;
-  color: #62f0dd;
-  font-size: 0.875rem;
-  min-height: 36px;
-}
-.forge-account-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 25px;
-}
-.forge-account-shortcuts a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 76px;
-  padding: 13px 17px;
-  border: 1px solid #2e3d4e;
-  border-radius: 7px;
-  background: #111a25;
-}
-.forge-account-shortcuts a > svg:first-child {
-  color: #62f0dd;
-  flex-shrink: 0;
-}
-.forge-account-shortcuts a > svg:last-child {
-  margin-left: auto;
-  color: #a3adbe;
-  flex-shrink: 0;
-}
-.forge-account-shortcuts a strong {
-  display: block;
-  font-size: 0.9375rem;
-}
-.forge-account-shortcuts a small {
-  display: block;
-  margin-top: 4px;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-.forge-account-panel {
-  margin-top: 20px;
-  padding: 24px;
-  border: 1px solid #2f3d50;
-  border-radius: 10px;
-  background: #111722;
-}
-.forge-account-panel-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding-bottom: 20px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #2b3545;
-}
-.forge-account-panel-heading > svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: #62f0dd;
-}
-.forge-account-panel-heading h2 {
-  font-size: 1.375rem;
-  line-height: 1.35;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.forge-account-panel-heading p {
-  color: #a3adbe;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  margin-top: 6px;
-}
-.forge-account-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 19px;
-}
-.forge-account-field {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.forge-account-field label {
-  font-size: 0.9375rem;
-  color: #d8e2f0;
-}
-.forge-account-field-wide {
-  grid-column: 1 / -1;
-}
-.forge-account-field > p {
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-.forge-account-field input {
-  background: #0b111a;
-  min-height: 46px;
-}
-.forge-account-field input[readonly] {
-  color: #a3adbe;
-}
-.forge-account-password {
-  position: relative;
-}
-.forge-account-password input {
-  padding-right: 47px;
-}
-.forge-account-password button {
-  display: grid;
-  place-items: center;
+.account-ui .swoop {
   position: absolute;
-  top: 0;
+  color: var(--fire);
   right: 0;
-  min-width: 44px;
-  height: 100%;
-  color: #a3adbe;
-  border-radius: 5px;
+  width: 55%;
+  bottom: -0.17em;
+  transform: skewX(11deg) rotate(-4deg);
 }
-.forge-account-password button:hover {
-  color: #62f0dd;
-}
-.forge-account-verification-note {
+.account-ui .kicker {
+  font-size: clamp(11px, 1.13cqw, 14px);
+  font-weight: 820;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 18px;
-  color: #aeb9cc;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-.forge-account-verification-note svg {
-  color: #a696ff;
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-.forge-account-form-footer {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  gap: 9px;
+  margin: 0 0 1.25em;
+}
+.account-ui .kicker:before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 13px;
+  transform: skew(-20deg);
+  background: repeating-linear-gradient(
+    to right,
+    var(--fire) 0 4px,
+    transparent 4px 7px
+  );
+}
+.account-ui .fields {
+  display: grid;
+  gap: clamp(15px, 1.85cqw, 23px);
+}
+.account-ui .field {
+  min-width: 0;
+}
+.account-ui .inputwrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1.35px solid #8c8175;
+  min-height: clamp(48px, 5.4cqw, 64px);
+  background: #fffcf6;
+  padding: 0 0 0 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.account-ui .inputwrap:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--fire);
+}
+.account-ui .inputwrap > svg {
+  color: #6e665c;
+  width: 19px;
+}
+.account-ui .inputwrap input {
+  flex: 1;
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 480;
+  border: 0;
+  outline-offset: 1px;
+}
+.account-ui .inputwrap input::placeholder {
+  color: #776f64;
+}
+.account-ui .inputwrap input[type="password"] {
+  letter-spacing: 0.105em;
+  font-family: Arial, sans-serif;
+}
+.account-ui .inputwrap input[type="password"]::placeholder {
+  font: 400 16px var(--shop-font);
+  letter-spacing: normal;
+}
+.account-ui .inputwrap button {
+  width: 46px;
+  align-self: stretch;
+}
+.account-ui .inputwrap button:hover {
+  color: #ad3900;
+}
+.account-ui .link {
+  font-weight: 670;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.account-ui .link:hover {
+  color: #a53500;
+}
+.account-ui .primary {
+  width: 100%;
+  min-height: clamp(50px, 5.45cqw, 68px);
+  padding: 13px 18px;
+  background: var(--fire);
+  color: var(--ink);
+  gap: 12px;
+  line-height: 1.25;
+  font-size: clamp(16px, 1.73cqw, 22px);
+  font-weight: 780;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 22px;
+  text-align: left;
+  letter-spacing: -0.032em;
 }
-.forge-account-form-footer > span {
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.6;
+.account-ui .primary:hover {
+  background: #ff7a31;
 }
-.forge-account-form-footer > div {
+.account-ui .primary .ico {
+  transition: translate 0.2s;
+}
+.account-ui .primary:hover .ico {
+  translate: 4px;
+}
+.account-ui .tip {
+  background: #f1e8da;
+  padding: 14px 15px;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.forge-account-form-footer button {
-  font-size: 0.9375rem;
-}
-.forge-account-feedback {
-  display: flex;
+  gap: 11px;
   align-items: flex-start;
-  gap: 8px;
-  margin-top: 17px;
-  padding: 12px 13px;
-  border: 1px solid #62f0dd40;
-  border-radius: 6px;
-  background: #62f0dd0b;
-  color: #62f0dd;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  line-height: 1.5;
+  font-size: 14px;
+  margin-bottom: 19px;
 }
-.forge-account-feedback.is-error {
-  border-color: #ff8f9140;
-  background: #ff8f910b;
-  color: #ffacae;
-}
-.forge-account-feedback svg {
-  flex-shrink: 0;
+.account-ui .tip svg {
   margin-top: 2px;
 }
-.forge-account-danger {
-  border-color: #ff8f9145;
-  background: #1b141d;
+.account-ui .tip.alert {
+  border-left: 4px solid var(--warn);
+  color: #882a10;
+  background: #ffe3d5;
 }
-.forge-account-danger .forge-account-panel-heading > svg {
-  color: #ff8f91;
+.account-ui .tip.ok {
+  border-left: 4px solid var(--success);
+  color: var(--success);
+  background: #e6eddc;
 }
-.forge-account-danger > p {
-  color: #b8adbd;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  margin-bottom: 17px;
-}
-.forge-account-content [data-slot="card"] {
-  background: #111722;
-  border-color: #2f3d50;
-}
-.forge-account-content [data-slot="card-title"] {
-  font-size: 1.25rem;
-}
-.forge-account-content [data-slot="alert"] {
-  font-size: 0.9375rem;
-}
-.forge-account-content [data-slot="label"] {
-  line-height: 1.6;
-}
-.forge-orders-overview {
-  display: grid;
-  grid-template-columns: 0.8fr 0.8fr 1.1fr;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-.forge-orders-overview > div {
+.account-ui .strength {
   display: flex;
+  gap: 9px;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid #2f3d50;
-  border-radius: 7px;
-  background: #141c29;
-}
-.forge-orders-overview > div > svg {
-  color: #a696ff;
-  flex-shrink: 0;
-}
-.forge-orders-overview span {
-  color: #a3adbe;
-  font-size: 0.875rem;
-}
-.forge-orders-overview strong {
-  display: block;
-  color: #e6edf7;
-  font-size: 0.9375rem;
-  margin-top: 4px;
-  font-weight: 600;
-}
-.forge-order-filters {
-  background: #111722;
-  border: 1px solid #2f3d50;
-  border-radius: 8px;
-  padding: 18px;
-}
-.forge-order-filter-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.forge-order-filter-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-}
-.forge-order-filter-heading h2 svg {
-  color: #62f0dd;
-}
-.forge-order-filter-heading button {
-  color: #62f0dd;
-  font-size: 0.875rem;
-  min-height: 44px;
-}
-.forge-order-filters > p {
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.7;
   margin-top: 10px;
+  font-size: 13px;
+  font-weight: 670;
 }
-.forge-order-filter-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 17px;
-}
-.forge-order-filter-fields label {
-  min-width: 0;
-}
-.forge-order-filter-fields label > span {
-  display: block;
-  margin-bottom: 7px;
-  color: #d6e0ee;
-  font-size: 0.875rem;
-}
-.forge-order-search > div {
+.account-ui .strength div {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 11px;
-  border: 1px solid #425068;
-  border-radius: 5px;
-  background: #0b111a;
+  gap: 4px;
+  flex: 1;
 }
-.forge-order-search > div:focus-within {
-  border-color: #62f0dd;
-  box-shadow: 0 0 0 2px #62f0dd20;
+.account-ui .strength i {
+  background: #d9cfc2;
+  height: 5px;
+  flex: 1;
+  transition: background 0.18s;
 }
-.forge-order-search svg {
-  flex-shrink: 0;
-  color: #a3adbe;
+.account-ui .strength i.pass {
+  background: var(--fire);
 }
-.forge-order-search input {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  font-size: 0.9375rem;
-  background: transparent;
-  outline: none;
+.account-ui .strength.complete i.pass {
+  background: var(--success);
 }
-.forge-order-results {
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  margin-block: 15px;
+.account-ui .strength.complete {
+  color: var(--success);
 }
-.forge-order-list,
-.forge-order-loading {
-  display: grid;
-  gap: 16px;
-}
-.forge-order-card {
-  background: #111722;
-  border: 1px solid #304052;
-  border-radius: 9px;
-  padding: 20px;
-}
-.forge-order-card-heading {
+.account-ui .rules {
   display: flex;
-  align-items: flex-start;
-  gap: 13px;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  color: var(--text2);
+  font-size: 12px;
 }
-.forge-order-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 48px;
-  border: 1px solid #a696ff40;
-  border-radius: 6px;
-  background: #a696ff0c;
-  color: #a696ff;
-  flex-shrink: 0;
-}
-.forge-order-card-heading > div {
-  min-width: 0;
-}
-.forge-order-card-heading .forge-eyebrow {
-  font-size: 0.875rem;
-}
-.forge-order-card-heading h2 {
-  margin-top: 4px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.forge-order-card-heading time,
-.forge-order-date-missing {
-  display: block;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  margin-top: 5px;
-  line-height: 1.6;
-}
-.forge-order-card-heading time span {
-  opacity: 0.8;
-  font-size: 0.875rem;
-}
-.forge-order-badge {
+.account-ui .rules span {
   display: inline-flex;
   align-items: center;
-  min-height: 27px;
-  padding: 5px 9px;
-  margin-left: auto;
-  border: 1px solid #a696ff40;
-  border-radius: 4px;
-  color: #c3b7ff;
-  background: #a696ff0a;
-  font-size: 0.875rem;
+  gap: 4px;
+}
+.account-ui .rules .pass {
+  color: var(--success);
+}
+.account-ui .rules .ico {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+@keyframes accountUp {
+  from {
+    opacity: 0.3;
+    transform: translateY(7px);
+  }
+}
+.account-ui {
+  --paper: #fffdf8;
+  --good: #21613a;
+  --ash: #ece3d6;
+  --hot: #a53402;
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 1.52vw, 18px);
+}
+.account-ui .gutter {
+  padding-inline: max(3.6cqw, (100% - 1560px)/2);
+}
+.account-ui .crumb {
+  padding-block: 1.85cqw;
+}
+.account-ui .crumb a:not(:first-child) {
+  color: var(--ink);
+  font-weight: 700;
+}
+.account-ui .banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 3.1cqw 3.5cqw 4cqw;
+  background: var(--ink);
+  color: var(--bone);
+}
+.account-ui .banner img {
+  position: absolute;
+  z-index: -2;
+  width: 62%;
+  height: 100%;
+  right: 0;
+  top: 0;
+  object-fit: cover;
+  object-position: 52% 45%;
+  animation: accountZoom 0.7s cubic-bezier(0.15, 0.72, 0.26, 1);
+}
+.account-ui .banner:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    var(--ink) 40%,
+    #0d0c0be8 48%,
+    transparent 74%
+  );
+}
+.account-ui .banner h1 {
+  font-size: clamp(44px, 6.75cqw, 99px);
+  position: relative;
+  line-height: 1.14;
+  max-width: 73%;
+}
+.account-ui .banner .swoop {
+  width: 32%;
+  bottom: -0.19em;
+}
+.account-ui .banner .kicker {
+  margin-bottom: 0.88em;
+}
+.account-ui .sticker {
+  position: absolute;
+  right: 5.4%;
+  width: 15%;
+  top: 14%;
+  transform: rotate(11deg);
+  filter: drop-shadow(2px 5px 0 #0d0c0b9e);
+  animation: accountSticker 0.45s 0.18s both;
+}
+.account-ui .sticker:hover {
+  rotate: -8deg;
+  transition: rotate 0.2s;
+}
+.account-ui .layout {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: 4.3cqw;
+  padding-block: 3.6cqw 6cqw;
+}
+.account-ui .identity {
+  padding-bottom: 2.1cqw;
+  gap: 1.2cqw;
+}
+.account-ui .avatar {
+  background: var(--fire);
+  color: var(--ink);
+  width: clamp(42px, 5.2cqw, 70px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 79% 100%, 0 100%);
+}
+.account-ui .avatar span {
+  font-size: clamp(22px, 2.7cqw, 36px);
+  transform-origin: center;
+}
+.account-ui .identity strong {
+  font-size: clamp(16px, 1.94cqw, 26px);
+  display: block;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.account-ui .mini {
+  font-size: clamp(12px, 1.32cqw, 16px);
+  color: var(--text2);
+  line-height: 1.55;
+}
+.account-ui .verified {
+  color: var(--good);
+  font-weight: 680;
+  font-size: clamp(12px, 1.23cqw, 15px);
+  gap: 4px;
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.account-ui .verified .ico {
+  width: 1.14em;
+  height: 1.14em;
+}
+.account-ui .accountnav :is(button, a),
+.account-ui .mobilepick {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 1.2cqw;
+  padding: 1.25cqw 1.4cqw;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  min-height: 44px;
+  font-size: clamp(14px, 1.62cqw, 20px);
+}
+.account-ui .accountnav :is(button, a):hover {
+  background: var(--ash);
+}
+.account-ui .accountnav :is(button, a)[aria-current="page"],
+.account-ui .mobilepick {
+  background: var(--ink);
+  color: var(--bone);
+}
+.account-ui .accountnav :is(button, a)[aria-current="page"] .ico,
+.account-ui .mobilepick .ico:first-child {
+  color: var(--fire);
+}
+.account-ui .logout {
+  margin-top: 1.35cqw;
+  padding-top: 1.35cqw;
+  border-top: 1px solid var(--rule);
+}
+.account-ui .mobilepick {
+  display: none;
+}
+.account-ui .room {
+  min-width: 0;
+  animation: accountUp 0.3s ease-out;
+}
+.account-ui .sectiontitle {
+  margin-bottom: 1.7cqw;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.account-ui .sectiontitle h2 {
+  font-size: clamp(31px, 4.05cqw, 58px);
+  line-height: 1.18;
+}
+.account-ui .link {
+  font-size: clamp(13px, 1.46cqw, 18px);
+  gap: 6px;
+}
+.account-ui .link .ico {
+  width: 1.12em;
+  height: 1.12em;
+  transition: translate 0.2s;
+}
+.account-ui .link:hover .ico {
+  translate: 3px;
+}
+.account-ui .sectiontitle + .intro {
+  margin: -0.55cqw 0 2cqw;
+  color: var(--text2);
+  line-height: 1.55;
+}
+.account-ui .account-section + .account-section {
+  margin-top: 3.9cqw;
+}
+.account-ui .parcel {
+  padding: 2.15cqw;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.account-ui .parcel + .parcel {
+  margin-top: 16px;
+}
+.account-ui .parcel .stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 750;
+  background: #ffd9b8;
+  padding: 6px 10px;
+  font-size: clamp(12px, 1.38cqw, 16px);
+}
+.account-ui .stamp.done {
+  background: #e1ecd8;
+  color: var(--good);
+}
+.account-ui .parcel .order-meta {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.account-ui .pname {
+  font-weight: 770;
+  font-size: clamp(17px, 2.25cqw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.account-ui .orderitem {
+  display: grid;
+  grid-template-columns: 14% 1fr auto;
+  gap: 1.7cqw;
+  align-items: center;
+  margin-block: 1.95cqw;
+}
+.account-ui img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.account-ui .orderitem img {
+  aspect-ratio: 1;
+}
+.account-ui .orderitem .mini {
+  margin-top: 5px;
+}
+.account-ui .sum {
+  text-align: right;
+  font-weight: 780;
+  font-size: clamp(17px, 2.1cqw, 26px);
+  letter-spacing: -0.04em;
+}
+.account-ui .track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 2.1cqw 0 2.2cqw;
+  position: relative;
+}
+.account-ui .track:before,
+.account-ui .track:after {
+  content: "";
+  height: 3px;
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  top: 11px;
+  background: var(--rule);
+}
+.account-ui .track:after {
+  background: var(--fire);
+  right: 37.5%;
+  transform-origin: left;
+  animation: accountProgress 0.54s ease-out both;
+}
+.account-ui .track div {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(12px, 1.37cqw, 17px);
+  font-weight: 650;
+}
+.account-ui .track span {
+  display: grid;
+  place-items: center;
+  background: var(--fire);
+  width: 25px;
+  height: 25px;
+  margin: 0 auto 7px;
+  border-radius: 50%;
+}
+.account-ui .track .ico {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.65;
+}
+.account-ui .track .now span {
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow: 0 0 0 4px #ff600c50;
+}
+.account-ui .track .later {
+  color: var(--text2);
+  font-weight: 500;
+}
+.account-ui .track .later span {
+  background: var(--rule);
+}
+.account-ui .track[data-step="0"]:after {
+  display: none;
+}
+.account-ui .track[data-step="1"]:after {
+  right: 62.5%;
+}
+.account-ui .missing-photo {
+  aspect-ratio: 1;
+  background: var(--ash);
+  display: grid;
+  place-items: center;
+}
+.account-ui .missing-photo svg {
+  width: 42%;
+  height: auto;
+  color: var(--text2);
+}
+.account-ui .account-content,
+.account-ui .layout > aside,
+.account-ui .setting > div {
+  min-width: 0;
+}
+.account-ui .account-content {
+  display: block;
+}
+.account-ui .identity > div:last-child {
+  min-width: 0;
+}
+.account-ui .forge-select-trigger[data-slot="select-trigger"] {
+  justify-content: space-between;
+}
+.account-ui .setting .verified {
   flex-shrink: 0;
 }
-.forge-order-badge:is(.is-delivered, .is-paid) {
-  color: #62f0dd;
-  border-color: #62f0dd40;
-  background: #62f0dd0a;
+.account-ui .payment-summary p:first-letter {
+  text-transform: uppercase;
 }
-.forge-order-badge:is(.is-returned, .is-refunded, .is-cancelled) {
-  color: #ffacae;
-  border-color: #ff8f9140;
-  background: #ff8f910a;
+.account-ui .room {
+  scroll-margin-top: 90px;
 }
-.forge-order-badge:is(.is-pending, .is-processing) {
-  color: #e9ce99;
-  border-color: #e9ce9933;
-  background: #e9ce9908;
+.account-ui .fields {
+  grid-template-columns: minmax(0, 1fr);
 }
-.forge-order-items {
-  display: grid;
-  gap: 10px;
-  margin-block: 18px 13px;
-  padding-top: 16px;
-  border-top: 1px solid #2e394b;
+.account-ui .inputwrap input {
+  outline: none;
+  box-shadow: none;
 }
-.forge-order-items > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+.account-ui .inputwrap button {
+  flex: none;
 }
-.forge-order-items > div > span {
-  min-width: 0;
-  color: #c5cfdf;
-  overflow-wrap: anywhere;
+.account-ui .inputwrap:has([aria-invalid="true"]) {
+  border-color: var(--warn);
 }
-.forge-order-items small {
-  color: #a3adbe;
-  white-space: nowrap;
+.account-ui .payment-summary {
+  order: 1;
 }
-.forge-order-items strong {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.forge-order-items > p {
-  color: #a3adbe;
-  font-size: 0.875rem;
-}
-.forge-order-payment-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-.forge-order-payment-status > svg {
-  color: #62f0dd;
-}
-.forge-order-payment-status > span {
-  margin-left: auto;
-  color: #b7aacd;
-}
-.forge-order-card-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-top: 17px;
-  padding-top: 17px;
-  border-top: 1px solid #2e394b;
-}
-.forge-order-card-footer > div:first-child > span {
+.account-ui .empty {
   display: block;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  margin-bottom: 3px;
 }
-.forge-order-card-footer > div:first-child > strong {
-  font-size: 1.5rem;
-  font-weight: 650;
-  color: #f2f5fa;
+.account-ui button:not(:disabled) {
+  cursor: pointer;
 }
-.forge-order-card-footer > div:last-child {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.account-ui button:active {
+  transform: translateY(1px);
 }
-.forge-order-card-footer [data-slot="button"] {
-  font-size: 0.875rem;
-  padding-inline: 12px;
-}
-.forge-account-state {
+.account-ui .gear {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 15px;
-  border: 1px solid #2e3b50;
-  border-radius: 9px;
-  background:
-    radial-gradient(ellipse at top, #a696ff0c, transparent 70%), #111722;
-  padding: 48px 25px;
+  align-items: stretch;
 }
-.forge-account-state > svg {
-  color: #a696ff;
+.account-ui .gear .product {
+  justify-content: flex-start;
+  margin-bottom: 5px;
 }
-.forge-account-state h2 {
-  font-size: 1.5rem;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+.account-ui .row.buy {
+  margin-top: auto;
+  flex-wrap: wrap;
 }
-.forge-account-state p:not(.forge-eyebrow) {
-  max-width: 440px;
-  color: #a3adbe;
-  font-size: 0.9375rem;
-  line-height: 1.8;
+.account-ui .buy .tocart {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: none;
 }
-.forge-account-state .forge-eyebrow {
-  font-size: 0.875rem;
+.account-ui .pending,
+.account-ui .problem {
+  background: var(--ash);
+  padding: 20px;
 }
-.forge-order-no-results {
-  padding-block: 35px;
+.account-ui .problem {
+  color: var(--warn);
 }
-.forge-order-pagination {
+.account-ui .details .problem {
+  margin-block: 10px;
+}
+.account-ui .pending {
+  animation: accountPulse 0.9s infinite alternate;
+}
+@keyframes accountPulse {
+  to {
+    opacity: 0.65;
+  }
+}
+.account-ui .account-section .details p,
+.account-ui .account-section .details a {
+  overflow-wrap: anywhere;
+}
+.account-ui [data-slot="button"] {
+  display: inline-flex;
+  gap: 9px;
+  min-height: 44px;
+  height: auto;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: 0;
+  white-space: normal;
+  background: var(--fire);
+  color: var(--ink);
+  font: 700 15px/1.35 var(--shop-font);
+  box-shadow: none;
+}
+.account-ui [data-slot="button"]:hover {
+  background: #ff7a31;
+  box-shadow: none;
+}
+.account-ui [data-slot="button"]:is(.bg-background, .hover\:bg-accent) {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.account-ui .forge-account-page-heading {
+  margin-bottom: 22px;
+}
+.account-ui .forge-account-page-heading .forge-eyebrow {
+  display: none;
+}
+.account-ui .forge-account-page-heading h2 {
+  font: 400 clamp(31px, 4.05cqw, 58px)/1.18 var(--headline);
+  transform: skewX(-11deg);
+  transform-origin: bottom left;
+  width: fit-content;
+  letter-spacing: -0.022em;
+  margin-bottom: 12px;
+}
+.account-ui .forge-account-page-heading p {
+  color: var(--text2);
+  line-height: 1.55;
+}
+.account-ui .forge-order-filters {
+  border-block: 1px solid var(--rule);
+  padding-block: 18px;
+}
+.account-ui .forge-order-filter-heading,
+.account-ui .forge-order-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+}
+.account-ui .forge-order-filter-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+.account-ui .forge-order-filter-heading button {
+  text-decoration: underline;
+}
+.account-ui .forge-order-filters p,
+.account-ui .forge-order-results {
+  color: var(--text2);
+  font-size: 14px;
+  margin: 10px 0 15px;
+  line-height: 1.5;
+}
+.account-ui .forge-order-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.account-ui .forge-order-search > span,
+.account-ui .forge-select-field > label {
+  font-size: 14px;
+  display: block;
+  color: var(--ink);
+  font-weight: 680;
+}
+.account-ui .forge-order-search > span {
+  margin-bottom: 7px;
+}
+.account-ui .forge-order-search > div,
+.account-ui .forge-select-trigger[data-slot] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid #8c8175;
+  min-height: 46px;
+  padding: 0 10px;
+  color: var(--ink);
+  border-radius: 0;
+  font-size: 15px;
+}
+.account-ui .forge-order-search input {
+  background: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.account-ui .forge-order-pagination {
+  margin-top: 20px;
+}
+.account-ui .forge-account-state {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-block: 22px;
+}
+.account-ui .forge-account-state .forge-eyebrow {
+  color: var(--hot);
+}
+.account-ui .forge-order-loading {
+  display: grid;
   gap: 12px;
-  margin-top: 24px;
 }
-.forge-order-pagination span {
-  color: #a3adbe;
+.account-ui .forge-order-loading > div {
+  background: var(--ash);
+}
+.account-dialog[data-slot],
+body:has(.account-ui) .forge-auth-modal {
+  border: 1px solid #0d0c0b;
+  border-radius: 0;
+  background: #fbf5eb;
+  color: #0d0c0b;
+  color-scheme: light;
+  box-shadow: 6px 6px #0d0c0b;
+}
+:is(.account-dialog, body:has(.account-ui) .forge-auth-modal)
+  :is([data-slot$="description"], label, .forge-auth-field-help) {
+  color: #635b53;
+}
+:is(.account-dialog, body:has(.account-ui) .forge-auth-modal)
+  [data-slot$="title"] {
   font:
-    0.875rem ui-monospace,
-    monospace;
+    400 34px/1.2 var(--bag-display),
+    Impact,
+    sans-serif;
+  transform: skewX(-10deg);
+  transform-origin: bottom left;
 }
-.forge-order-pagination button {
-  font-size: 0.9375rem;
+body:has(.account-ui) .forge-auth-modal .forge-auth-field input {
+  background: #fffdf8;
+  color: #0d0c0b;
+  border: 1px solid #8c8175;
+  border-radius: 0;
 }
-@media (max-width: 1100px) and (min-width: 768px) {
-  .forge-account {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 23px;
+body:has(.account-ui) .forge-auth-modal .forge-auth-modal-icon {
+  color: #0d0c0b;
+  background: #ff600c;
+  border: 0;
+  border-radius: 0;
+}
+body:has(.account-ui) .forge-auth-modal .forge-auth-field-error {
+  color: #a02f13;
+}
+:is(.account-dialog, body:has(.account-ui) .forge-auth-modal)
+  [data-slot="dialog-close"] {
+  color: #0d0c0b;
+}
+:is(.account-dialog, body:has(.account-ui) .forge-auth-modal)
+  [data-slot$="footer"]
+  button {
+  background: transparent;
+  color: #0d0c0b;
+  border: 1px solid #0d0c0b;
+  border-radius: 0;
+}
+:is(.account-dialog, body:has(.account-ui) .forge-auth-modal)
+  [data-slot$="footer"]
+  button:last-child {
+  background: #ff600c;
+  border-color: transparent;
+}
+.account-dialog.danger [data-slot$="footer"] button:last-child {
+  background: #a02f13;
+  color: #fffdf8;
+}
+@container account (max-width:1040px) {
+  .account-ui .forge-order-filter-fields {
+    grid-template-columns: 1fr 1fr;
   }
-  .forge-account-sidebar {
-    top: 151px;
+  .account-ui .forge-order-search {
+    grid-column: 1/-1;
   }
-  .forge-account-identity {
-    padding: 16px 13px;
-    gap: 10px;
-  }
-  .forge-account-identity .forge-eyebrow {
-    font-size: 0.875rem;
-  }
-  .forge-account-sidebar nav {
-    padding: 9px;
-  }
-  .forge-account-sidebar nav a {
-    gap: 8px;
-    padding-inline: 8px;
-  }
-  .forge-account-nav-arrow {
-    display: none;
-  }
-  .forge-account-panel {
-    padding: 20px;
-  }
-  .forge-account-shortcuts,
-  .forge-order-filter-fields {
+}
+@container account (max-width:530px) {
+  .account-ui .forge-order-filter-fields {
     grid-template-columns: 1fr;
   }
-  .forge-orders-overview {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .account-ui .setting > div {
+    overflow-wrap: anywhere;
   }
-  .forge-orders-overview > div:last-child {
-    grid-column: 1 / -1;
+  .account-ui .setting .link {
+    margin-top: 12px;
+  }
+  .account-ui .formend {
+    gap: 14px;
+  }
+  .account-ui .forge-order-pagination {
+    justify-content: center;
   }
 }
-@media (max-width: 767px) {
-  .forge-account {
-    grid-template-columns: 1fr;
-    gap: 27px;
-    padding-block: 22px 50px;
+.account-ui .parcelend {
+  padding-top: 1.6cqw;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.account-ui .primary {
+  width: auto;
+  justify-content: center;
+  gap: 13px;
+  min-height: 44px;
+  font-size: clamp(14px, 1.61cqw, 20px);
+  padding: 12px 18px;
+}
+.account-ui .primary .ico {
+  width: 1.2em;
+  height: 1.2em;
+}
+.account-ui .strong {
+  font-weight: 720;
+}
+.account-ui .shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2cqw;
+}
+.account-ui .gear {
+  position: relative;
+}
+.account-ui .gear .itempic {
+  overflow: hidden;
+  width: 100%;
+  display: block;
+}
+.account-ui .itempic img {
+  aspect-ratio: 1;
+  transition: transform 0.38s;
+}
+.account-ui .itempic:hover img {
+  transform: scale(1.055);
+}
+.account-ui .gear .favorite {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: var(--bone);
+  width: 36px;
+  height: 36px;
+}
+.account-ui .favorite .ico {
+  fill: var(--fire);
+  stroke: var(--ink);
+  width: 20px;
+  height: 20px;
+}
+.account-ui .maker {
+  font-weight: 720;
+  font-size: clamp(11px, 1.2cqw, 14px);
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  margin: 14px 0 4px;
+}
+.account-ui .gear .product {
+  font-size: clamp(16px, 1.83cqw, 24px);
+  font-weight: 755;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  text-align: left;
+}
+.account-ui .gear .product:hover {
+  text-decoration: underline;
+}
+.account-ui .buy {
+  font-weight: 750;
+  font-size: clamp(17px, 2.15cqw, 26px);
+  margin-top: 9px;
+}
+.account-ui .buy .tocart {
+  width: 40px;
+  height: 40px;
+  background: var(--fire);
+  color: var(--ink);
+}
+.account-ui .buy .tocart:hover {
+  background: var(--ink);
+  color: var(--bone);
+}
+.account-ui .buy .ico {
+  width: 20px;
+  height: 20px;
+}
+.account-ui .details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--ink);
+  gap: 2.4cqw 3cqw;
+  padding-top: 2.1cqw;
+}
+.account-ui .details h3,
+.account-ui .setting h3 {
+  font-weight: 750;
+  font-size: clamp(17px, 2.07cqw, 26px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.account-ui .details p,
+.account-ui .setting p {
+  color: var(--text2);
+  line-height: 1.55;
+  margin: 8px 0 12px;
+}
+.account-ui .details > div {
+  min-width: 0;
+}
+.account-ui .setting {
+  padding: 2.2cqw 0;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.account-ui .setting :is(button, a) {
+  flex: none;
+}
+.account-ui .setting p {
+  margin-bottom: 0;
+}
+.account-ui .danger .link,
+.account-ui .warning {
+  color: var(--warn);
+}
+.account-ui .danger .primary {
+  background: var(--warn);
+  color: var(--paper);
+}
+.account-ui .fields {
+  gap: 18px;
+  max-width: 630px;
+}
+.account-ui .field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.account-ui .inputwrap input {
+  min-width: 0;
+  color: var(--ink);
+}
+.account-ui .inputwrap:has(input:read-only) {
+  background: var(--shade);
+}
+.account-ui .field .mini {
+  margin-top: 6px;
+}
+.account-ui .formend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  margin-top: 4px;
+}
+.account-ui .formend .row {
+  flex-wrap: wrap;
+}
+.account-ui .tip {
+  margin: 0 0 18px;
+}
+.account-ui .tip .link {
+  font-size: inherit;
+}
+.account-ui .empty {
+  padding: 4cqw 2cqw;
+  border-block: 1px solid var(--rule);
+  text-align: center;
+}
+.account-ui .empty .display {
+  margin: auto;
+  font-size: clamp(25px, 3.1cqw, 46px);
+}
+.account-ui .empty p {
+  margin: 12px 0 18px;
+  color: var(--text2);
+}
+.account-ui .plain {
+  margin-block: 13px;
+  line-height: 1.55;
+}
+.account-ui .mobilepick .ico:last-child {
+  margin-left: auto;
+  transform: rotate(90deg);
+}
+.account-ui .mobilepick[aria-expanded="true"] .ico:last-child {
+  transform: rotate(-90deg);
+}
+@keyframes accountProgress {
+  from {
+    transform: scaleX(0);
   }
-  .forge-account-sidebar {
-    position: static;
-    max-height: none;
+}
+@keyframes accountZoom {
+  from {
+    transform: scale(1.06);
+    opacity: 0.7;
   }
-  .forge-account-identity {
-    padding: 15px 16px;
+}
+@keyframes accountSticker {
+  from {
+    transform: scale(1.35) rotate(24deg);
+    opacity: 0;
   }
-  .forge-account-identity .forge-eyebrow {
-    font-size: 0.875rem;
+}
+@container account (max-width:740px) {
+  .account-ui .layout {
+    display: block;
+    padding-block: 18px 44px;
   }
-  .forge-account-identity div > span {
-    font-size: 0.875rem;
-  }
-  .forge-account-sidebar nav {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding: 11px;
-  }
-  .forge-account-sidebar nav a {
-    flex: 0 0 auto;
-    min-height: 48px;
-    padding: 10px;
-    gap: 7px;
-  }
-  .forge-account-sidebar nav a strong {
-    font-size: 0.875rem;
-  }
-  .forge-account-sidebar nav a small,
-  .forge-account-nav-arrow {
+  .account-ui .identity {
     display: none;
   }
-  .forge-account-sidebar nav a > svg {
-    width: 16px;
-  }
-  .forge-account-status {
+  .account-ui .mobilepick {
     display: flex;
-    flex-wrap: wrap;
-    gap: 9px 18px;
-    padding: 11px 17px;
-  }
-  .forge-account-status span {
-    font-size: 0.875rem;
-  }
-  .forge-account-page-heading {
-    margin-bottom: 23px;
-  }
-  .forge-account-page-heading h1 {
-    font-size: 34px;
-  }
-  .forge-account-overview {
+    padding: 10px 14px;
+    font-size: 16px;
     gap: 10px;
   }
-  .forge-account-overview > div {
+  .account-ui .accountnav:not(.expanded) {
+    display: none;
+  }
+  .account-ui .accountnav {
+    border: 1px solid var(--rule);
+    padding: 4px;
+  }
+  .account-ui .accountnav :is(button, a) {
+    padding-inline: 14px;
+    gap: 12px;
+  }
+  .account-ui .accountnav [aria-current="page"] {
+    display: none;
+  }
+  .account-ui .room {
+    margin-top: 24px;
+  }
+  .account-ui .parcel {
     padding: 16px;
   }
-  .forge-account-overview strong {
-    font-size: 1.25rem;
+  .account-ui .parcelend {
+    padding-top: 14px;
   }
-  .forge-account-shortcuts {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .account-ui .orderitem {
+    margin-block: 17px;
+    gap: 12px;
   }
-  .forge-account-panel {
-    padding: 19px 17px;
+  .account-ui .track {
+    margin: 22px 0;
   }
-  .forge-account-panel-heading {
-    gap: 10px;
+  .account-ui .sectiontitle {
+    margin-bottom: 14px;
   }
-  .forge-account-panel-heading h2 {
-    font-size: 1.25rem;
+  .account-ui .account-section + .account-section {
+    margin-top: 34px;
   }
-  .forge-account-form-grid {
-    grid-template-columns: 1fr;
-    gap: 17px;
+  .account-ui .details {
+    padding-top: 16px;
+    gap: 20px;
   }
-  .forge-account-form-footer {
-    align-items: stretch;
-    flex-direction: column;
+  .account-ui .setting {
+    padding: 18px 0;
   }
-  .forge-account-form-footer > div {
-    justify-content: flex-end;
+  .account-ui .sectiontitle + .intro {
+    margin: 0 0 20px;
   }
-  .forge-account-form-footer > button {
-    align-self: flex-end;
+  .account-ui .banner {
+    padding: 25px 4cqw 30px;
   }
-  .forge-account-content [data-slot="input"] {
-    font-size: 1.125rem;
+  .account-ui .banner h1 {
+    font-size: 7.1cqw;
   }
-  .forge-orders-overview {
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
+  .account-ui .sticker {
+    top: 17%;
+    width: 16%;
   }
-  .forge-orders-overview > div {
-    padding: 12px;
-    gap: 8px;
+  .account-ui .crumb {
+    padding-block: 14px;
   }
-  .forge-orders-overview > div:last-child {
-    grid-column: 1 / -1;
+}
+@container account (max-width:530px) {
+  .account-ui .banner h1 {
+    font-size: 10.6cqw;
+    max-width: 60%;
   }
-  .forge-order-filter-fields {
-    grid-template-columns: 1fr 1fr;
+  .account-ui .banner .swoop {
+    width: 57%;
   }
-  .forge-order-search {
-    grid-column: 1 / -1;
+  .account-ui .banner img {
+    width: 65%;
+    object-position: 36% center;
   }
-  .forge-order-search input {
-    font-size: 1.125rem;
+  .account-ui .sticker {
+    right: 5%;
+    width: 27%;
+    top: 24%;
   }
-  .forge-order-card {
-    padding: 17px;
+  .account-ui .banner .kicker {
+    font-size: 11px;
   }
-  .forge-order-icon {
-    display: none;
+  .account-ui .orderitem {
+    grid-template-columns: 66px 1fr;
   }
-  .forge-order-card-heading h2 {
-    font-size: 1.125rem;
+  .account-ui .sum {
+    grid-column: 2;
+    text-align: left;
+    margin-top: -9px;
   }
-  .forge-order-card-footer > div:last-child {
+  .account-ui .orderitem img {
+    grid-row: 1/3;
+  }
+  .account-ui .track div {
+    font-size: 11px;
+  }
+  .account-ui .track {
+    margin-inline: -7px;
+  }
+  .account-ui .parcelend .primary {
     width: 100%;
   }
-  .forge-order-card-footer [data-slot="button"] {
-    flex: 1;
+  .account-ui .parcelend {
+    gap: 14px;
+    justify-content: center;
   }
-  .forge-order-pagination button {
-    padding-inline: 10px;
-    font-size: 0.875rem;
+  .account-ui .shelf {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 13px;
   }
-  .forge-account-state {
-    padding-inline: 20px;
+  .account-ui .account-section .shelf .gear:nth-child(n + 3) {
+    display: none;
+  }
+  .account-ui .gear .favorite {
+    width: 32px;
+    height: 32px;
+    top: 5px;
+    right: 5px;
+  }
+  .account-ui .details {
+    grid-template-columns: 1fr;
+  }
+  .account-ui .setting {
+    display: block;
+  }
+  .account-ui .setting button {
+    margin-top: 12px;
+  }
+  .account-ui .formend .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .account-ui .mini {
+    font-size: 13px;
+  }
+  .account-ui .field input {
+    font-size: 16px;
+  }
+  .account-ui .sectiontitle h2 {
+    font-size: 30px;
+  }
+  .account-ui .empty {
+    padding: 26px 10px;
+  }
+}
+@container account (max-width:355px) {
+  .account-ui .sectiontitle h2 {
+    font-size: 27px;
+  }
+  .account-ui .parcel {
+    padding: 12px;
+  }
+  .account-ui .track div {
+    font-size: 11px;
+  }
+  .account-ui .gear .product {
+    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .forge-account-sidebar nav a {
-    transition: none;
+  .account-ui *,
+  .account-ui *:before,
+  .account-ui *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 886px) and (max-width: 1040px) {
+  body:has(.account-ui) .workshop-header .forge-nav-main > button {
+    display: none;
+  }
+  body:has(.account-ui) .workshop-nav {
+    display: flex;
+    gap: 1.65vw;
+  }
+  body:has(.account-ui) .workshop-nav :is(a, button) {
+    font-size: 1.39vw;
+  }
+  body:has(.account-ui) .workshop-header .forge-nav-actions {
+    margin-left: 0;
+  }
+  body:has(.account-ui) .workshop-header .forge-brand {
+    font-size: 2.24vw;
+  }
+  body:has(.account-ui) .workshop-header .forge-nav-icon {
+    min-width: 0;
+    width: 4.1vw;
+  }
+  body:has(.account-ui) .workshop-footer .forge-footer-top {
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  }
+  body:has(.account-ui) .workshop-footer .forge-footer-brand {
+    display: block;
+    grid-column: auto;
+  }
+  body:has(.account-ui) .workshop-footer .footer-controller {
+    width: 90%;
+  }
+}
+
+body:has(.account-ui) .workshop-header {
+  overflow-x: clip;
+}
+@media (min-width: 380px) and (max-width: 500px) {
+  body:has(.account-ui)
+    .workshop-header
+    .forge-nav-actions
+    > a[href="/wishlist"] {
+    display: flex;
+  }
+  body:has(.account-ui) .workshop-header .forge-nav-actions .forge-nav-icon {
+    min-width: 38px;
+    padding-inline: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .account-ui .gear .favorite,
+  .account-ui .buy .tocart {
+    width: 44px;
+    height: 44px;
+  }
+  .account-ui .link {
+    min-height: 44px;
   }
 }

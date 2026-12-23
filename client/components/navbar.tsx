@@ -64,7 +64,8 @@ const links = [
   { href: "/deals", label: "Deals", icon: Zap },
 ];
 const accountLinks = [
-  { href: "/profile", label: "My profile", icon: User },
+  { href: "/profile", label: "Overview", icon: User },
+  { href: "/profile/edit", label: "My profile", icon: User },
   { href: "/orders", label: "My orders", icon: Package },
   { href: "/addresses", label: "Addresses", icon: MapPin },
   { href: "/payment-methods", label: "Payment methods", icon: CreditCard },
@@ -317,7 +318,7 @@ export function Navbar() {
                 aria-label="Account navigation"
               >
                 <DropdownMenuLabel>
-                  {user ? "Your command center" : "Welcome, player"}
+                  {user ? "My account" : "Welcome, player"}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {user ? (

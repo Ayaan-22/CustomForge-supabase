@@ -92,7 +92,7 @@ function Wishlist() {
         <Heart />
         <h2 className="display">Verify your email</h2>
         <p>Verify your email to load and manage your saved gear.</p>
-        <Link href="/account" className="orange">
+        <Link href="/verify-email" className="orange">
           Open your account <ArrowRight />
         </Link>
       </section>

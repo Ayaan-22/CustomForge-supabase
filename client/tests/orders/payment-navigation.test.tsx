@@ -46,7 +46,7 @@ function render(Page: typeof OrdersPage, record: Order) {
     error: null,
     status: 200,
   });
-  client.setQueryData(["orders", "list", 1], {
+  client.setQueryData(["orders", "list", 1, record.userId], {
     data: [record],
     error: null,
     status: 200,

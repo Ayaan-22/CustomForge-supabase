@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { OrderService } from "@/services/order-service";
 import { requireSuccess } from "@/lib/query-result";
-import { OrderPaymentAction } from "@/components/order-payment-action";
-import { AccountShell } from "@/components/forge/account-shell";
+import { AccountOrder } from "@/components/forge/account-order";
+import { useAuth } from "@/lib/auth-context";
+import { AccountShell, SectionTitle } from "@/components/forge/account-shell";
 import { ForgeSelectField } from "@/components/forge/select-field";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,23 +16,18 @@ import {
   Package,
   Search,
   ArrowRight,
-  FileText,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   SlidersHorizontal,
-  CheckCircle2,
 } from "lucide-react";
-import { formatPrice } from "@/lib/format";
+
 import {
   filterOrderPage,
-  orderDate,
-  orderItemCount,
   ORDER_STATUS_LABELS,
   type OrderHistoryFilters,
 } from "@/lib/order-history";
-import type { Order, OrderStatus } from "@/lib/types";
+import type { OrderStatus } from "@/lib/types";
 
 const EMPTY_FILTERS: OrderHistoryFilters = {
   query: "",
@@ -39,107 +35,12 @@ const EMPTY_FILTERS: OrderHistoryFilters = {
   days: "all",
 };
 
-function HistoryCard({ order }: { order: Order }) {
-  const date = orderDate(order.createdAt);
-  const count = orderItemCount(order);
-  const visibleItems = order.items.slice(0, 3);
-  return (
-    <article
-      className="forge-order-card"
-      aria-label={`Order ${order.id.slice(0, 8)}`}
-    >
-      <div className="forge-order-card-heading">
-        <span className="forge-order-icon">
-          <Package size={22} />
-        </span>
-        <div>
-          <p className="forge-eyebrow">ORDER / {order.id.slice(0, 8)}</p>
-          <h2>
-            {count} {count === 1 ? "item" : "items"} in your loadout
-          </h2>
-          {date ? (
-            <time dateTime={date.iso}>
-              {date.label} <span>UTC</span>
-            </time>
-          ) : (
-            <p className="forge-order-date-missing">Order date unavailable</p>
-          )}
-        </div>
-        <span className={`forge-order-badge is-${order.status}`}>
-          {ORDER_STATUS_LABELS[order.status] || order.status}
-        </span>
-      </div>
-      <div className="forge-order-items">
-        {visibleItems.map((item, index) => (
-          <div key={`${item.productId}-${index}`}>
-            <span>
-              {item.name || `Item ${index + 1}`}{" "}
-              <small>× {item.quantity}</small>
-            </span>
-            <strong>
-              {item.price != null
-                ? formatPrice(item.price * item.quantity)
-                : "Price not listed"}
-            </strong>
-          </div>
-        ))}
-        {order.items.length > visibleItems.length && (
-          <p>
-            + {order.items.length - visibleItems.length} more{" "}
-            {order.items.length - visibleItems.length === 1
-              ? "product"
-              : "products"}{" "}
-            in order details
-          </p>
-        )}
-      </div>
-      <div className="forge-order-payment-status">
-        {order.status === 'payment_review' ? 'Payment received · needs review' : order.isPaid ? (
-          <>
-            <CheckCircle2 size={15} /> Payment received
-          </>
-        ) : order.paymentMethod === "cod" ? (
-          "Cash on delivery"
-        ) : (
-          "Payment not recorded"
-        )}
-        {order.paymentMethod && (
-          <span>
-            {order.paymentMethod === "stripe"
-              ? "Stripe"
-              : order.paymentMethod === "cod"
-                ? "COD"
-                : "PayPal"}
-          </span>
-        )}
-      </div>
-      <div className="forge-order-card-footer">
-        <div>
-          <span>Order total</span>
-          <strong>
-            {order.total != null
-              ? formatPrice(order.total)
-              : "Total unavailable"}
-          </strong>
-        </div>
-        <div>
-          <OrderPaymentAction order={order} compact />
-          <Button asChild variant="outline">
-            <Link href={`/orders/${order.id}`} prefetch={false}>
-              View details <ArrowRight size={16} />
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export default function OrdersPage() {
+  const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<OrderHistoryFilters>(EMPTY_FILTERS);
   const query = useQuery({
-    queryKey: ["orders", "list", page],
+    queryKey: ["orders", "list", page, user?.id],
     queryFn: () => OrderService.list({ page, limit: 20 }).then(requireSuccess),
   });
   const orders = query.data?.data ?? [];
@@ -156,43 +57,10 @@ export default function OrdersPage() {
   }
   return (
     <AccountShell>
-      <header className="forge-account-page-heading">
-        <p className="forge-eyebrow">EVERY UPGRADE, IN VIEW.</p>
-        <h1>Your order history.</h1>
-        <p>
-          Review purchases, continue eligible payments and open an order for
-          tracking details and its printable invoice.
-        </p>
-      </header>
-      <div className="forge-orders-overview">
-        <div>
-          <Package size={19} />
-          <span>
-            Current page
-            <strong>
-              {query.isLoading
-                ? "Loading…"
-                : `${orders.length} ${orders.length === 1 ? "order" : "orders"}`}
-            </strong>
-          </span>
-        </div>
-        <div>
-          <CalendarDays size={19} />
-          <span>
-            History page
-            <strong>
-              {page}
-              {pages > 1 ? ` of ${pages}` : ""}
-            </strong>
-          </span>
-        </div>
-        <div>
-          <FileText size={19} />
-          <span>
-            Invoices & status<strong>Inside order details</strong>
-          </span>
-        </div>
-      </div>
+      <SectionTitle title="Orders" />
+      <p className="intro">
+        Open an order to track it, continue payment or print an invoice.
+      </p>
       {query.isLoading ? (
         <div
           className="forge-order-loading"
@@ -294,10 +162,12 @@ export default function OrdersPage() {
                 }
                 options={[
                   { value: "all", label: "All statuses" },
-                  ...Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({
-                    value,
-                    label,
-                  })),
+                  ...Object.entries(ORDER_STATUS_LABELS).map(
+                    ([value, label]) => ({
+                      value,
+                      label,
+                    }),
+                  ),
                 ]}
               />
               <ForgeSelectField
@@ -342,7 +212,7 @@ export default function OrdersPage() {
           ) : (
             <div className="forge-order-list">
               {visible.map((order) => (
-                <HistoryCard order={order} key={order.id} />
+                <AccountOrder history order={order} key={order.id} />
               ))}
             </div>
           )}

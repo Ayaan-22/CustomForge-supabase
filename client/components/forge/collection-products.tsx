@@ -29,7 +29,7 @@ export function Thumbnail({ product: p }: Props) {
     />
   );
 }
-function Favorite({
+export function Favorite({
   product: p,
   inline = false,
 }: Props & { inline?: boolean }) {
@@ -51,14 +51,21 @@ function Favorite({
     </button>
   );
 }
-function Buy({ product: p }: Props) {
+export function Buy({
+  product: p,
+  compact = false,
+}: Props & { compact?: boolean }) {
   const { cart, show } = useCollection();
   const [adding, setAdding] = useState(false);
   const inBag = cart.items.some((item) => item.id === p.id);
   if (!availableUnits(p, []) || p.isActive === false)
     return (
-      <Link className="outline tocart" href={"/products/" + p.id}>
-        View details <ArrowUpRight className="ico" />
+      <Link
+        className="outline tocart"
+        aria-label={compact ? "View " + p.name : undefined}
+        href={"/products/" + p.id}
+      >
+        {!compact && "View details"} <ArrowUpRight className="ico" />
       </Link>
     );
   async function buy() {
@@ -84,7 +91,7 @@ function Buy({ product: p }: Props) {
       aria-label={inBag ? "View bag" : "Add " + p.name + " to bag"}
     >
       {inBag ? <Check className="ico" /> : <ShoppingBag className="ico" />}
-      {adding ? "Adding…" : inBag ? "In bag" : "Add to bag"}
+      {compact ? null : adding ? "Adding…" : inBag ? "In bag" : "Add to bag"}
     </button>
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserService } from "@/services/user-service";
+import { useAuth } from "@/lib/auth-context";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { requireSuccess } from "@/lib/query-result";
 import {
@@ -125,6 +126,7 @@ const fields: {
 type Feedback = { state: "success" | "error"; message: string };
 
 export default function AddressesPage() {
+  const { user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect")
@@ -156,7 +158,7 @@ export default function AddressesPage() {
   const requestedEdit = searchParams.get("edit");
   const requestedNew = searchParams.get("new") === "true";
   const query = useQuery({
-    queryKey: ["addresses"],
+    queryKey: ["addresses", user?.id],
     queryFn: () => UserService.getAddresses().then(requireSuccess),
   });
   const addresses = query.data?.data ?? [];
@@ -398,7 +400,7 @@ export default function AddressesPage() {
       <header className="forge-account-page-heading forge-address-heading">
         <div>
           <p className="forge-eyebrow">WHERE YOUR UPGRADES LAND.</p>
-          <h1>Your shipping addresses.</h1>
+          <h2>Addresses</h2>
           <p>
             Keep delivery details complete, choose a default and make the next
             checkout easier.

@@ -55,6 +55,9 @@ export function ComparisonDock() {
     pathname === "/cart" ||
     pathname === "/checkout" ||
     pathname.startsWith("/orders") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/addresses") ||
+    pathname === "/payment-methods" ||
     ["/login", "/register", "/forgot-password"].includes(pathname) ||
     pathname.startsWith("/reset-password/") ||
     pathname.startsWith("/verify-email")

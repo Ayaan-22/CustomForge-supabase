@@ -27,7 +27,7 @@ export default function PaymentMethodsPage() {
     <div className="forge-payment-methods">
       <header className="forge-account-page-heading">
         <p className="forge-eyebrow">ACCOUNT / PAYMENT</p>
-        <h1>Payment methods.</h1>
+        <h2>Payment methods</h2>
         <p>
           Review the cards saved with your Stripe customer account. New card
           details are entered securely during checkout.

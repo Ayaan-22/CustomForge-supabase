@@ -70,7 +70,7 @@ describe("workshop product pages", () => {
     expect(isWorkshopRoute("/products")).toBe(true);
     expect(isWorkshopRoute("/products/test-card/other")).toBe(false);
     expect(isWorkshopRoute("/login")).toBe(true);
-    expect(isWorkshopRoute("/profile")).toBe(false);
+    expect(isWorkshopRoute("/profile")).toBe(true);
   });
   it("renders gallery, pricing, buying, planning, feedback, and comparison actions", () => {
     const html = markup(product);

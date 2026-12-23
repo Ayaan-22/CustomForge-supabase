@@ -22,7 +22,7 @@
   justify-content: space-between;
   gap: 18px;
   padding-block: 18px;
-  border-block: 1px solid #2b394a;
+  border-block: 1px solid #c4b9a9;
   margin-bottom: 24px;
 }
 .forge-address-toolbar > div {
@@ -31,24 +31,24 @@
   flex-wrap: wrap;
   gap: 10px;
   font-size: 0.9375rem;
-  color: #c3cee0;
+  color: #635b53;
 }
 .forge-address-toolbar svg {
-  color: #62f0dd;
+  color: #aa3900;
 }
 .forge-address-toolbar small {
-  color: #a3adbe;
+  color: #635b53;
 }
 .forge-address-feedback {
   display: flex;
   align-items: start;
   gap: 10px;
-  border: 1px solid #62f0dd50;
-  background: #62f0dd08;
-  color: #9af1e5;
+  border: 1px solid #f0e8dc;
+  background: #f0e8dc;
+  color: #635b53;
   padding: 14px 16px;
   margin-block: 16px;
-  border-radius: 7px;
+  border-radius: 0;
   font-size: 0.9375rem;
   line-height: 1.85;
   overflow-wrap: anywhere;
@@ -58,16 +58,16 @@
   margin-top: 3px;
 }
 .forge-address-feedback.is-error {
-  color: #ffb4ac;
-  border-color: #ff8c8155;
-  background: #ff8c8109;
+  color: #a02f13;
+  border-color: #ffdfd6;
+  background: #ffdfd6;
 }
 .forge-address-editor {
   padding: 26px;
-  border: 1px solid #62f0dd55;
+  border: 1px solid #f0e8dc;
   background:
-    radial-gradient(ellipse at top right, #62f0dd07, transparent 65%), #111722;
-  border-radius: 10px;
+    radial-gradient(ellipse at top right, #f0e8dc, transparent 65%), #fffdf8;
+  border-radius: 0;
   margin-block: 24px 32px;
 }
 .forge-address-editor-heading {
@@ -75,15 +75,15 @@
   align-items: start;
   gap: 15px;
   padding-bottom: 25px;
-  border-bottom: 1px solid #2b394a;
+  border-bottom: 1px solid #c4b9a9;
   margin-bottom: 25px;
 }
 .forge-address-editor-heading > span {
   display: grid;
   place-items: center;
-  color: #62f0dd;
-  background: #62f0dd0a;
-  border: 1px solid #62f0dd40;
+  color: #aa3900;
+  background: #f0e8dc;
+  border: 1px solid #f0e8dc;
   border-radius: 7px 3px 7px 3px;
   width: 43px;
   height: 47px;
@@ -98,7 +98,7 @@
   scroll-margin-top: 150px;
 }
 .forge-address-editor-heading p:last-child {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.9375rem;
   line-height: 1.85;
 }
@@ -118,24 +118,24 @@
   align-items: baseline;
   gap: 6px;
   font-size: 0.9375rem;
-  color: #d5dfed;
+  color: #0d0c0b;
   margin-bottom: 10px;
 }
 .forge-address-field label > span {
-  color: #62f0dd;
+  color: #aa3900;
 }
 .forge-address-field label small {
   margin-left: auto;
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.875rem;
   font-weight: 400;
 }
 .forge-address-field :is(input, textarea) {
   min-height: 46px;
-  background: #090e17;
-  border: 1px solid #3b4b61;
-  color: #f2f5fa;
-  border-radius: 6px;
+  background: #fffdf8;
+  border: 1px solid #c4b9a9;
+  color: #0d0c0b;
+  border-radius: 0;
   font-size: 1.125rem;
   box-shadow: none;
 }
@@ -145,21 +145,21 @@
   line-height: 1.9;
 }
 .forge-address-field :is(input, textarea):focus-visible {
-  border-color: #62f0dd;
-  outline: 2px solid #62f0dd;
+  border-color: #aa3900;
+  outline: 2px solid #aa3900;
   outline-offset: 3px;
 }
 .forge-address-field :is(input, textarea)[aria-invalid="true"] {
-  border-color: #ff8c81;
+  border-color: #a02f13;
 }
 .forge-address-field-help {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.875rem;
   line-height: 1.9;
   margin-top: 8px;
 }
 .forge-address-field-error {
-  color: #ffb4ac;
+  color: #a02f13;
   font-size: 0.875rem;
   line-height: 1.8;
   margin-top: 8px;
@@ -170,11 +170,11 @@
   align-items: center;
   gap: 20px;
   padding-top: 24px;
-  border-top: 1px solid #2b394a;
+  border-top: 1px solid #c4b9a9;
   margin-top: 28px;
 }
 .forge-address-form-footer > p {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.875rem;
   line-height: 1.8;
   max-width: 230px;
@@ -200,7 +200,7 @@
   letter-spacing: -0.6px;
 }
 .forge-address-list-heading p {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.875rem;
   line-height: 1.9;
   max-width: 310px;
@@ -215,14 +215,14 @@
   flex-direction: column;
   min-width: 0;
   padding: 23px;
-  border: 1px solid #344358;
-  border-radius: 10px;
-  background: #111722;
+  border: 1px solid #c4b9a9;
+  border-radius: 0;
+  background: #fffdf8;
 }
 .forge-address-card.is-default {
-  border-color: #62f0dd60;
+  border-color: #f0e8dc;
   background:
-    radial-gradient(ellipse at top right, #62f0dd0a, transparent 75%), #111722;
+    radial-gradient(ellipse at top right, #f0e8dc, transparent 75%), #fffdf8;
 }
 .forge-address-card-heading {
   display: flex;
@@ -232,7 +232,7 @@
   margin-bottom: 21px;
 }
 .forge-address-card-heading > span:first-child {
-  color: #a696ff;
+  color: #aa3900;
   padding-top: 3px;
 }
 .forge-address-card-heading > div {
@@ -241,7 +241,7 @@
 }
 .forge-address-card-heading .forge-eyebrow {
   font-size: 0.875rem;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   overflow-wrap: anywhere;
 }
 .forge-address-card-heading h3 {
@@ -255,18 +255,18 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #62f0dd;
-  background: #62f0dd0a;
-  border: 1px solid #62f0dd40;
+  color: #aa3900;
+  background: #f0e8dc;
+  border: 1px solid #f0e8dc;
   padding: 5px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 0.875rem;
 }
 .forge-address-card address {
   font-style: normal;
   font-size: 0.9375rem;
   line-height: 1.95;
-  color: #b6c3d5;
+  color: #635b53;
   overflow-wrap: anywhere;
 }
 .forge-address-street {
@@ -278,7 +278,7 @@
   gap: 8px;
   font-size: 0.875rem;
   margin-top: 11px;
-  color: #a3adbe;
+  color: #635b53;
 }
 .forge-address-card-actions {
   display: flex;
@@ -294,14 +294,14 @@
   gap: 6px;
 }
 .forge-address-delete {
-  color: #ffb4ac;
+  color: #a02f13;
 }
 .forge-address-repair {
   display: flex;
   align-items: start;
   gap: 7px;
   font-size: 0.875rem;
-  color: #e6c18c;
+  color: #a02f13;
   line-height: 1.85;
   margin-top: 18px;
 }
@@ -313,7 +313,7 @@
   display: flex;
   align-items: start;
   gap: 7px;
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.875rem;
   line-height: 1.9;
   margin-top: 13px;
@@ -321,20 +321,20 @@
 .forge-address-card-note svg {
   flex-shrink: 0;
   margin-top: 3px;
-  color: #62f0dd;
+  color: #aa3900;
 }
 .forge-address-empty {
   display: grid;
   justify-items: center;
   gap: 15px;
   padding: 40px 24px;
-  border: 1px dashed #45516a;
-  border-radius: 10px;
-  background: #111722;
+  border: 1px dashed #c4b9a9;
+  border-radius: 0;
+  background: #fffdf8;
   text-align: center;
 }
 .forge-address-empty > svg {
-  color: #a696ff;
+  color: #aa3900;
 }
 .forge-address-empty h2 {
   font-size: 24px;
@@ -342,7 +342,7 @@
   letter-spacing: -0.5px;
 }
 .forge-address-empty > p:not(.forge-eyebrow) {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 1rem;
   line-height: 1.8;
   max-width: 440px;
@@ -352,13 +352,13 @@
   align-items: start;
   gap: 15px;
   padding: 22px;
-  border: 1px solid #ff8c8145;
-  background: #111722;
-  border-radius: 8px;
+  border: 1px solid #ffdfd6;
+  background: #fffdf8;
+  border-radius: 0;
   margin-block: 22px;
 }
 .forge-address-load-error > svg {
-  color: #ffb4ac;
+  color: #a02f13;
   flex-shrink: 0;
 }
 .forge-address-load-error > div {
@@ -371,15 +371,15 @@
   line-height: 1.7;
 }
 .forge-address-load-error p {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 0.9375rem;
   line-height: 1.9;
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
 .forge-address-delete-dialog {
-  border: 1px solid #50526a;
-  background: #111722;
+  border: 1px solid #c4b9a9;
+  background: #fffdf8;
   padding: 28px;
   max-height: 90dvh;
   overflow-y: auto;
@@ -389,36 +389,36 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  color: #ffb4ac;
-  border: 1px solid #ff8c8145;
-  background: #ff8c810a;
-  border-radius: 8px;
+  color: #a02f13;
+  border: 1px solid #ffdfd6;
+  background: #ffdfd6;
+  border-radius: 0;
   margin-bottom: 9px;
 }
 .forge-address-delete-dialog [data-slot="alert-dialog-description"] {
-  color: #a3adbe;
+  color: #635b53;
   font-size: 1rem;
   line-height: 1.9;
 }
 .forge-address-dialog-preview {
   padding: 16px;
-  background: #0b111a;
-  border: 1px solid #334257;
-  border-radius: 7px;
+  background: #fffdf8;
+  border: 1px solid #c4b9a9;
+  border-radius: 0;
   font-size: 0.9375rem;
-  color: #b6c3d5;
+  color: #635b53;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
 .forge-address-dialog-preview strong {
-  color: #e6edf8;
+  color: #0d0c0b;
 }
 .forge-address-dialog-preview p {
   white-space: pre-wrap;
 }
 .forge-address-management :is(a, button):focus-visible,
 .forge-address-delete-dialog :is(a, button):focus-visible {
-  outline: 2px solid #62f0dd;
+  outline: 2px solid #aa3900;
   outline-offset: 4px;
 }
 @media (max-width: 1100px) {
@@ -476,4 +476,28 @@
   .forge-address-delete-dialog {
     padding: 22px;
   }
+}
+
+.account-ui .forge-address-management .forge-eyebrow {
+  color: var(--hot);
+}
+.account-ui .forge-address-management .forge-address-delete {
+  color: var(--warn);
+  background: transparent;
+}
+.account-ui .forge-address-card.is-default {
+  border-color: var(--fire);
+}
+.account-ui .forge-address-management :is(input, textarea) {
+  color: var(--ink);
+  font-size: 16px;
+}
+.account-ui .forge-address-management .forge-address-field label {
+  color: var(--ink);
+}
+.forge-address-delete-dialog[data-slot] {
+  color: #0d0c0b;
+}
+.forge-address-delete-dialog [data-slot="alert-dialog-title"] {
+  color: #0d0c0b;
 }

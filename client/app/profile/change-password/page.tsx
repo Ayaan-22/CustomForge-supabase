@@ -1,134 +1,136 @@
 "use client";
-
-import type React from "react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AuthService } from "@/services/auth-service";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { UserService } from "@/services/user-service";
 import { useAuth } from "@/lib/auth-context";
-import { useToast } from "@/hooks/use-toast";
+import { requireSuccess } from "@/lib/query-result";
+import { SectionTitle, AccountLink } from "@/components/forge/account-shell";
+import {
+  PasswordInput,
+  PasswordStrength,
+} from "@/components/forge/password-input";
+import { useTwoFactorModal } from "@/components/two-factor-modal";
 
+const empty = { currentPassword: "", newPassword: "", confirmPassword: "" };
+const fields = ["currentPassword", "newPassword", "confirmPassword"] as const;
+const labels = ["Current password", "New password", "Confirm new password"];
 export default function ChangePasswordPage() {
-  const { toast } = useToast();
-  const router = useRouter();
   const { user } = useAuth();
-  const [twoFactorToken, setTwoFactorToken] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    const form = e.target as HTMLFormElement;
-    const currentPassword = (
-      form.querySelector("#currentPassword") as HTMLInputElement
-    ).value;
-    const newPassword = (form.querySelector("#newPassword") as HTMLInputElement)
-      .value;
-    const confirmPassword = (
-      form.querySelector("#confirmPassword") as HTMLInputElement
-    ).value;
-
-    if (newPassword !== confirmPassword) {
-      toast({
-        title: "Error",
-        description: "New passwords don't match",
-        variant: "destructive",
-      });
-      setLoading(false);
-      return;
-    }
-
-    const res = await AuthService.updatePassword(
-      {
-        passwordCurrent: currentPassword,
-        password: newPassword,
-        passwordConfirm: confirmPassword,
-      },
-      twoFactorToken || undefined,
+  const { requestTwoFactor, TwoFactorModal } = useTwoFactorModal();
+  const form = useRef<HTMLFormElement>(null);
+  const [values, setValues] = useState(empty);
+  const [mismatch, setMismatch] = useState(false);
+  const update = useMutation({
+    mutationFn: async (data: typeof empty) => {
+      const token = user?.twoFactorEnabled
+        ? await requestTwoFactor(form.current)
+        : undefined;
+      if (user?.twoFactorEnabled && !token)
+        throw new Error(
+          "Verification cancelled. Your password has not changed.",
+        );
+      return UserService.changePassword(
+        {
+          passwordCurrent: data.currentPassword,
+          password: data.newPassword,
+          passwordConfirm: data.confirmPassword,
+        },
+        token || undefined,
+      ).then(requireSuccess);
+    },
+    onSuccess: () => setValues(empty),
+    gcTime: 0,
+  });
+  if (update.isSuccess)
+    return (
+      <>
+        <SectionTitle title="Password updated." />
+        <p role="status" className="intro">
+          Your password has been changed.
+        </p>
+        <AccountLink href="/profile">Back to overview</AccountLink>
+      </>
     );
-    setLoading(false);
-
-    if (res.error) {
-      toast({
-        title: "Error",
-        description: res.error.message,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    toast({ title: "Success", description: "Password changed successfully" });
-    router.push("/profile");
-  }
-
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-6">
-      <h1 className="font-heading mb-6 text-2xl">Change password</h1>
+    <>
+      <SectionTitle title="Change password" />
+      <p className="intro">Use a unique password with 8 to 128 characters.</p>
       <form
-        onSubmit={onSubmit}
-        className="space-y-4 rounded-md border bg-card/60 p-6"
+        className="fields"
+        aria-label="Change password"
+        ref={form}
+        tabIndex={-1}
+        data-auth-challenge-return
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (update.isPending) return;
+          if (values.newPassword !== values.confirmPassword) {
+            setMismatch(true);
+            form.current
+              ?.querySelector<HTMLInputElement>("#confirmPassword")
+              ?.focus();
+            return;
+          }
+          update.mutate(values);
+        }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="currentPassword">Current password</Label>
-          <Input
-            id="currentPassword"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="newPassword">New password</Label>
-          <Input
-            id="newPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm new password</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-          />
-        </div>
-        {user?.twoFactorEnabled && (
-          <div className="space-y-2">
-            <Label htmlFor="twoFactorToken">Authenticator code</Label>
-            <Input
-              id="twoFactorToken"
+        {fields.map((key, i) => (
+          <div className="field" key={key}>
+            <label htmlFor={key}>{labels[i]}</label>
+            <PasswordInput
+              id={key}
               required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              value={twoFactorToken}
-              onChange={(e) =>
-                setTwoFactorToken(e.target.value.replace(/\D/g, ""))
+              autoComplete={i ? "new-password" : "current-password"}
+              minLength={i ? 8 : undefined}
+              maxLength={128}
+              disabled={update.isPending}
+              value={values[key]}
+              visibilityLabel={labels[i].toLowerCase()}
+              aria-invalid={mismatch && i === 2}
+              aria-describedby={
+                i === 1
+                  ? "password-help"
+                  : i === 2 && mismatch
+                    ? "password-error"
+                    : undefined
               }
+              onChange={(e) => {
+                setValues({ ...values, [key]: e.target.value });
+                setMismatch(false);
+                update.reset();
+              }}
             />
+            {i === 1 && (
+              <PasswordStrength id="password-help" value={values.newPassword} />
+            )}
           </div>
+        ))}
+        {user?.twoFactorEnabled && (
+          <p className="mini row">
+            <ShieldCheck size={18} />
+            You’ll confirm this change with your authenticator.
+          </p>
         )}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={loading}>
-            {loading ? "Changing..." : "Change password"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push("/profile")}
-          >
+        {(mismatch || update.isError) && (
+          <p className="tip alert" id="password-error" role="alert">
+            {mismatch
+              ? "The new passwords do not match."
+              : update.error?.message}
+          </p>
+        )}
+        <div className="formend">
+          <Link href="/profile/security" className="link">
             Cancel
-          </Button>
+          </Link>
+          <button className="primary" type="submit" disabled={update.isPending}>
+            {update.isPending ? "Changing…" : "Change password"}
+            <ArrowRight className="ico" />
+          </button>
         </div>
       </form>
-    </div>
+      <TwoFactorModal />
+    </>
   );
 }
