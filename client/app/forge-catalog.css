@@ -950,9 +950,6 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .gear-catalog .options select {
-    max-width: 125px;
-  }
   .gear-catalog .list .purchase span {
     display: none;
   }
@@ -1244,8 +1241,21 @@ body:has(.gear-catalog) .forge-compare-dock {
   .gear-catalog .price {
     font-size: 16px;
   }
+  .gear-catalog .tools .count {
+    width: auto;
+    margin-bottom: 0;
+  }
+  .gear-catalog .options {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .gear-catalog .options label {
+    flex: 1;
+    min-width: 0;
+  }
   .gear-catalog .options select {
-    max-width: 120px;
+    width: 100%;
+    min-width: 0;
   }
   .gear-catalog .hints {
     gap: 6px;
@@ -1264,5 +1274,52 @@ body:has(.gear-catalog) .forge-compare-dock {
   }
   .gear-catalog .checks label {
     min-height: 38px;
+  }
+}
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .gear-catalog .hints {
+    margin-top: 4px;
+    row-gap: 0;
+  }
+  .gear-catalog .hints button,
+  .gear-catalog .sbox button,
+  .gear-catalog .rail-top button,
+  .gear-catalog .options select,
+  .gear-catalog .chips button,
+  .gear-catalog .views button,
+  .gear-catalog .filteropen,
+  .gear-catalog .minor button,
+  .gear-catalog .suggest button,
+  .gear-catalog .checks label {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .gear-catalog .sbox input {
+    min-width: 0;
+    height: 100%;
+    scroll-margin-bottom: min(35dvh, 180px);
+  }
+  .gear-catalog .suggest {
+    max-height: min(380px, max(120px, calc(var(--usable-height) - 144px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .gear-catalog .product h3 a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .gear-catalog .save,
+  .gear-catalog .peek,
+  .gear-catalog .purchase {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .gear-catalog .rail .money input {
+    min-height: 40px;
+  }
+  .gear-catalog.gear-sheet .apply {
+    flex-shrink: 0;
   }
 }

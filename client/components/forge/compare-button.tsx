@@ -58,7 +58,7 @@ export function ComparisonDock() {
     pathname.startsWith("/orders") ||
     pathname.startsWith("/profile") ||
     pathname.startsWith("/addresses") ||
-    pathname === "/payment-methods" ||
+    pathname.startsWith("/payment-methods") ||
     ["/login", "/register", "/forgot-password"].includes(pathname) ||
     pathname.startsWith("/reset-password/") ||
     pathname.startsWith("/verify-email")
@@ -75,7 +75,7 @@ export function ComparisonDock() {
       </div>
       <Button asChild size="sm">
         <Link href="/compare" prefetch={false}>
-          Compare <span className="md:hidden">({comparison.length})</span>
+          Compare
           <ArrowRight className="hidden md:block" />
         </Link>
       </Button>

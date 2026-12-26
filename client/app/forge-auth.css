@@ -643,18 +643,27 @@ body:has(.auth-ui) .workshop-header {
 .auth-ui .story .poster {
   max-width: 96%;
 }
-@media (pointer: coarse) {
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
   .auth-ui .fieldtop .link,
   .auth-ui .forge-auth-switch a,
+  .auth-ui .forge-auth-links :is(a, button),
   .auth-ui .mailbox button {
-    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
-  .auth-ui .fieldtop .link:before,
-  .auth-ui .forge-auth-switch a:before,
-  .auth-ui .mailbox button:before {
-    content: "";
-    position: absolute;
-    inset: -10px 0;
+  .auth-ui .fieldtop {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .auth-ui .film .step,
+  .auth-ui .film .slide {
+    height: 44px;
+    min-width: 40px;
+  }
+  .auth-ui .film,
+  .auth-ui .film > .row {
+    gap: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

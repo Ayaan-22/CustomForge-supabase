@@ -1204,3 +1204,38 @@
     max-width: 100%;
   }
 }
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .workshop-detail .thumbs .direction {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  .workshop-detail .perks {
+    gap: 0;
+  }
+  .workshop-detail :is(.perks a, a.rating, .tools a, .tools button, .review-buttons button, summary) {
+    min-height: 44px;
+  }
+  .workshop-detail #reviews :is(button, input, textarea, select),
+  .workshop-detail #compatibility :is(button, input) {
+    scroll-margin-top: calc(62px + var(--forge-dock-height, 0px));
+  }
+  .workshop-detail .reviews-head select {
+    min-height: 44px;
+  }
+  .workshop-detail .tools a,
+  .workshop-detail .fit a.under,
+  .workshop-detail .compare-title a.under {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .workshop-detail .links {
+    overscroll-behavior-inline: contain;
+  }
+  .workshop-detail .links a {
+    flex: none;
+    min-width: 44px;
+  }
+}

@@ -705,26 +705,6 @@
   white-space: nowrap;
 }
 @media (min-width: 801px) and (max-width: 1040px) {
-  body:has(.bag-page) .workshop-header .forge-nav-main > button {
-    display: none;
-  }
-  body:has(.bag-page) .workshop-nav {
-    display: flex;
-    gap: 1.65vw;
-  }
-  body:has(.bag-page) .workshop-nav :is(a, button) {
-    font-size: 1.39vw;
-  }
-  body:has(.bag-page) .workshop-header .forge-nav-actions {
-    margin-left: 0;
-  }
-  body:has(.bag-page) .workshop-header .forge-brand {
-    font-size: 2.24vw;
-  }
-  body:has(.bag-page) .workshop-header .forge-nav-icon {
-    min-width: 0;
-    width: 4.1vw;
-  }
   body:has(.bag-page) .workshop-footer .forge-footer-top {
     grid-template-columns: 1.7fr 1fr 1fr 1fr;
   }
@@ -734,5 +714,40 @@
   }
   body:has(.bag-page) .workshop-footer .footer-controller {
     width: 90%;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .bag-page .line {
+    grid-template-columns: clamp(108px, 29vw, 145px) minmax(0, 1fr) auto;
+  }
+  .bag-page .line .smalltools button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media screen and (max-width: 420px) {
+  .bag-page .line .cost {
+    max-width: calc(93vw - 208px);
+    flex-direction: column;
+    align-items: end;
+    overflow-wrap: anywhere;
+  }
+  .bag-page .line .cost :is(b, del) {
+    white-space: normal;
+  }
+}
+
+@media screen and (min-width: 801px) and (max-width: 1080px) {
+  .bag-page .cols,
+  .bag-page .line {
+    grid-template-columns: minmax(0, 1fr) 108px minmax(80px, auto);
+  }
+  .bag-page .smalltools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .bag-page .smalltools button {
+    min-height: 44px;
   }
 }

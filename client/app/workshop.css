@@ -236,7 +236,25 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   background: #252320;
 }
 .workshop-search .forge-search-panel {
+  position: static;
   min-width: 0;
+  margin-top: 8px;
+}
+.workshop-search[data-slot="popover-content"] {
+  max-height: min(var(--radix-popover-content-available-height), calc(var(--usable-height, 100dvh) - 72px));
+}
+.workshop-search .forge-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.workshop-search .forge-search-choices {
+  max-height: none;
+}
+@media (any-pointer: coarse), (max-width: 1040px) {
+  .workshop-search .forge-search-hints {
+    display: none;
+  }
 }
 @media (max-width: 1040px) {
   .workshop-nav {
@@ -1172,8 +1190,10 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
 .workshop-footer li svg {
   flex: none;
 }
-body:has(.forge-compare-dock) .workshop-footer {
-  padding-bottom: 100px;
+@media (min-width: 1041px) {
+  body:has(.forge-compare-dock) .workshop-footer {
+    padding-bottom: 100px;
+  }
 }
 @media (max-width: 1040px) {
   .workshop .workshop-grid {
@@ -1437,5 +1457,14 @@ body:has(.forge-compare-dock) .workshop-footer {
   .workshop-deals:hover img,
   .workshop-button:hover {
     transform: none;
+  }
+}
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .workshop .part-pin {
+    min-width: 44px;
+  }
+  .workshop .forge-product-card .forge-card-title {
+    min-height: 44px;
   }
 }

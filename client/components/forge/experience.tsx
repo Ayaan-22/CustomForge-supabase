@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Launch } from "./launch";
+import { useKeyboardViewport } from "@/hooks/use-keyboard-viewport";
 import { useStoreTransitions } from "@/hooks/use-product-transition";
 import { useForgeStore } from "@/lib/forge-store";
 import RouteLoading from "./route-loading";
@@ -12,6 +13,7 @@ export function StoreExperience({ children }: { children: React.ReactNode }) {
   const [initialPath] = useState(pathname);
   const [navigated, setNavigated] = useState(false);
   useStoreTransitions();
+  useKeyboardViewport();
   useEffect(() => {
     void useForgeStore.persist.rehydrate();
   }, []);

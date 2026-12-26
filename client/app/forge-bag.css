@@ -604,3 +604,26 @@ body [data-slot="sheet-overlay"]:has(+ .bag-sheet) {
     animation: none !important;
   }
 }
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .forge-bag .stepper,
+  .forge-bag .minirow .stepper {
+    height: 46px;
+    grid-template-columns: minmax(40px, 1fr) 26px minmax(40px, 1fr);
+  }
+  .forge-bag .minirow .stepper {
+    width: 116px;
+    flex: none;
+  }
+  .forge-bag .minirow .tools {
+    flex-wrap: wrap;
+  }
+  .forge-bag .minirow .remove {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  .forge-bag .minirow .itemname {
+    min-width: 0;
+  }
+}

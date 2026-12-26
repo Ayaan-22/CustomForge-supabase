@@ -1215,3 +1215,16 @@ body:has(.builder-ui.bag-page) .workshop-nav a[href="/pc-builder"] {
     min-height: 44px;
   }
 }
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .builder-ui .estimate button,
+  .builder-ui .editline button,
+  .builder-ui .partfilter select,
+  .builder-ui .pickitem :is(.orange, .outline) {
+    min-height: 44px;
+  }
+  /* On the tower photo, keep the storage hit area clear of the GPU. */
+  .builder-ui .stage > .pin[data-s="4"] {
+    margin-top: max(0px, 46px - 10vw);
+  }
+}

@@ -1284,3 +1284,17 @@
     padding: 4px;
   }
 }
+
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  .collection-ui .tools button.clear,
+  .collection-ui .specs button.heartline {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .collection-ui .piece h3 a,
+  .collection-ui .specs h3 a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

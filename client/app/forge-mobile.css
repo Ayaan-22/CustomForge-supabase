@@ -1,0 +1,176 @@
+/* Shared storefront and portal geometry. Route styles own the contents. */
+@media screen and (max-width: 1040px), screen and (any-pointer: coarse) {
+  html:has(.forge-header) {
+    scroll-padding-block: 68px calc(16px + env(safe-area-inset-bottom));
+  }
+  body {
+    --usable-height: var(--keyboard-height, 100dvh);
+  }
+  body :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) {
+    /* Keep the input readable when the mobile keyboard opens. */
+    font-size: max(1rem, 1em) !important;
+    scroll-margin-block: 16px;
+  }
+  body :is(button, a, summary, select, label) {
+    touch-action: manipulation;
+  }
+  .forge-header .forge-nav-main > a,
+  .forge-footer-brand > a,
+  .forge-footer li a,
+  .forge-state .state-actions a,
+  .forge-search button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .forge-search button[type="submit"],
+  .account-ui .formend button.link,
+  .auth-ui .forge-auth-switch a,
+  .forge-nav-main .forge-nav-link {
+    min-width: 44px;
+  }
+  .forge-header .forge-cart-count {
+    left: auto;
+    right: 0;
+  }
+  .forge-compare-dock :is(a, button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  body:has(.forge-mobile-buybar) .workshop-footer {
+    padding-bottom: calc(24px + var(--forge-action-height, 0px));
+  }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus)
+    :is(.forge-mobile-buybar, .bag-mobile) {
+    visibility: hidden;
+  }
+  main :is(button, a, input, select, textarea, summary) {
+    scroll-margin-bottom: calc(16px + var(--forge-action-height, 0px));
+  }
+  body :is(.crumb, .crumbs) > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 40px;
+    justify-content: center;
+  }
+  body :is(.crumb, .crumbs) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  /* Reserve the close target even when a product has a long name. */
+  body [data-slot="dialog-header"] {
+    padding-right: 32px;
+  }
+  body :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    max-height: calc(var(--usable-height) - 24px);
+    top: calc(var(--keyboard-top, 0px) + var(--usable-height) / 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 16px;
+  }
+  body [data-slot="sheet-content"][role="dialog"] {
+    top: var(--keyboard-top, 0px);
+    height: var(--usable-height);
+    max-height: var(--usable-height);
+  }
+  body :is([data-slot="sheet-content"], [data-slot="dialog-content"]) > button.absolute {
+    width: 44px;
+    height: 44px;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+  }
+  .forge-navigation-sheet [data-slot="sheet-header"] {
+    padding-right: 48px;
+  }
+  .forge-mobile-navigation {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+  .forge-navigation-sheet .forge-mobile-navigation > a {
+    white-space: normal;
+    height: auto;
+  }
+  .forge-bag .drawbody,
+  .gear-sheet .rail {
+    scroll-padding-block: 14px;
+  }
+  .forge-bag :is(.back, .itemname, a.under, button.under),
+  .account-ui :is(a.link, button.link),
+  .checkout-ui :is(a.pname, .steps a),
+  .payment-ui .checkline .link,
+  .order-ui .endlink a.link,
+  .checkout-ui .order-details > a.back,
+  .checkout-ui .co-bill .co-edit a.under,
+  .forge-nav-compare,
+  .forge-announcement a {
+    min-height: 44px;
+  }
+  .forge-bag :is(a.back, a.itemname, a.under),
+  .checkout-ui :is(a.pname, .steps a) {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Place selected products in the header area on narrow screens. */
+@media screen and (max-width: 1040px) {
+  .workshop-header .forge-nav-icon { min-width: 44px; }
+  .forge-compare-dock {
+    position: sticky;
+    top: 59px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    gap: 8px;
+    padding: 2px max(8px, 3.4vw);
+    border: 0;
+    border-radius: 0;
+    background: #0d0c0b;
+    color: #fbf5eb;
+    box-shadow: 0 1px 0 #ffffff29;
+  }
+  .forge-compare-dock strong { font-size: 14px; }
+  .forge-compare-dock > div { margin-right: auto; }
+  .forge-compare-dock > div span { display: none; }
+  .forge-compare-dock > a {
+    background: #ff600c;
+    color: #0d0c0b;
+    border-radius: 0;
+  }
+  .forge-compare-dock > svg { color: #ff600c; }
+  .workshop-detail nav.links {
+    top: calc(var(--forge-header-size, 59px) + var(--forge-dock-height, 0px));
+  }
+  body:has(.forge-compare-dock) .forge-connection {
+    bottom: calc(12px + max(env(safe-area-inset-bottom), var(--forge-action-height, 0px)));
+  }
+  main :is(button, a, input, select, textarea, summary) {
+    scroll-margin-top: calc(8px + var(--forge-dock-height, 0px));
+  }
+  body:has(input:focus, textarea:focus) .forge-compare-dock {
+    position: static;
+  }
+}
+
+/* Preserve room for content between the header and purchase controls. */
+@media screen and (max-height: 480px) and (max-width: 1040px) {
+  html:has(.forge-header) { scroll-padding-top: 12px; }
+  .forge-header,
+  .workshop-detail nav.links {
+    position: relative;
+    top: auto;
+  }
+  .forge-compare-dock { position: static; }
+  .workshop-detail .forge-mobile-buybar {
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .forge-bag.bag-sheet .drawtop {
+    min-height: 56px;
+    padding-block: 10px;
+  }
+}

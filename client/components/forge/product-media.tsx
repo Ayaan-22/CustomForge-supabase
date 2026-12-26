@@ -89,10 +89,13 @@ export function ProductMedia({ product }: { product: Product }) {
             imageKeys(e);
           }}
           onTouchStart={(event) => {
-            const touch = event.touches[0];
+            const touch = event.touches.length === 1 ? event.touches[0] : null;
             touchOrigin.current = touch
               ? { x: touch.clientX, y: touch.clientY }
               : null;
+          }}
+          onTouchCancel={() => {
+            touchOrigin.current = null;
           }}
           onTouchEnd={(event) => {
             const touch = event.changedTouches[0],

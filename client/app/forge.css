@@ -1616,23 +1616,6 @@ button:disabled {
     color: var(--muted-foreground);
     font-size: 0.875rem;
   }
-  .forge-compare-dock {
-    left: auto;
-    right: max(12px, env(safe-area-inset-right));
-    transform: none;
-    padding: 4px;
-    gap: 2px;
-    background: #0d0c0b;
-    border-color: #ff600c;
-  }
-  .forge-compare-dock > svg,
-  .forge-compare-dock > div {
-    display: none;
-  }
-  .forge-compare-dock :is(a, button) {
-    min-height: 40px;
-    min-width: 40px;
-  }
   body:has(.forge-mobile-buybar) .forge-footer {
     padding-bottom: 90px;
   }

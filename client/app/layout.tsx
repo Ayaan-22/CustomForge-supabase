@@ -1,5 +1,5 @@
 import type React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Analytics } from "@vercel/analytics/next";
 import { Anton, Orbitron } from "next/font/google";
@@ -23,6 +23,7 @@ import "./forge-controls.css";
 import "./forge-cursor.css";
 import "./workshop.css";
 import "./forge-states.css";
+import "./forge-mobile.css";
 import { StoreExperience } from "@/components/forge/experience";
 import { ComparisonDock } from "@/components/forge/compare-button";
 
@@ -36,6 +37,12 @@ const orbitron = Orbitron({
 });
 
 const siteUrl = getSiteUrl();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -116,13 +123,13 @@ export default function RootLayout({
           </a>
           <div className="min-h-dvh flex flex-col">
             <Navbar />
+            <ComparisonDock />
             <EmailVerificationBanner />
             <main id="main-content" className="flex-1">
               <StoreExperience>{children}</StoreExperience>
             </main>
             <Footer />
           </div>
-          <ComparisonDock />
           <Sonner position="top-right" mobileOffset={{ top: "calc(16px + env(safe-area-inset-top))" }} />
           {process.env.VERCEL === "1" && <Analytics />}
         </Providers>

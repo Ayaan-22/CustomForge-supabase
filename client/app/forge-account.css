@@ -1227,26 +1227,6 @@ body:has(.account-ui) .forge-auth-modal .forge-auth-field-error {
   }
 }
 @media (min-width: 886px) and (max-width: 1040px) {
-  body:has(.account-ui) .workshop-header .forge-nav-main > button {
-    display: none;
-  }
-  body:has(.account-ui) .workshop-nav {
-    display: flex;
-    gap: 1.65vw;
-  }
-  body:has(.account-ui) .workshop-nav :is(a, button) {
-    font-size: 1.39vw;
-  }
-  body:has(.account-ui) .workshop-header .forge-nav-actions {
-    margin-left: 0;
-  }
-  body:has(.account-ui) .workshop-header .forge-brand {
-    font-size: 2.24vw;
-  }
-  body:has(.account-ui) .workshop-header .forge-nav-icon {
-    min-width: 0;
-    width: 4.1vw;
-  }
   body:has(.account-ui) .workshop-footer .forge-footer-top {
     grid-template-columns: 1.7fr 1fr 1fr 1fr;
   }
@@ -1268,10 +1248,6 @@ body:has(.account-ui) .workshop-header {
     .forge-nav-actions
     > a[href="/wishlist"] {
     display: flex;
-  }
-  body:has(.account-ui) .workshop-header .forge-nav-actions .forge-nav-icon {
-    min-width: 38px;
-    padding-inline: 4px;
   }
 }
 @media (pointer: coarse) {
