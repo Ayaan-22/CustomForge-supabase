@@ -1,4 +1,5 @@
 import type { User } from "./types";
+import { verificationUrl } from "./safe-redirect";
 import { getAccessToken, useAuthStore } from "./auth-store";
 import { createSessionCoordinator, withSessionLock } from "./session-sync";
 
@@ -274,7 +275,7 @@ export async function apiFetch<T = unknown>(
           typeof window !== "undefined" &&
           !window.location.pathname.includes("/verify-email")
         ) {
-          window.location.href = "/verify-email";
+          window.location.href = verificationUrl(window.location.pathname, window.location.search);
         }
       }
     }

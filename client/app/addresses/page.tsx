@@ -1,4 +1,5 @@
 "use client";
+import { Recovery } from "@/components/forge/recovery";
 
 import "@/app/forge-addresses.css";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +50,6 @@ import {
   Save,
   RotateCcw,
 } from "lucide-react";
-import { toast } from "sonner";
 
 const fields: {
   field: AddressFormField;
@@ -261,7 +261,6 @@ export default function AddressesPage() {
       await refreshAddresses();
       setFeedback({ state: "success", message: "Your new address is saved." });
       resetForm();
-      toast.success("Address added successfully");
     },
   });
   const updateAddressMutation = useMutation({
@@ -279,7 +278,6 @@ export default function AddressesPage() {
         message: "Your address changes are saved.",
       });
       resetForm();
-      toast.success("Address updated successfully");
     },
   });
   const deleteAddressMutation = useMutation({
@@ -295,7 +293,6 @@ export default function AddressesPage() {
         message:
           "The saved address was removed. Existing orders keep their original shipping details.",
       });
-      toast.success("Address deleted successfully");
     },
   });
   const setDefaultMutation = useMutation({
@@ -307,7 +304,6 @@ export default function AddressesPage() {
         state: "success",
         message: "Your default address was updated.",
       });
-      toast.success("Default address updated");
     },
   });
   const saving =
@@ -392,6 +388,8 @@ export default function AddressesPage() {
       inFlight.current = false;
     }
   }
+  if (query.isPaused && !query.data)
+    return <Recovery kind="offline" retry={() => void query.refetch()} />;
   const currentDeleteTarget =
     addresses.find((address) => address.id === deleteTarget?.id) ??
     deleteTarget;

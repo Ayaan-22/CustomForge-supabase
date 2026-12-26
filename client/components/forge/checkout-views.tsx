@@ -1,3 +1,4 @@
+import { measureActionBar } from "@/lib/mobile-bars";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PendingRows, PendingSummary, SlowRequest } from "./pending";
 import Link from "next/link";
@@ -282,7 +283,7 @@ export function CheckoutReceipt({
         )}
       </aside>
       {action && (
-        <div className="bag-mobile" aria-label="Mobile checkout">
+        <div ref={measureActionBar} className="bag-mobile" aria-label="Mobile checkout">
           {total}
           {action}
         </div>

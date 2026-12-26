@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Mail } from "lucide-react";
+import { rememberVerificationReturn, verificationTarget } from "@/lib/safe-redirect";
 import { useAuth } from "@/lib/auth-context";
 import { AuthService } from "@/services/auth-service";
 import { requireSuccess } from "@/lib/query-result";
@@ -33,6 +34,7 @@ type Feedback = {
 export default function VerifyEmailPage() {
   const router = useRouter();
   const { user, isEmailVerified, isLoading } = useAuth();
+  const [target, setTarget] = useState("");
   const owner = user?.id || "guest";
   const registered = useRegistrationEmail();
   const resend = useResendTimer();
@@ -74,8 +76,12 @@ export default function VerifyEmailPage() {
     setFeedback(null);
   }, [owner]);
   useEffect(() => {
-    if (isEmailVerified) router.replace("/profile");
-  }, [isEmailVerified, router]);
+    const next = verificationTarget("/verify-email", window.location.search);
+    setTarget(next);
+    if (isEmailVerified) router.replace(next || "/profile");
+    else if (!isLoading) rememberVerificationReturn(next, user?.id);
+  }, [isEmailVerified, isLoading, router, user?.id]);
+  const login = target ? "/login?redirect=" + encodeURIComponent(target) : "/login";
   useEffect(() => {
     if (feedback?.owner === owner) feedbackRef.current?.focus();
   }, [feedback, owner]);
@@ -222,7 +228,7 @@ export default function VerifyEmailPage() {
           )}
           {inbox && !user ? (
             <Button className="forge-auth-submit" asChild>
-              <Link href="/login">
+              <Link href={login}>
                 Back to log in <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
@@ -265,7 +271,7 @@ export default function VerifyEmailPage() {
                 </button>
               </>
             ) : (
-              <Link href="/login">Back to sign in</Link>
+              <Link href={login}>Back to sign in</Link>
             )}
             {!inbox && <Link href="/forgot-password">Forgot password?</Link>}
           </div>

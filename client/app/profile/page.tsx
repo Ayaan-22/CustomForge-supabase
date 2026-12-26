@@ -23,6 +23,9 @@ import { OrderService } from "@/services/order-service";
 import { UserService } from "@/services/user-service";
 import { PaymentService } from "@/services/payment-service";
 
+function Offline({ what }: { what: string }) {
+  return <p className="problem">{what} will load when you reconnect.</p>;
+}
 function Retry({ what, retry }: { what: string; retry: () => void }) {
   return (
     <div role="alert" className="problem">
@@ -63,7 +66,9 @@ function LatestOrder({ owner }: { owner: string }) {
       <SectionTitle title="Latest order">
         <AccountLink href="/orders">All orders</AccountLink>
       </SectionTitle>
-      {query.isLoading ? (
+      {query.isPaused && !query.data ? (
+        <Offline what="Your latest order" />
+      ) : query.isLoading ? (
         <PendingRows count={1} label="Loading your latest order…" />
       ) : query.isError ? (
         <Retry what="your orders" retry={query.refetch} />
@@ -84,7 +89,9 @@ function Wishlist() {
       <SectionTitle title="Your wishlist">
         <AccountLink href="/wishlist">View wishlist</AccountLink>
       </SectionTitle>
-      {loading ? (
+      {wishlist.isPaused && !wishlist.data ? (
+        <Offline what="Your wishlist" />
+      ) : loading ? (
         <PendingRows count={1} label="Loading saved gear…" />
       ) : wishlist.isError ? (
         <Retry what="your wishlist" retry={wishlist.refetch} />
@@ -97,7 +104,9 @@ function Wishlist() {
               if (!p)
                 return (
                   <div key={id}>
-                    {query.isLoading ? (
+                    {query.isPaused ? (
+                      <Offline what="Product details" />
+                    ) : query.isLoading ? (
                       <div className="pending" role="status">
                         Loading product…
                       </div>
@@ -150,7 +159,9 @@ function SavedDetails({ owner }: { owner: string }) {
     <>
       <div>
         <h3>Default address</h3>
-        {addresses.isError ? (
+        {addresses.isPaused && !addresses.data ? (
+          <Offline what="Your address" />
+        ) : addresses.isError ? (
           <Retry what="addresses" retry={addresses.refetch} />
         ) : (
           <p>
@@ -180,7 +191,9 @@ function SavedDetails({ owner }: { owner: string }) {
       </div>
       <div className="payment-summary">
         <h3>Payment methods</h3>
-        {payments.isError ? (
+        {payments.isPaused && !payments.data ? (
+          <Offline what="Your cards" />
+        ) : payments.isError ? (
           <Retry what="payment methods" retry={payments.refetch} />
         ) : (
           <p>

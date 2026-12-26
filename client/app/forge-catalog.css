@@ -1187,6 +1187,9 @@
 .gear-catalog.gear-sheet .money input {
   font-size: 16px;
 }
+.gear-catalog .items[data-updating="true"] .product {
+  opacity: 0.65;
+}
 body:has(.gear-catalog) .forge-compare-dock {
   background: var(--background);
   border-color: var(--primary);

@@ -17,7 +17,7 @@ export function availableUnits(
   product: Product,
   cart: { id: string; quantity: number }[],
 ) {
-  if (product.availability === "Out of Stock") return 0;
+  if (product.isActive === false || product.availability === "Out of Stock") return 0;
   const limit = Math.min(
     product.stock ?? MAX_UNITS_PER_PRODUCT,
     MAX_UNITS_PER_PRODUCT,
@@ -26,6 +26,13 @@ export function availableUnits(
     0,
     limit - (cart.find((item) => item.id === product.id)?.quantity ?? 0),
   );
+}
+
+export function checkCartQuantity(product: Product, quantity: number, current = 0) {
+  const limit = availableUnits(product, []);
+  if (!limit) throw new Error("This item is sold out.");
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity + current > limit)
+    throw new Error(`You can have up to ${limit} of this item in your bag.`);
 }
 
 export function galleryViews(images: string[]) {

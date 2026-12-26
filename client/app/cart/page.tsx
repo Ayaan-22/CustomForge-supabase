@@ -1,4 +1,5 @@
 "use client";
+import { measureActionBar } from "@/lib/mobile-bars";
 import { useEffect, useRef, useState } from "react";
 import { Recovery } from "@/components/forge/recovery";
 import { PendingSummary } from "@/components/forge/pending";
@@ -262,7 +263,7 @@ export default function CartPage() {
         </div>
       </section>
       {ready && (
-        <div className="bag-mobile" aria-label="Cart checkout action">
+        <div ref={measureActionBar} className="bag-mobile" aria-label="Cart checkout action">
           <BagTotal bag={bag} />
           <CheckoutAction bag={bag} />
         </div>

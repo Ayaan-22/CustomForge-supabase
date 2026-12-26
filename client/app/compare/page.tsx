@@ -224,9 +224,11 @@ function Matrix() {
                         <span role="cell" key={id} className={cls}>
                           {product
                             ? cell.text
-                            : query.isPending
-                              ? "Loading…"
-                              : "Unavailable"}
+                            : query.isPaused
+                              ? "Offline"
+                              : query.isPending
+                                ? "Loading…"
+                                : "Unavailable"}
                           {product && cell.kind === "conflict" && (
                             <small>
                               Conflicting listing values. Verify before buying.

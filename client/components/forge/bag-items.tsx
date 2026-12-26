@@ -226,8 +226,8 @@ export function BagItem({
     <div className="stepper">
       <button
         aria-label={"Decrease quantity for " + p.name}
-        disabled={bag.busy || quantity <= 1}
-        onClick={() => bag.updateQty(id, quantity - 1)}
+        disabled={bag.busy || quantity <= 1 || !availableUnits(p, [])}
+        onClick={() => bag.updateQty(id, Math.min(quantity - 1, availableUnits(p, [])))}
       >
         <Minus className="ico" />
       </button>

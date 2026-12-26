@@ -14,8 +14,8 @@ import { AuthInput, PasswordInput } from "@/components/forge/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { AuthService } from "@/services/auth-service";
-import { useToast } from "@/hooks/use-toast";
-import { safeRedirect } from "@/lib/safe-redirect";
+import { toast } from "sonner";
+import { safeRedirect, verificationUrl } from "@/lib/safe-redirect";
 import {
   captureLoginCredentials,
   createLoginPayload,
@@ -29,7 +29,6 @@ import {
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { toast } = useToast();
   const submitting = React.useRef(false);
   const emailRef = React.useRef<HTMLInputElement>(null);
   const passwordRef = React.useRef<HTMLInputElement>(null);
@@ -122,8 +121,7 @@ export default function LoginPage() {
         setChallenge(null);
         setTwoFactorToken("");
         setFormData((previous) => ({ ...previous, password: "" }));
-        toast({
-          title: "Welcome back!",
+        toast.success("Welcome back!", {
           description: "You have successfully signed in.",
         });
         router.replace(safeRedirect(searchParams.get("redirect")));
@@ -347,7 +345,7 @@ export default function LoginPage() {
                 </Link>
               </p>
               <div className="forge-auth-links supplemental">
-                <Link href="/verify-email" prefetch={false}>
+                <Link href={verificationUrl("/login", searchParams.toString())} prefetch={false}>
                   Resend verification email
                 </Link>
               </div>

@@ -293,7 +293,7 @@ export function CollectionPage({
   const actions = useCollectionActions();
   const { comparison, saved, loading } = actions;
   const title = matrix ? "Compare" : "Wishlist";
-  const count = loading ? "…" : saved.length;
+  const count = loading || !actions.wishlist.data ? "…" : saved.length;
   return (
     <CollectionContext.Provider value={actions}>
       <div className="forge-bag collection-ui collection-page">

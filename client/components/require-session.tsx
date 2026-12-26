@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { protectedReturn, verificationUrl } from "@/lib/safe-redirect";
 import { useAuth } from "@/lib/auth-context";
 import { PagePending } from "./forge/pending";
 
@@ -14,7 +15,7 @@ export function useLoginTarget(pathname: string, authenticated: boolean) {
   const expired = !authenticated && signedIn.current;
   return (
     "/login?redirect=" +
-    encodeURIComponent(pathname) +
+    encodeURIComponent(protectedReturn(pathname, typeof window === "undefined" ? "" : window.location.search)) +
     (expired ? "&expired=1" : "")
   );
 }
@@ -26,9 +27,10 @@ export function RequireSession({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoading) {
       if (!isAuthenticated) router.replace(login);
-      else if (!isEmailVerified) router.replace("/verify-email");
+      else if (!isEmailVerified)
+        router.replace(verificationUrl(pathname, window.location.search));
     }
-  }, [isAuthenticated, isLoading, isEmailVerified, login, router]);
+  }, [isAuthenticated, isLoading, isEmailVerified, login, pathname, router]);
   if (isLoading || !isAuthenticated || !isEmailVerified)
     return (
       <PagePending

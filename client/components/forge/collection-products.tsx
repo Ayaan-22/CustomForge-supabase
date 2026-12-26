@@ -87,7 +87,7 @@ export function Buy({
   return (
     <button
       className={(inBag ? "orange" : "black") + " tocart"}
-      disabled={adding || cart.isPending() || cart.isLoading}
+      disabled={adding || cart.isPending(p.id) || cart.isLoading}
       onClick={buy}
       aria-label={inBag ? "View bag" : "Add " + p.name + " to bag"}
     >
@@ -288,7 +288,9 @@ export function ListingFallback({
   return (
     <div className="missing">
       {snapshot && <RemoveComparison product={snapshot} />}
-      {query.isPending ? (
+      {query.isPaused ? (
+        <span>Product details will load when you reconnect.</span>
+      ) : query.isPending ? (
         <>
           <ProductPlaceholder />
           <strong>{snapshot?.name}</strong>

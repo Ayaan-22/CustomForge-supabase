@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { rememberView } from "@/lib/recent-products";
+import { measureActionBar } from "@/lib/mobile-bars";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -55,7 +56,7 @@ function BuyBox({ product }: { product: Product }) {
   const price = salePrice(product);
   const demo =
     product.sku.startsWith("CF-DEMO-") || /\(demo\)/i.test(product.name);
-  const sold =
+  const sold = product.isActive === false ||
     product.availability === "Out of Stock" ||
     (product.availability === "In Stock" && product.stock === 0);
   const pending = isPending(product.id);
@@ -189,15 +190,6 @@ function BuyBox({ product }: { product: Product }) {
         </div>
         {button}
       </div>
-      {failure && (
-        <p role="alert" className="forge-inline-failure">
-          Couldn’t confirm this item was added. Check your{" "}
-          <Link href="/cart" className="under">
-            bag
-          </Link>{" "}
-          before trying again.
-        </p>
-      )}
       <div className="tools">
         <WishlistButton productId={product.id} />
         <CompareButton catalog product={product} />
@@ -226,7 +218,7 @@ function BuyBox({ product }: { product: Product }) {
           Track your order in your account
         </Link>
       </div>
-      <div className="forge-mobile-buybar">
+      <div ref={measureActionBar} className="forge-mobile-buybar">
         <div>
           <strong>{displayMoney(price * amount)}</strong>
           <span>

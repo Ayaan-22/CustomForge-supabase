@@ -46,7 +46,7 @@ export function ApiConnectionNotice() {
     return (
       <div className="forge-connection" role="status">
         <span>
-          You’re offline. We’ll reconnect when your connection returns.
+          You’re offline. Saved information may be out of date. We’ll refresh when you reconnect.
         </span>
       </div>
     );

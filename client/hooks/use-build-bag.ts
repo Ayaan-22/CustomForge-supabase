@@ -23,7 +23,7 @@ export function useBuildBag(rig: Rig) {
     isLoading,
     error: cartError,
     retry,
-  } = useCart();
+  } = useCart({ inlineErrors: true });
   const [receipt, setReceipt] = useState<{ owner: string; ids: string[] }>({
     owner,
     ids: [],

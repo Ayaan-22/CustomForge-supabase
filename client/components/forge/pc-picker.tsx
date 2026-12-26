@@ -208,7 +208,9 @@ export function PartPicker({
         </div>
       )}
       <div className="choices" aria-busy={query.isFetching}>
-        {filter.trim() !== term || categories.isPending || query.isLoading ? (
+        {(categories.isPaused && !categories.data) || (query.isPaused && !query.data) ? (
+          <p className="notice" role="status">Parts will load when you reconnect.</p>
+        ) : filter.trim() !== term || categories.isPending || query.isLoading ? (
           <PendingRows count={2} label="Loading parts…" />
         ) : term.length === 1 ? (
           <p className="about">Enter at least two characters to search.</p>

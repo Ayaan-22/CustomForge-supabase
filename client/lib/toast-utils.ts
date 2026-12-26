@@ -1,4 +1,4 @@
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import type { ApiError } from "./apiClient";
 
 /**
@@ -15,40 +15,26 @@ export function showError(error: ApiError | Error | string) {
     message = "An unexpected error occurred";
   }
 
-  toast({
-    variant: "destructive",
-    title: "Error",
-    description: message,
-  });
+  toast.error("Error", { description: message });
 }
 
 /**
  * Display a success message using toast notifications
  */
 export function showSuccess(message: string, _description?: string) {
-  toast({
-    title: "Success",
-    description: message,
-  });
+  toast.success("Success", { description: message });
 }
 
 /**
  * Display an info message using toast notifications
  */
 export function showInfo(message: string, _description?: string) {
-  toast({
-    title: "Info",
-    description: message,
-  });
+  toast.info("Info", { description: message });
 }
 
 /**
  * Display a warning message using toast notifications
  */
 export function showWarning(message: string, _description?: string) {
-  toast({
-    variant: "destructive",
-    title: "Warning",
-    description: message,
-  });
+  toast.warning("Warning", { description: message });
 }

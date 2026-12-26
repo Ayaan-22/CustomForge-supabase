@@ -111,7 +111,7 @@ function Selection({
   product: Product;
   options: Option[];
 }) {
-  const { items, addToCart, isPending, isLoading, error } = useCart();
+  const { items, addToCart, isPending, isLoading, error } = useCart({ inlineErrors: true });
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);

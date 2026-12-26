@@ -1,4 +1,5 @@
 "use client";
+import { measureActionBar } from "@/lib/mobile-bars";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -463,7 +464,7 @@ export default function PCBuilderPage() {
         <BuilderFAQ />
       </div>
       {pastSummary && (
-        <div className="bag-mobile" aria-label="Build summary shortcut">
+        <div ref={measureActionBar} className="bag-mobile" aria-label="Build summary shortcut">
           <div className="subtotal">
             <span>{list.length}/8 parts</span>
             <strong>{displayMoney(total)}</strong>

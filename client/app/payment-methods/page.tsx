@@ -1,4 +1,5 @@
 "use client";
+import { Recovery } from "@/components/forge/recovery";
 
 import "@/app/forge-payment.css";
 import Link from "next/link";
@@ -23,6 +24,8 @@ export default function PaymentMethodsPage() {
     queryFn: () => PaymentService.getPaymentMethods().then(requireSuccess),
     enabled: isAuthenticated,
   });
+  if (query.isPaused && !query.data)
+    return <Recovery kind="offline" retry={() => void query.refetch()} />;
   return (
     <div className="forge-payment-methods">
       <header className="forge-account-page-heading">

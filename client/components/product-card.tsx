@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatPrice, finalPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { availableUnits } from "@/lib/product-detail";
 import { useCart } from "@/hooks/use-cart";
 import { WishlistButton } from "@/components/wishlist-button";
 import { CompareButton } from "@/components/forge/compare-button";
@@ -26,13 +27,15 @@ export function ProductCard({
   className,
   compact = false,
   catalog = false,
+  updating = false,
 }: {
   product: Product;
   className?: string;
   compact?: boolean;
   catalog?: boolean;
+  updating?: boolean;
 }) {
-  const { addToCart, isPending } = useCart();
+  const { addToCart, isPending, items, isLoading } = useCart();
   const [added, setAdded] = useState(false);
   const [requestedAlternate, setRequestedAlternate] = useState<string>();
   const [loadedAlternate, setLoadedAlternate] = useState<string>();
@@ -42,7 +45,9 @@ export function ProductCard({
   const discount = product.discountPercentage || 0;
   const price =
     product.finalPrice ?? finalPrice(product.originalPrice, discount);
-  const unavailable = product.availability === "Out of Stock";
+  const unavailable = !availableUnits(product, []);
+  const full = !unavailable && !availableUnits(product, items);
+  const pending = isPending(product.id);
   const href = `/products/${product.id}`;
   const primaryImage = product.images[0] || "/gaming-component.jpg";
   const alternateImage = product.images.find(
@@ -73,8 +78,9 @@ export function ProductCard({
   const addButton = (
     <Button
       className={catalog ? "orange purchase" : "forge-add"}
-      disabled={unavailable || isPending(product.id)}
+      disabled={updating || unavailable || pending || isLoading}
       onClick={async () => {
+        if (full) return announceCartAddition();
         try {
           await addToCart(product);
           setAdded(true);
@@ -83,14 +89,16 @@ export function ProductCard({
           return;
         }
       }}
-      aria-label={`${unavailable ? "Out of stock" : isPending(product.id) ? "Adding…" : added ? "Add another" : "Add to cart"}: ${product.name}`}
+      aria-label={`${unavailable ? "Out of stock" : pending ? "Adding…" : full ? "View bag" : added ? "Add another" : "Add to cart"}: ${product.name}`}
     >
       {added ? <Check size={15} /> : <ShoppingBag size={15} />}
-      {isPending(product.id) ? (
+      {pending ? (
         <span className="forge-processing">
           <i />
           {!compact && !catalog && "Adding…"}
         </span>
+      ) : full ? (
+        (catalog || !compact) && <span>View bag</span>
       ) : catalog ? (
         <span>{unavailable ? "Sold out" : added ? "Added" : "Add to bag"}</span>
       ) : compact ? null : unavailable ? (
@@ -166,7 +174,7 @@ export function ProductCard({
             />
           )}
         </Link>
-        <QuickView catalog={catalog} product={product}>
+        <QuickView catalog={catalog} product={product} updating={updating}>
           {(catalog || compact) && specifications}
         </QuickView>
         {catalog && (

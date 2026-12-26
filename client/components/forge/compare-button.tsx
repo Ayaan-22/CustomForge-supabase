@@ -1,4 +1,5 @@
 "use client";
+import { measureCompareDock } from "@/lib/mobile-bars";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GitCompareArrows, X, ArrowRight } from "lucide-react";
@@ -64,7 +65,7 @@ export function ComparisonDock() {
   )
     return null;
   return (
-    <div className="forge-compare-dock" aria-label="Product comparison">
+    <div ref={measureCompareDock} className="forge-compare-dock" aria-label="Product comparison">
       <GitCompareArrows size={20} className="text-primary" />
       <div>
         <strong>{comparison.length}/4 selected</strong>
@@ -74,7 +75,8 @@ export function ComparisonDock() {
       </div>
       <Button asChild size="sm">
         <Link href="/compare" prefetch={false}>
-          Compare <ArrowRight />
+          Compare <span className="md:hidden">({comparison.length})</span>
+          <ArrowRight className="hidden md:block" />
         </Link>
       </Button>
       <Button

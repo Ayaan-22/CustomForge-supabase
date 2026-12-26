@@ -728,7 +728,7 @@ html:has(.forge-launch[open]) {
 }
 .forge-connection {
   position: fixed;
-  bottom: 18px;
+  bottom: calc(18px + max(env(safe-area-inset-bottom), var(--forge-action-height, 0px)));
   left: 50%;
   translate: -50% 0;
   max-width: calc(100% - 32px);
@@ -738,6 +738,12 @@ html:has(.forge-launch[open]) {
   display: flex;
   gap: 12px;
   align-items: center;
+}
+body:has(.forge-state[data-kind="offline"]) .forge-connection {
+  display: none;
+}
+body:has(.forge-compare-dock) .forge-connection {
+  bottom: calc(26px + max(env(safe-area-inset-bottom), var(--forge-action-height, 0px)) + var(--forge-dock-height, 0px));
 }
 .forge-connection button {
   flex-shrink: 0;

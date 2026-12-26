@@ -130,7 +130,9 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
   const items = products.data?.data ?? [];
   const total = products.data?.pagination?.total ?? items.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const busy = products.isFetching || products.isPlaceholderData;
+  const updating = products.isPlaceholderData;
+  const busy = products.isFetching || updating;
+  const offline = products.isPaused && (!products.data || updating);
   // A link to the last mobile page may exceed the wider grid's page count.
   useEffect(() => {
     if (busy || !products.isSuccess || page <= pages) return;
@@ -274,17 +276,21 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
                   </button>
                 </SheetContent>
               </Sheet>
-              <h2 className="count" role="status" aria-atomic="true">
-                {products.isLoading
-                  ? "Finding gear…"
-                  : products.isError
+              <h2 className="count">
+                <span role="status" aria-atomic="true">
+                  {offline || products.isError
                     ? "Catalog unavailable"
-                    : total + (total === 1 ? " product" : " products")}
-                {busy && (
+                    : updating
+                      ? "Updating results…"
+                      : products.isLoading
+                        ? "Finding gear…"
+                        : total + (total === 1 ? " product" : " products")}
+                </span>
+                {busy && !offline && (
                   <Loader2
                     size={17}
                     className="animate-spin"
-                    aria-label="Updating results"
+                    aria-hidden="true"
                   />
                 )}
               </h2>
@@ -353,8 +359,8 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
                 </button>
               </div>
             )}
-            <div className={"items " + view} aria-busy={busy}>
-              {(products.isPaused && !products.data) ||
+            <div className={"items " + view} aria-busy={busy && !offline} data-updating={updating}>
+              {offline ||
               products.isError ||
               (products.isLoading && products.failureCount >= 2) ? (
                 <Recovery
@@ -371,9 +377,11 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
                     <ProductPlaceholder key={i} />
                   ))}
                 </>
+              ) : updating && !items.length ? (
+                <ProductPlaceholder />
               ) : items.length ? (
                 items.map((product) => (
-                  <ProductCard catalog product={product} key={product.id} />
+                  <ProductCard catalog updating={updating} product={product} key={product.id} />
                 ))
               ) : (
                 <div className="empty">

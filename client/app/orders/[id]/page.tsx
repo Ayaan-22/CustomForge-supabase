@@ -12,7 +12,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { OrderService } from "@/services/order-service";
 import { OrderPaymentAction } from "@/components/order-payment-action";
 import {
@@ -26,7 +26,6 @@ import {
   FileText,
   MapPin,
   RefreshCw,
-  ShieldCheck,
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,7 +57,6 @@ export default function OrderDetailsPage() {
   const orderId = useParams().id as string;
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const [tracking, setTracking] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
   const [action, setAction] = useState<OrderAction | null>(null);
@@ -68,21 +66,17 @@ export default function OrderDetailsPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const actionTrigger = useRef<HTMLButtonElement | null>(null);
 
-  // The return URL alone is never proof of payment.
-  useEffect(() => {
-    if (searchParams.get("success") === "true") {
-      setShowSuccessBanner(true);
-      const timer = setTimeout(() => setShowSuccessBanner(false), 10000);
-      return () => clearTimeout(timer);
-    }
-  }, [searchParams]);
+  // A return URL requests a fresh order read. Only the record establishes payment.
+  const success = searchParams.get("success") === "true";
+  const canceled = searchParams.get("canceled") === "true";
 
   const query = useQuery({
     queryKey: ["orders", orderId],
     queryFn: () => OrderService.get(orderId).then(requireSuccess),
+    refetchOnMount: success || canceled ? "always" : true,
     refetchInterval: (state) =>
-      searchParams.get("success") === "true" &&
-      state.state.data?.data?.paymentMethod !== "cod" &&
+      success &&
+      state.state.data?.data?.paymentMethod === "stripe" &&
       !state.state.data?.data?.isPaid &&
       state.state.dataUpdateCount < 12
         ? 5000
@@ -105,7 +99,6 @@ export default function OrderDetailsPage() {
   function actionFailed(error: Error) {
     setActionError(error.message);
     setReviewRequired(true);
-    toast.error(error.message);
   }
   const cancelOrderMutation = useMutation({
     mutationFn: () => OrderService.cancel(orderId).then(requireSuccess),
@@ -155,25 +148,12 @@ export default function OrderDetailsPage() {
     }
   }
 
-  const success = searchParams.get("success") === "true";
-  const canceled = searchParams.get("canceled") === "true";
-  if (query.isPaused && !order)
+  if (query.isPaused && (!order || success || canceled))
     return <Recovery kind="offline" retry={() => void query.refetch()} />;
   if (query.error instanceof RequestError && query.error.status === 403)
     return <Recovery kind="forbidden" />;
-  if (query.isLoading)
-    return <PagePending view={success ? "verify" : "order"} />;
-  if (success && query.isError && !order) {
-    return (
-      <PaymentAccess
-        orderId={orderId}
-        loading={false}
-        checking={query.isFetching}
-        refresh={() => query.refetch()}
-        unconfirmed
-      />
-    );
-  }
+  if (query.isLoading || ((success || canceled) && query.isFetching && !query.isFetchedAfterMount))
+    return <PagePending view="order" message="Checking your order…" />;
   if ((success || canceled) && order?.paymentMethod === "stripe") {
     if (query.isError) {
       return (
@@ -197,7 +177,7 @@ export default function OrderDetailsPage() {
       />
     );
   }
-  if (!order) {
+  if (!order || ((success || canceled) && query.isError)) {
     const missing =
       query.error instanceof RequestError && query.error.status === 404;
     return (
@@ -207,7 +187,7 @@ export default function OrderDetailsPage() {
           <h1 className="display">
             {missing
               ? "We couldn’t find this order."
-              : "Let’s reconnect your order."}
+              : "We couldn’t load your order."}
           </h1>
           <p>{query.error?.message || "Order details could not be loaded."}</p>
           <div className="ctas">
@@ -217,7 +197,7 @@ export default function OrderDetailsPage() {
               onClick={() => query.refetch()}
             >
               <RefreshCw className="ico" />
-              {query.isFetching ? "Refreshing…" : "Retry order details"}
+              {query.isFetching ? "Refreshing…" : "Check order status"}
             </button>
             <Link className="secondary" href="/orders" prefetch={false}>
               View my orders
@@ -285,12 +265,6 @@ export default function OrderDetailsPage() {
               <ChevronRight className="ico" />
               <strong>#{ref}</strong>
             </nav>
-            {showSuccessBanner && success && !stopped && !query.isError && (
-              <div className="tip" role="status">
-                <ShieldCheck />
-                Order received. We’re checking your payment.
-              </div>
-            )}
             {paymentReview && (
               <div className="tip alert" role="status">
                 <AlertCircle />
@@ -301,13 +275,6 @@ export default function OrderDetailsPage() {
                     store support with your order number.
                   </p>
                 </div>
-              </div>
-            )}
-            {searchParams.get("canceled") === "true" && !order.isPaid && (
-              <div className="tip" role="status">
-                <ShieldCheck />
-                You returned from checkout. Check the latest status below before
-                continuing payment.
               </div>
             )}
             <section className="banner night">

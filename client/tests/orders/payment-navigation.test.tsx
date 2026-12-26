@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { Order } from "@/lib/types";
+const route = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({ id: "605f0b0e-3047-423d-9aa0-c2a6b3f7c1a8" }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(route.search),
   usePathname: () => "/orders",
 }));
 vi.mock("@/lib/auth-context", () => ({
@@ -59,6 +60,32 @@ function render(Page: typeof OrdersPage, record: Order) {
   client.clear();
   return html;
 }
+
+describe("order lookup after checkout", () => {
+  it.each(["success=true", "canceled=true"])("does not infer a payment method from %s when the order is unavailable", async (search) => {
+    route.search = search;
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, retryOnMount: false } },
+    });
+    try {
+      await client.prefetchQuery({
+        queryKey: ["orders", order.id],
+        queryFn: async () => { throw new Error("Order lookup failed"); },
+      });
+      const html = renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+          <OrderDetailsPage />
+        </QueryClientProvider>,
+      );
+      expect(html).toContain("Check order status");
+      expect(html).not.toContain("Payment unconfirmed");
+      expect(html).not.toContain("Continue to payment");
+    } finally {
+      route.search = "";
+      client.clear();
+    }
+  });
+});
 
 describe.each([
   ["order details", OrderDetailsPage],

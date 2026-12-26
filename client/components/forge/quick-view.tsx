@@ -13,6 +13,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { availableUnits } from "@/lib/product-detail";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/format";
 import { announceCartAddition } from "./mini-cart";
@@ -21,9 +22,13 @@ export function QuickView({
   product,
   children,
   catalog = false,
-}: React.PropsWithChildren<{ product: Product; catalog?: boolean }>) {
+  updating = false,
+}: React.PropsWithChildren<{ product: Product; catalog?: boolean; updating?: boolean }>) {
   const [open, setOpen] = useState(false);
-  const { addToCart, isPending } = useCart();
+  const { addToCart, isPending, items, isLoading } = useCart();
+  const sold = !availableUnits(product, []);
+  const full = !sold && !availableUnits(product, items);
+  const pending = isPending(product.id);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -62,12 +67,10 @@ export function QuickView({
             {children}
             <span className="text-xs text-primary">{product.availability}</span>
             <Button
-              disabled={
-                isPending(product.id) || product.availability === "Out of Stock"
-              }
+              disabled={updating || pending || isLoading || sold}
               onClick={async () => {
                 try {
-                  await addToCart(product);
+                  if (!full) await addToCart(product);
                   setOpen(false);
                   setTimeout(announceCartAddition, 100);
                 } catch {
@@ -76,7 +79,7 @@ export function QuickView({
               }}
             >
               <ShoppingBag />
-              {isPending(product.id) ? "Adding…" : "Add to cart"}
+              {updating ? "Updating…" : pending ? "Adding…" : sold ? "Sold out" : full ? "View bag" : "Add to cart"}
             </Button>
             <Button asChild variant="outline" onClick={() => setOpen(false)}>
               <Link href={`/products/${product.id}`}>

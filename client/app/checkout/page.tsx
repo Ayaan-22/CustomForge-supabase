@@ -100,7 +100,7 @@ function Checkout({ login }: { login: string }) {
     retry: reloadCart,
     totals,
     error: cartError,
-  } = useCart();
+  } = useCart({ inlineErrors: true });
   const summaryReady = hasCheckoutTotals(totals);
   const cartIssue = totals?.couponError || totals?.warnings?.[0]?.message;
   const [checkoutAttempt, setCheckoutAttempt] =
@@ -134,6 +134,7 @@ function Checkout({ login }: { login: string }) {
   const {
     data: addressesResponse,
     isLoading: loadingAddresses,
+    isPaused: addressesPaused,
     error: addressError,
     refetch: reloadAddresses,
   } = useQuery({
@@ -187,7 +188,7 @@ function Checkout({ login }: { login: string }) {
     }
 
     if (!isEmailVerified) {
-      router.replace("/verify-email");
+      router.replace("/verify-email?redirect=%2Fcheckout");
       return;
     }
 
@@ -219,8 +220,9 @@ function Checkout({ login }: { login: string }) {
     router,
   ]);
 
-  if (offline && !checkoutAttempt && !isCreatingOrder && !recoveryError) {
-    return <Recovery kind="offline" retry={() => void reloadCart()} />;
+  if ((offline || (addressesPaused && !addressesResponse)) &&
+      !checkoutAttempt && !isCreatingOrder && !recoveryError) {
+    return <Recovery kind="offline" retry={() => void (offline ? reloadCart() : reloadAddresses())} />;
   }
 
   // Show loading/redirect state while checking
@@ -338,9 +340,6 @@ function Checkout({ login }: { login: string }) {
           setCheckoutAttempt(null);
         }
         setOrderError(response.error.message || "Failed to create order");
-        toast.error(response.error.message || "Failed to create order", {
-          duration: 5000,
-        });
         setIsCreatingOrder(false);
         return;
       }
@@ -357,8 +356,6 @@ function Checkout({ login }: { login: string }) {
         response.data?.isPaid ||
         response.data?.status !== "pending"
       ) {
-        if (paymentMethod === "cod" || response.data?.isPaid)
-          toast.success("Order confirmed.", { duration: 5000 });
         router.push(`/orders/${orderId}?success=true`);
       } else {
         toast.success("Order created! Redirecting to payment...", {
@@ -371,14 +368,6 @@ function Checkout({ login }: { login: string }) {
         error instanceof Error
           ? error.message
           : "An error occurred. Please try again.",
-      );
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "An error occurred. Please try again.",
-        {
-          duration: 5000,
-        },
       );
       setIsCreatingOrder(false);
     } finally {
@@ -745,7 +734,7 @@ function Checkout({ login }: { login: string }) {
         {panel === "payment" && (
           <PaymentPicker
             cards={cards}
-            failed={cardQuery.isError}
+            failed={cardQuery.isError || (cardQuery.isPaused && !cardQuery.data)}
             selected={card?.id}
             cod={cod}
             select={(type, id) => {

@@ -48,13 +48,13 @@ export function useShoppingBag() {
       [
         cart.totals?.couponError,
         ...(cart.totals?.warnings ?? []).map((w) => w.message),
-        ...lines.map((line) => line.status.blockingMessage),
       ].filter((value): value is string => !!value),
     ),
   ];
   const busy = cart.isPending() || restoring;
-  const blocked =
-    busy || !!cart.error || cart.isRefreshing || !!warnings.length || waiting;
+  // A stock warning belongs on its own line, without a second summary alert.
+  const blocked = busy || !!cart.error || cart.isRefreshing || !!warnings.length ||
+    lines.some((line) => line.status.blockingMessage) || waiting;
   const savings = lines.reduce((sum, line) => sum + line.savings, 0);
   const notice = change?.owner === owner ? change : undefined;
 
@@ -100,11 +100,11 @@ export function useShoppingBag() {
       while (pending.length) {
         if (current.current !== owner) return;
         const item = pending[0];
-        await cart.addToCart(item.product, item.quantity);
+        await cart.addToCart(item.product, item.quantity, true);
         pending.shift();
       }
       if (notice.coupon && !confirmed?.coupon && owner === current.current)
-        await cart.setCoupon(notice.coupon);
+        await cart.setCoupon(notice.coupon, true);
     } catch {
       if (current.current === owner) {
         if (pending.length)

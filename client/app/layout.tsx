@@ -6,7 +6,6 @@ import { Anton, Orbitron } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Providers } from "@/components/providers";
 import { EmailVerificationBanner } from "@/components/email-verification-banner";
@@ -124,8 +123,7 @@ export default function RootLayout({
             <Footer />
           </div>
           <ComparisonDock />
-          <Toaster />
-          <Sonner />
+          <Sonner position="top-right" mobileOffset={{ top: "calc(16px + env(safe-area-inset-top))" }} />
           {process.env.VERCEL === "1" && <Analytics />}
         </Providers>
       </body>

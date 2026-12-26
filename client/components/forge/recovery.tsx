@@ -34,7 +34,7 @@ const screens = {
   offline: [
     "Connection lost",
     "You’re offline.",
-    "Check your connection and try again. Your bag is right where you left it.",
+    "Check your connection and try again. We’ll refresh this page when you reconnect.",
     "Reconnect",
   ],
   server: [
@@ -158,7 +158,7 @@ export function Recovery({
       ? "/login?redirect=" + encodeURIComponent(loginReturn ?? pathname)
       : target;
   return (
-    <section className="forge-state" role="alert">
+    <section className="forge-state" role="alert" data-kind={kind}>
       <div className="state-scene">
         <div className="state-copy">
           <div className="state-tag">{tag}</div>

@@ -134,6 +134,11 @@ describe("Workshop shopping bag", () => {
       render({ items: [{ ...item, product: { ...card, stock: 0 } }] }),
     ).not.toContain("Refresh cart");
   });
+  it("shows a stock correction once on the affected line and blocks checkout", () => {
+    const html = render({ items: [{ ...item, product: { ...card, stock: 1 } }] });
+    expect(html.match(/Only 1 available\. Reduce your quantity/g)).toHaveLength(1);
+    expect(html).not.toContain('href="/checkout"');
+  });
   it("preserves loading, retry and empty bag navigation", () => {
     expect(render({ isLoading: true })).toContain("Loading your cart");
     expect(render({ error: new Error("Offline") })).toContain("Retry cart");

@@ -10,6 +10,7 @@ import {
   AuthFeedback,
   AuthLoading,
 } from "@/components/forge/auth-shell";
+import { takeVerificationReturn } from "@/lib/safe-redirect";
 import { AuthService } from "@/services/auth-service";
 import {
   createVerificationRequestCache,
@@ -24,6 +25,7 @@ type VerificationState = {
 };
 
 export default function VerifyEmailTokenPage() {
+  const [destination, setDestination] = useState("/profile");
   const params = useParams();
   const token = verificationToken(params.token);
   const [result, setResult] = useState<VerificationState>({
@@ -69,6 +71,8 @@ export default function VerifyEmailTokenPage() {
             message: response.error.message,
           });
         } else {
+          const id = response.data?.user?.id;
+          if (id) setDestination(takeVerificationReturn(id) || "/profile");
           setResult({
             token,
             status: "success",
@@ -157,8 +161,8 @@ export default function VerifyEmailTokenPage() {
           {current.status === "success" ? (
             <>
               <Button asChild className="forge-auth-submit">
-                <Link href="/profile">
-                  Continue to account <ArrowRight aria-hidden="true" />
+                <Link href={destination}>
+                  {destination === "/profile" ? "Continue to account" : "Continue"} <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </>

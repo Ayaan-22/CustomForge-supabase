@@ -9,7 +9,7 @@ import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/lib/types";
 
 vi.mock("@/hooks/use-cart", () => ({
-  useCart: () => ({ isPending: () => false }),
+  useCart: () => ({ items: [], isPending: () => false }),
 }));
 vi.mock("@/hooks/use-wishlist", () => ({
   useIsInWishlist: () => false,
@@ -70,6 +70,12 @@ describe("homepage shopping and reviews", () => {
     expect(html).not.toContain("Next recommendation");
     expect(html).toContain("/products/featured#reviews");
     expect(html).not.toContain("Fits my case.");
+  });
+
+  it("disables purchase while the catalog is displaying previous results", () => {
+    const html = renderToStaticMarkup(<ProductCard catalog updating product={product("pending")} />);
+    const tag = html.match(/<button[^>]*aria-label="Add to cart: Graphics card pending"[^>]*>/)?.[0];
+    expect(tag).toContain("disabled");
   });
 
   it("keeps product actions, discounts and ratings available on the new catalog cards", () => {

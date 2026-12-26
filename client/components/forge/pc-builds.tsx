@@ -90,7 +90,9 @@ export function StarterBuilds({ preview }: { preview: (r: Starter) => void }) {
           </div>
         )}
       </div>
-      {products.isLoading ? (
+      {products.isPaused && !products.data ? (
+        <p className="notice">Starter builds will load when you reconnect.</p>
+      ) : products.isLoading ? (
         <PendingRows count={2} label="Finding in-stock parts…" />
       ) : products.isError ? (
         <p className="notice" role="alert">

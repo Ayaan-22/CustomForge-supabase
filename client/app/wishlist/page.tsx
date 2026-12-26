@@ -1,4 +1,5 @@
 "use client";
+import { Recovery } from "@/components/forge/recovery";
 import { useState } from "react";
 import { ProductPlaceholder } from "@/components/forge/pending";
 import Link from "next/link";
@@ -100,6 +101,8 @@ function Wishlist() {
         </Link>
       </section>
     );
+  if (wishlist.isPaused && !wishlist.data)
+    return <Recovery kind="offline" retry={() => void wishlist.refetch()} />;
   if (wishlist.error)
     return (
       <section role="alert" className="empty">
@@ -156,7 +159,7 @@ function Wishlist() {
     );
   const pending = listings.filter((e) => e.query.isFetching).length;
   const failed = listings.filter(
-    (e) => !e.product && !e.query.isPending,
+    (e) => !e.product && (!e.query.isPending || e.query.isPaused),
   ).length;
   return (
     <>
