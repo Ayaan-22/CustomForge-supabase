@@ -12,12 +12,12 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#090b10",
     icons: [
       {
-        src: "/forge-icon.svg",
+        src: "/forge-icon.svg?v=2",
         sizes: "any",
         type: "image/svg+xml",
       },
       {
-        src: "/favicon.png",
+        src: "/favicon.png?v=2",
         sizes: "96x96",
         type: "image/png",
       },
