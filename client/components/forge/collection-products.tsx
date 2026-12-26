@@ -1,4 +1,5 @@
 "use client";
+import { ProductPlaceholder } from "./pending";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -289,9 +290,7 @@ export function ListingFallback({
       {snapshot && <RemoveComparison product={snapshot} />}
       {query.isPending ? (
         <>
-          <div className="loading">
-            <div />
-          </div>
+          <ProductPlaceholder />
           <strong>{snapshot?.name}</strong>
           <span role="status">Loading current details…</span>
         </>

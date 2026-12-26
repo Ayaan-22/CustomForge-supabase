@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { OrderService } from "@/services/order-service";
-import { requireSuccess } from "@/lib/query-result";
+import { RequestError, requireSuccess } from "@/lib/query-result";
 import { AccountOrder } from "@/components/forge/account-order";
 import { useAuth } from "@/lib/auth-context";
 import { AccountShell, SectionTitle } from "@/components/forge/account-shell";
 import { ForgeSelectField } from "@/components/forge/select-field";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Recovery } from "@/components/forge/recovery";
+import { PendingRows } from "@/components/forge/pending";
 import {
   AlertCircle,
   Package,
@@ -55,6 +56,10 @@ export default function OrdersPage() {
     setPage(value);
     setFilters(EMPTY_FILTERS);
   }
+  if (query.isPaused && !query.data)
+    return <Recovery kind="offline" retry={() => void query.refetch()} />;
+  if (query.error instanceof RequestError && query.error.status === 403)
+    return <Recovery kind="forbidden" />;
   return (
     <AccountShell>
       <SectionTitle title="Orders" />
@@ -62,22 +67,14 @@ export default function OrdersPage() {
         Open an order to track it, continue payment or print an invoice.
       </p>
       {query.isLoading ? (
-        <div
-          className="forge-order-loading"
-          aria-busy="true"
-          aria-label="Loading order history"
-        >
-          {[0, 1, 2].map((index) => (
-            <Skeleton key={index} className="h-60 rounded-xl" />
-          ))}
-        </div>
+        <PendingRows label="Loading order history" />
       ) : query.isError ? (
-        <div className="forge-account-state" role="alert">
+        <div className="forge-inline-failure" role="alert">
           <AlertCircle size={32} />
           <h2>Your orders could not be loaded.</h2>
           <p>{query.error.message}</p>
           <Button
-            variant="outline"
+            className="state-primary"
             disabled={query.isFetching}
             onClick={() => query.refetch()}
           >

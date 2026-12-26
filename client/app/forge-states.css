@@ -1,0 +1,847 @@
+.forge-state,
+.forge-pending {
+  color-scheme: light;
+  --ink: #0d0c0b;
+  --bone: #fbf5eb;
+  --fire: #ff600c;
+  --muted-ink: #635b53;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  background: var(--bone);
+  color: var(--ink);
+  container: states / inline-size;
+}
+.forge-state .state-scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(410px, 48cqw, 850px);
+  padding: 9cqw 6cqw;
+  overflow: hidden;
+  max-width: 1680px;
+  margin: auto;
+}
+.forge-state .state-scene:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(currentColor 0.8px, transparent 0.95px);
+  background-size: 5px 5px;
+  opacity: 0.16;
+  mask-image: radial-gradient(closest-side at 80% 70%, black 30%, transparent);
+}
+.forge-state .state-copy {
+  position: relative;
+  width: 53%;
+  z-index: 1;
+}
+.state-title {
+  font:
+    400 min(7.2cqw, 120px)/1.09 var(--bag-display),
+    Impact,
+    sans-serif;
+  transform: skewX(-11deg);
+  transform-origin: bottom left;
+  width: fit-content;
+  position: relative;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin: 0;
+  color: inherit;
+}
+.state-title svg {
+  position: absolute;
+  color: var(--fire);
+  right: 0;
+  width: 55%;
+  bottom: -0.17em;
+  transform: skewX(11deg) rotate(-4deg);
+}
+.state-tag,
+.state-load {
+  font-weight: 820;
+  font-size: clamp(11px, 1.13cqw, 16px);
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.state-tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 1.25em;
+}
+.state-tag:before {
+  content: "";
+  width: 20px;
+  height: 13px;
+  transform: skew(-20deg);
+  background: repeating-linear-gradient(
+    to right,
+    var(--fire) 0 4px,
+    transparent 4px 7px
+  );
+}
+.forge-state .state-copy p {
+  font-size: clamp(15px, 1.68cqw, 22px);
+  line-height: 1.5;
+  color: var(--muted-ink);
+  margin: max(24px, 2.9cqw) 0;
+  max-width: 40ch;
+}
+.state-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 26px;
+  font-size: clamp(14px, 1.5cqw, 18px);
+}
+.state-actions a:not(.state-primary) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 670;
+}
+.state-actions a:not(.state-primary):hover {
+  color: #a53500;
+}
+.state-actions .state-primary,
+.state-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  min-height: clamp(50px, 5.45cqw, 68px);
+  gap: 20px;
+  background: #ff600c;
+  color: #0d0c0b;
+  font-size: clamp(16px, 1.73cqw, 22px);
+  font-weight: 780;
+  letter-spacing: -0.032em;
+  line-height: 1.25;
+  transition: background 0.18s;
+}
+.state-primary svg {
+  width: 1.33em;
+  height: 1.33em;
+  transition: translate 0.2s;
+}
+.state-actions .state-primary:hover,
+.state-primary:hover {
+  background: #ff7a31;
+}
+.state-primary:hover svg {
+  translate: 4px;
+}
+.forge-state :focus-visible,
+.forge-pending :focus-visible {
+  outline: 3px solid #c54500;
+  outline-offset: 3px;
+}
+.forge-bot {
+  position: absolute;
+  right: 1.2%;
+  width: 47%;
+  color: var(--fire);
+  transform: rotate(3deg);
+  overflow: visible;
+}
+.forge-bot .floaty {
+  animation: cf11float 3.4s ease-in-out infinite;
+  transform-origin: 50% 52%;
+}
+.forge-bot .eyes {
+  animation: cf11blink 4.3s infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.forge-bot .sparks {
+  animation: cf11glow 2s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+html:has(.forge-launch[open]) {
+  overflow: hidden;
+}
+.forge-launch {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: var(--bone);
+  background: transparent;
+  overflow: hidden;
+}
+.forge-launch::backdrop {
+  background: transparent;
+}
+.forge-launch .state-scene {
+  background:
+    linear-gradient(90deg, #090807 1%, #0a0908ed 32%, #0c0907a8 72%, #080808cc),
+    url("/workshop/keyboard.webp") center/cover;
+  min-height: 100%;
+  max-width: none;
+  height: 100%;
+  padding-block: 0;
+  animation: forge-unveil 1ms 1958ms forwards;
+}
+.forge-launch .state-scene:before {
+  opacity: 0.24;
+  mask-image: linear-gradient(
+    115deg,
+    black,
+    transparent 25%,
+    transparent 50%,
+    black 97%
+  );
+}
+.forge-launch .forge-brand {
+  position: absolute;
+  top: 7%;
+  left: 5.6cqw;
+  font-size: clamp(22px, 2.75cqw, 46px);
+  font-weight: 900;
+  gap: 0.22em;
+  letter-spacing: -0.057em;
+}
+.forge-launch .forge-brand :is(.text-primary, .forge-wordmark-dot) {
+  color: var(--bone);
+}
+.forge-launch .forge-mark {
+  width: 1.24em;
+  height: 1.24em;
+  color: var(--fire);
+}
+.forge-launch .state-title {
+  font-size: min(8.45cqw, 17dvh);
+  text-wrap: nowrap;
+}
+.forge-launch .state-title svg {
+  width: 49%;
+  right: -2%;
+}
+.forge-launch .forge-bot {
+  width: min(49%, 106dvh);
+}
+.forge-launch .state-skip {
+  position: absolute;
+  right: 4%;
+  top: 5%;
+  color: #ffeed79c;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  z-index: 2;
+}
+.forge-launch .state-skip:hover {
+  color: var(--bone);
+}
+.forge-launch .state-skip:focus:not(:focus-visible) {
+  outline: none;
+}
+.state-cross {
+  position: absolute;
+  right: 5%;
+  bottom: 8%;
+  color: var(--fire);
+  font-size: 1.5rem;
+}
+.state-load {
+  width: 85%;
+  margin: min(5.1cqw, 9dvh) 0 0 1cqw;
+  font-size: clamp(11px, 1.25cqw, 18px);
+  color: #eddcca;
+}
+.state-load:after {
+  content: "...";
+  display: inline-block;
+  animation: cf11dots 1.2s steps(4) infinite;
+}
+.state-track {
+  height: clamp(10px, 1.3cqw, 18px);
+  transform: skewX(-17deg);
+  background: #fff2;
+  mask-image: repeating-linear-gradient(
+    to right,
+    black 0 calc(5% - 3px),
+    transparent calc(5% - 3px) 5%
+  );
+  margin-bottom: 14px;
+}
+.state-track i {
+  display: block;
+  background: linear-gradient(90deg, #d94200, var(--fire) 80%, #ffb460);
+  height: 100%;
+  animation: cf11load 1650ms steps(20) forwards;
+}
+.forge-launch::after {
+  content: "";
+  position: absolute;
+  inset: 0 -24%;
+  pointer-events: none;
+  background: linear-gradient(
+    106deg,
+    transparent 10%,
+    var(--fire) 10% 14%,
+    transparent 14% 15%,
+    var(--fire) 15% 16%,
+    var(--ink) 17% 69%,
+    var(--fire) 69% 88%,
+    transparent 88%
+  );
+  animation: cf11cut 620ms 1650ms cubic-bezier(0.74, 0, 0.23, 1) both;
+}
+@keyframes forge-unveil {
+  to {
+    visibility: hidden;
+  }
+}
+@container states (max-width:690px) {
+  .state-actions {
+    gap: 16px;
+  }
+  .state-title {
+    font-size: 8.2cqw;
+  }
+}
+@container states (max-width:560px) {
+  .forge-state .state-scene {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 2cqw;
+    padding: 42px 6% 46px;
+    min-height: 540px;
+    text-align: center;
+  }
+  .forge-launch .state-scene {
+    padding: 72px 6% 30px;
+    min-height: 0;
+    background-position: 60% center;
+  }
+  .forge-launch .forge-brand {
+    top: 4%;
+    left: 50%;
+    translate: -50%;
+  }
+  .forge-launch .state-skip {
+    top: 2%;
+    right: 1%;
+  }
+  .forge-bot,
+  .forge-launch .forge-bot {
+    position: relative;
+    right: auto;
+    width: 83cqw;
+  }
+  .forge-launch .forge-bot {
+    width: min(83cqw, 54dvh);
+  }
+  .forge-state .state-copy {
+    width: 100%;
+  }
+  .state-title,
+  .forge-launch .state-title {
+    font-size: 14.5cqw;
+    margin: 0 auto;
+    left: -1.6cqw;
+  }
+  .forge-launch .state-title {
+    font-size: min(14.5cqw, 10dvh);
+  }
+  .state-load {
+    width: 84%;
+    margin: min(9cqw, 6dvh) auto 0;
+  }
+  .state-tag,
+  .state-actions {
+    justify-content: center;
+  }
+  .forge-state .state-copy p {
+    margin: 23px auto;
+  }
+  .state-cross {
+    display: none;
+  }
+}
+@media (max-height: 430px) {
+  .forge-launch .forge-bot {
+    width: min(44cqw, 70dvh);
+    right: 4%;
+  }
+  .forge-launch .state-scene {
+    flex-direction: row;
+    padding: 32px 6% 0;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .forge-launch .state-title {
+    font-size: 8cqw;
+    left: 0;
+    margin: 0;
+  }
+  .forge-launch .state-copy {
+    width: 53%;
+  }
+  .forge-launch .forge-brand {
+    left: 6%;
+    top: 4%;
+    translate: none;
+    font-size: 18px;
+  }
+  .state-load {
+    margin: 6dvh 0 0;
+    width: 90%;
+    letter-spacing: 0.06em;
+  }
+}
+@media print {
+  .forge-launch[open] {
+    display: none;
+  }
+}
+@keyframes cf11float {
+  0%,
+  100% {
+    transform: translateY(-3px) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(1.7deg);
+  }
+}
+@keyframes cf11blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes cf11glow {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@keyframes cf11dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes cf11load {
+  from {
+    width: 5%;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes cf11fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cf11rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes cf11scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes cf11run {
+  from {
+    transform: translateX(-102%);
+  }
+  to {
+    transform: translateX(245%);
+  }
+}
+@keyframes cf11cut {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes cf11tick {
+  0% {
+    stroke-dasharray: 0 90;
+    transform: scale(0.5);
+  }
+  80% {
+    transform: scale(1.2);
+  }
+  100% {
+    stroke-dasharray: 90 90;
+    transform: scale(1);
+  }
+}
+
+/* Keep the live storefront in place while its current region is waiting. */
+.forge-progress {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.forge-progress::after {
+  content: "";
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: #ff600c;
+  animation: cf11run 1.25s ease-in-out infinite;
+}
+.forge-pending,
+.gear-catalog:has(> .forge-progress) {
+  position: relative;
+}
+.collection-ui .pending-shelf {
+  margin: 24px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.forge-pending {
+  min-height: 65svh;
+}
+.pending-banner {
+  padding: clamp(36px, 5vw, 85px) 4%;
+  background:
+    linear-gradient(90deg, #0c0b0a, #0c0b0acc 39%, #0c0b0a32 88%),
+    url("/workshop/keyboard.webp") center 46% / cover;
+  color: #fbf5eb;
+}
+.pending-banner.home {
+  background-image:
+    linear-gradient(90deg, #0c0b0a, #0c0b0a22), url("/workshop/hero.webp");
+  padding-block: 9vw;
+}
+.pending-banner.home .state-title {
+  max-width: 9em;
+}
+.pending-banner .state-title {
+  font-size: clamp(43px, 7cqw, 112px);
+}
+.pending-inset {
+  max-width: 1680px;
+  margin: auto;
+  padding: clamp(28px, 4cqw, 72px) 3.6% 6cqw;
+}
+.pending-inset .state-title {
+  margin-bottom: clamp(30px, 4cqw, 70px);
+  font-size: clamp(36px, 5.8cqw, 88px);
+}
+.pending-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.pending-inset a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pending-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 2cqw;
+}
+.pending-columns,
+.pending-product {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 4cqw;
+}
+.pending-product {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.pending-product > i {
+  aspect-ratio: 1;
+}
+.pending-summary,
+.pending-product > div,
+.forge-ghost-card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.pending-summary {
+  background: #f1e9dd;
+  padding: clamp(17px, 2.6cqw, 44px);
+}
+:is(.forge-ghost-card, .forge-ghost-line, .pending-summary, .pending-product) i,
+#main-content [data-slot="skeleton"] {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #e6ded2;
+  min-height: 15px;
+  border-radius: 0;
+  animation: none;
+}
+:is(.forge-ghost-card, .forge-ghost-line, .pending-summary, .pending-product)
+  i:after,
+#main-content [data-slot="skeleton"]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 16%,
+    #fff9 50%,
+    transparent 84%
+  );
+  animation: cf11scan 1.45s linear infinite;
+}
+.forge-ghost-card {
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+}
+.forge-ghost-card i:first-child {
+  aspect-ratio: 1.23;
+}
+.forge-ghost-card i:nth-child(2) {
+  width: 55%;
+}
+.forge-ghost-card i:nth-child(3) {
+  width: 82%;
+  height: 25px;
+}
+.forge-ghost-card i:nth-child(4) {
+  width: 64%;
+}
+.forge-ghost-card i:last-child {
+  width: 39%;
+  height: 26px;
+  margin-top: 6px;
+}
+.gear-catalog .list .forge-ghost-card {
+  grid-template-columns: 30% 1fr;
+  grid-template-rows: repeat(4, auto);
+  gap: 10px 18px;
+}
+.gear-catalog .list .forge-ghost-card i:first-child {
+  grid-row: span 4;
+  aspect-ratio: auto;
+}
+.pending-summary i:first-child,
+.pending-product div i:nth-child(2) {
+  height: clamp(40px, 5vw, 72px);
+  width: 78%;
+}
+.pending-summary i:last-child,
+.pending-product div i:last-child {
+  height: 54px;
+  margin-top: 12px;
+}
+.pending-product div i:first-child {
+  width: 24%;
+}
+.pending-product div i:nth-child(4) {
+  height: 36px;
+  width: 37%;
+  margin-block: 12px;
+}
+.forge-ghost-rows {
+  width: 100%;
+  min-width: 0;
+  container: ghost / inline-size;
+}
+.forge-ghost-line {
+  display: grid;
+  grid-template-columns: clamp(50px, 16cqw, 94px) 1fr 17%;
+  gap: 4%;
+  align-items: center;
+  padding: 17px 0;
+  border-bottom: 1px solid #d3cabe;
+}
+.forge-ghost-line > i:first-child {
+  aspect-ratio: 1;
+}
+.forge-ghost-line span i + i {
+  width: 64%;
+  margin-top: 10px;
+  min-height: 11px;
+}
+.forge-slow,
+.forge-connection,
+.forge-inline-failure {
+  font:
+    500 15px/1.5 var(--font-geist-sans),
+    Arial,
+    sans-serif;
+  padding: 14px 16px;
+  color: #702409;
+  background: #ffe3d5;
+  border-left: 4px solid #a02f13;
+}
+.forge-slow {
+  margin-top: 18px;
+}
+.forge-slow button,
+.forge-connection button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 10px;
+}
+.forge-inline-failure {
+  margin-block: 16px;
+}
+.forge-connection {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 32px);
+  width: max-content;
+  z-index: 100;
+  box-shadow: 0 6px 26px #0003;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.forge-connection button {
+  flex-shrink: 0;
+}
+.gear-catalog .items > .forge-state,
+.gear-catalog .items > .forge-slow {
+  grid-column: 1/-1;
+}
+.gear-catalog .items > .forge-state .state-scene {
+  padding-inline: 2%;
+}
+.gear-catalog .items > .forge-state .state-title {
+  font-family: var(--bag-display), Impact, sans-serif;
+}
+.forge-route-entry {
+  animation: cf11fade 0.3s ease backwards;
+}
+.forge-route-entry .pending-summary,
+.forge-resolved,
+.gear-catalog .items.grid > .product,
+.forge-bag .minirow,
+.forge-bag .line {
+  animation: cf11rise 0.4s cubic-bezier(0.18, 0.85, 0.3, 1) backwards;
+}
+.gear-catalog .items.grid > .product:nth-child(2),
+.forge-bag .minirow:nth-child(2) {
+  animation-delay: 50ms;
+}
+.gear-catalog .items.grid > .product:nth-child(3),
+.forge-bag .minirow:nth-child(3) {
+  animation-delay: 100ms;
+}
+.forge-bag.bag-sheet[data-state="open"] {
+  animation: forge-drawer 0.32s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.forge-bag.bag-sheet[data-state="closed"] {
+  animation: forge-drawer 0.22s reverse both;
+}
+@keyframes forge-drawer {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@container states (max-width:690px) {
+  .pending-columns,
+  .pending-product {
+    grid-template-columns: 100%;
+    gap: 25px;
+  }
+  .pending-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 13px;
+  }
+}
+@media (max-width: 480px) {
+  .forge-connection {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .forge-connection button {
+    margin: 0;
+    min-height: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forge-progress:after {
+    width: 100%;
+  }
+  :is(.forge-ghost-card, .forge-ghost-line, .pending-summary, .pending-product)
+    i:after {
+    display: none;
+  }
+}
+
+.forge-flight {
+  position: fixed;
+  z-index: 29;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.forge-confirmed {
+  animation: cf11tick 0.62s both;
+}
+.gear-catalog > .forge-progress {
+  z-index: 5;
+}
+.gear-catalog .empty p {
+  overflow-wrap: anywhere;
+}
+.gear-catalog .empty .link {
+  display: block;
+  margin: 16px auto;
+}
+#main-content:has(.forge-state, .forge-pending) {
+  background: #fbf5eb;
+}
+
+.pending-inset .state-actions {
+  margin-top: 24px;
+}
+.forge-launch:focus {
+  outline: none;
+}

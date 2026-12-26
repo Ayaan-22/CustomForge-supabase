@@ -5,10 +5,11 @@ import "@/app/forge-detail.css";
 import "@/app/forge-product-depth.css";
 import { Anton } from "next/font/google";
 import { useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ProductService } from "@/services/product-service";
 import { requireSuccess } from "@/lib/query-result";
-import { ProductCardEmpty, ProductCardError } from "@/components/product-card";
+import { PagePending } from "@/components/forge/pending";
+import { failureKind, Recovery } from "@/components/forge/recovery";
 import { ProductDetails } from "@/components/forge/product-details";
 
 const display = Anton({
@@ -19,8 +20,10 @@ const display = Anton({
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
+  const client = useQueryClient();
+  const queryKey = ["products", id];
   const query = useQuery({
-    queryKey: ["products", id],
+    queryKey,
     queryFn: async () => {
       const response = await ProductService.get(id);
       if (response.error?.status === 404)
@@ -30,31 +33,30 @@ export default function ProductPage() {
   });
 
   const product = query.data?.data;
+  const retry = () =>
+    query.isLoading
+      ? void client.resetQueries({ queryKey, exact: true })
+      : void query.refetch();
+  if (
+    (query.isPaused && !product) ||
+    query.isError ||
+    (query.isLoading && query.failureCount >= 2)
+  ) {
+    return (
+      <Recovery
+        kind={failureKind(query.error ?? query.failureReason, query.isPaused)}
+        retry={retry}
+      />
+    );
+  }
+  if (query.isLoading)
+    return (
+      <PagePending view="product" message="Loading product…" retry={retry} />
+    );
+  if (!product) return <Recovery kind="missing" />;
   return (
-    <div className={display.variable + " detail-page"}>
-      {query.isLoading ? (
-        <div className="detail-placeholder" role="status">
-          <span className="sr-only">Loading product…</span>
-          <div className="animate-pulse" />
-          <div className="animate-pulse" />
-        </div>
-      ) : query.isError ? (
-        <div className="forge-container py-12">
-          <ProductCardError
-            message={query.error.message}
-            onRetry={() => query.refetch()}
-          />
-        </div>
-      ) : !product ? (
-        <div className="forge-container py-12">
-          <ProductCardEmpty
-            title="This upgrade is off the grid."
-            description="The product is unavailable or has been removed. Explore the rest of the catalog."
-          />
-        </div>
-      ) : (
-        <ProductDetails product={product} key={id} />
-      )}
+    <div className={display.variable + " detail-page forge-resolved"}>
+      <ProductDetails product={product} key={id} />
     </div>
   );
 }

@@ -2,50 +2,33 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
-import { Brand } from "./brand";
+import { Launch } from "./launch";
+import { useStoreTransitions } from "@/hooks/use-product-transition";
 import { useForgeStore } from "@/lib/forge-store";
 import RouteLoading from "./route-loading";
 
 export function StoreExperience({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [initialPath] = useState(pathname);
-  const [boot, setBoot] = useState(false);
+  const [navigated, setNavigated] = useState(false);
+  useStoreTransitions();
   useEffect(() => {
     void useForgeStore.persist.rehydrate();
-    try {
-      if (!sessionStorage.getItem("customforge-boot")) {
-        sessionStorage.setItem("customforge-boot", "1");
-        setBoot(true);
-        const timer = setTimeout(() => setBoot(false), 1100);
-        return () => clearTimeout(timer);
-      }
-    } catch {
-      /* Shopping works when storage is unavailable. */
-    }
   }, []);
+  useEffect(() => {
+    if (pathname !== initialPath) setNavigated(true);
+  }, [initialPath, pathname]);
   return (
     <>
-      {boot && (
-        <div className="forge-boot" role="status">
-          <Brand compact />
-          <div>
-            <span>FORGE SYSTEMS ONLINE</span>
-            <div className="forge-boot-track">
-              <i />
-            </div>
-          </div>
-          <button
-            onClick={() => setBoot(false)}
-            aria-label="Dismiss welcome animation"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      <Launch />
       <div
         key={pathname}
-        className={pathname === initialPath ? undefined : "forge-route-entry"}
+        data-forge-route=""
+        className={
+          pathname !== initialPath || navigated
+            ? "forge-route-entry"
+            : undefined
+        }
       >
         {pathname === "/" ? (
           children

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, type ReactNode } from "react";
+import { PendingRows } from "./pending";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -113,7 +114,7 @@ function Picker() {
             </>
           )}
           {results.isPending ? (
-            <p role="status">Loading products…</p>
+            <PendingRows label="Loading products…" />
           ) : results.isError ? (
             <p role="alert">
               Couldn’t load products.{" "}

@@ -1,9 +1,7 @@
 "use client";
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertTriangle } from "lucide-react";
+import { Recovery } from "./forge/recovery";
 
 interface Props {
   children: ReactNode;
@@ -42,31 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      return (
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-md mx-auto">
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Something went wrong</AlertTitle>
-              <AlertDescription>
-                {this.state.error?.message ||
-                  "An unexpected error occurred. Please try again."}
-              </AlertDescription>
-            </Alert>
-            <div className="mt-4 flex gap-2">
-              <Button onClick={this.handleReset} variant="outline">
-                Try Again
-              </Button>
-              <Button
-                onClick={() => (window.location.href = "/")}
-                variant="default"
-              >
-                Go Home
-              </Button>
-            </div>
-          </div>
-        </div>
-      );
+      return <Recovery kind="crash" retry={this.handleReset} hardNavigation />;
     }
 
     return this.props.children;

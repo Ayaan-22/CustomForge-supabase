@@ -33,6 +33,7 @@ import {
 } from "@/lib/payment-presentation";
 import { recordedLineTotal, hasInvoicePricing } from "@/lib/order-detail";
 import type { Order } from "@/lib/types";
+import { PagePending } from "./pending";
 import { Brand } from "./brand";
 import {
   OrderPhoto,
@@ -56,39 +57,60 @@ type PaymentProps = Refresh & {
 export function PaymentAccess({
   orderId,
   loading,
+  unconfirmed,
   error,
   checking,
   refresh,
-}: Refresh & { orderId: string; loading: boolean; error?: string }) {
+}: Refresh & {
+  orderId: string;
+  loading: boolean;
+  unconfirmed?: boolean;
+  error?: string;
+}) {
+  if (loading)
+    return (
+      <PagePending
+        view="payment"
+        message="Checking your order and payment status…"
+      >
+        <div className="state-actions">
+          <Link
+            prefetch={false}
+            href={"/orders/" + encodeURIComponent(orderId)}
+          >
+            Back to your order
+          </Link>
+          <Link prefetch={false} href="/orders">
+            All orders
+          </Link>
+        </div>
+      </PagePending>
+    );
   return (
     <div className="forge-bag order-ui payment-ui">
       <div className="gutter">
-        <section
-          className="access"
-          aria-busy={loading}
-          role={loading ? "status" : "alert"}
-        >
+        <section className="access" role="alert">
           <div className="kicker">My orders</div>
           <h1 className="display">
-            {loading ? "Opening your order." : "We couldn’t load this order."}
+            {unconfirmed
+              ? "Payment unconfirmed."
+              : "We couldn’t load this order."}
           </h1>
-          {loading ? (
-            <>
-              <p>Checking your order and payment status…</p>
-              <div className="skel" />
-            </>
-          ) : (
-            <>
-              <p>
-                {error ||
-                  "We can’t verify the order right now. Try again or return to your orders."}
-              </p>
-              <button className="primary" disabled={checking} onClick={refresh}>
-                {checking ? "Loading order…" : "Retry loading order"}
-                <RefreshCw className="ico" />
-              </button>
-            </>
-          )}
+
+          <p>
+            {unconfirmed
+              ? "We couldn’t confirm your payment. Check its status before paying again."
+              : error ||
+                "We can’t verify the order right now. Try again or return to your orders."}
+          </p>
+          <button className="primary" disabled={checking} onClick={refresh}>
+            {checking
+              ? "Loading order…"
+              : unconfirmed
+                ? "Check payment status"
+                : "Retry loading order"}
+            <RefreshCw className="ico" />
+          </button>
           <Link
             className="link payback"
             href={"/orders/" + encodeURIComponent(orderId)}
@@ -496,13 +518,15 @@ function Result({
   } as const;
   const [title, copy, Icon] = views[screen];
   return (
-    <section className="payment-result">
+    <section className="payment-result forge-resolved">
       <div className="paytitle row split">
         <h2 className="display">{title}</h2>
       </div>
       <div className="row due">
         <div className="token">
-          <Icon className="ico" />
+          <Icon
+            className={screen === "confirmed" ? "ico forge-confirmed" : "ico"}
+          />
         </div>
         <div>
           <p>{copy}</p>

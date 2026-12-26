@@ -475,6 +475,9 @@
   object-fit: cover;
 }
 .forge-bag .line-warning {
+  border-left: 4px solid #a02f13;
+  padding: 10px 12px;
+  background: #ffe3d5;
   color: #9a3707;
   grid-column: 1/-1;
   font-size: 13px;
@@ -496,21 +499,6 @@
 }
 .forge-bag :is(.stepper, .cost, .subtotal, .bill) {
   font-variant-numeric: tabular-nums;
-}
-.forge-bag .loading {
-  display: grid;
-  gap: 20px;
-  padding-block: 24px;
-}
-.forge-bag .loading div {
-  height: clamp(90px, 14vw, 180px);
-  background: #eee5d7;
-  animation: bagLoad 0.9s alternate infinite;
-}
-@keyframes bagLoad {
-  to {
-    opacity: 0.38;
-  }
 }
 .bag-sheet.forge-bag {
   width: min(100%, 405px);

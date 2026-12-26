@@ -1,6 +1,8 @@
 "use client";
 import "../../forge-bag.css";
 import "../../forge-order-detail.css";
+import { PagePending } from "@/components/forge/pending";
+import { Recovery } from "@/components/forge/recovery";
 import { CheckoutConfirmation } from "@/components/forge/checkout-views";
 import {
   PaymentAccess,
@@ -155,6 +157,23 @@ export default function OrderDetailsPage() {
 
   const success = searchParams.get("success") === "true";
   const canceled = searchParams.get("canceled") === "true";
+  if (query.isPaused && !order)
+    return <Recovery kind="offline" retry={() => void query.refetch()} />;
+  if (query.error instanceof RequestError && query.error.status === 403)
+    return <Recovery kind="forbidden" />;
+  if (query.isLoading)
+    return <PagePending view={success ? "verify" : "order"} />;
+  if (success && query.isError && !order) {
+    return (
+      <PaymentAccess
+        orderId={orderId}
+        loading={false}
+        checking={query.isFetching}
+        refresh={() => query.refetch()}
+        unconfirmed
+      />
+    );
+  }
   if ((success || canceled) && order?.paymentMethod === "stripe") {
     if (query.isError) {
       return (
@@ -163,6 +182,7 @@ export default function OrderDetailsPage() {
           loading={false}
           checking={query.isFetching}
           error={query.error.message}
+          unconfirmed={success}
           refresh={() => query.refetch()}
         />
       );
@@ -177,49 +197,32 @@ export default function OrderDetailsPage() {
       />
     );
   }
-  if (query.isLoading || !order) {
+  if (!order) {
     const missing =
       query.error instanceof RequestError && query.error.status === 404;
     return (
       <div className="forge-bag order-ui">
-        <section
-          className="order-state gutter"
-          aria-busy={query.isLoading}
-          role={query.isLoading ? "status" : "alert"}
-        >
+        <section className="order-state gutter" role="alert">
           <div className="kicker">My orders</div>
           <h1 className="display">
-            {query.isLoading
-              ? "Opening your order."
-              : missing
-                ? "We couldn’t find this order."
-                : "Let’s reconnect your order."}
+            {missing
+              ? "We couldn’t find this order."
+              : "Let’s reconnect your order."}
           </h1>
-          {query.isLoading ? (
-            <>
-              <p>Loading the latest order and payment record…</p>
-              <div className="order-skeleton" />
-            </>
-          ) : (
-            <>
-              <p>
-                {query.error?.message || "Order details could not be loaded."}
-              </p>
-              <div className="ctas">
-                <button
-                  className="primary"
-                  disabled={query.isFetching}
-                  onClick={() => query.refetch()}
-                >
-                  <RefreshCw className="ico" />
-                  {query.isFetching ? "Refreshing…" : "Retry order details"}
-                </button>
-                <Link className="secondary" href="/orders" prefetch={false}>
-                  View my orders
-                </Link>
-              </div>
-            </>
-          )}
+          <p>{query.error?.message || "Order details could not be loaded."}</p>
+          <div className="ctas">
+            <button
+              className="primary"
+              disabled={query.isFetching}
+              onClick={() => query.refetch()}
+            >
+              <RefreshCw className="ico" />
+              {query.isFetching ? "Refreshing…" : "Retry order details"}
+            </button>
+            <Link className="secondary" href="/orders" prefetch={false}>
+              View my orders
+            </Link>
+          </div>
         </section>
       </div>
     );

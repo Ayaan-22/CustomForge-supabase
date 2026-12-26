@@ -942,26 +942,6 @@
 .detail-page {
   background: #fbf5eb;
 }
-.detail-placeholder {
-  display: grid;
-  gap: 32px;
-  grid-template-columns: 1fr 1fr;
-  padding: 6vw 3.4vw;
-}
-.detail-placeholder > div {
-  background: #e9e1d5;
-  aspect-ratio: 1.15;
-}
-.detail-placeholder > div + div {
-  background: linear-gradient(
-    #e9e1d5 18%,
-    transparent 18% 24%,
-    #e9e1d5 24% 30%,
-    transparent 30% 50%,
-    #e9e1d5 50% 65%,
-    transparent 65%
-  );
-}
 .workshop-detail
   :is(
     #specifications,
@@ -1176,9 +1156,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 680px) {
-  .detail-placeholder {
-    grid-template-columns: 1fr;
-  }
   .workshop-detail .qty {
     min-width: 112px;
   }

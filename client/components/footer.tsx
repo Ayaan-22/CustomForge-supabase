@@ -1,13 +1,13 @@
 "use client";
 
-import { isWorkshopRoute } from "@/components/forge/workshop";
+import { workshopShell } from "@/components/forge/workshop";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck, Gamepad2 } from "lucide-react";
 import { Brand } from "@/components/forge/brand";
 
 export function Footer() {
-  const workshop = isWorkshopRoute(usePathname());
+  const workshop = workshopShell(usePathname());
   return (
     <footer
       className={workshop ? "forge-footer workshop-footer" : "forge-footer"}

@@ -27,3 +27,9 @@ export function isWorkshopRoute(path: string) {
     /^\/orders\/[^/]+\/payment$/.test(path)
   );
 }
+
+// Unknown URLs use the same storefront chrome as the branded 404.
+// The standalone saved-card information page still uses the legacy shell.
+export function workshopShell(path: string) {
+  return path !== "/payment-methods/new";
+}

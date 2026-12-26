@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Banknote, Check, MapPin, Plus } from "lucide-react";
+import { AlertTriangle, Banknote, Check, MapPin, Plus } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Sheet,
@@ -229,6 +229,7 @@ export function NewAddress({
           />
           {show && errors[key] && (
             <span className="invalid" id={"error-" + key}>
+              <AlertTriangle aria-hidden size={18} />
               {errors[key]}
             </span>
           )}

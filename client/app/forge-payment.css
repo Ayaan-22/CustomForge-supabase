@@ -473,17 +473,6 @@
   margin-bottom: 18px;
   max-width: 340px;
 }
-.payment-ui .skel {
-  height: 130px;
-  background: linear-gradient(110deg, #ebe3d7 32%, #fff9f1 48%, #ebe3d7 64%) 0
-    0/260% 100%;
-  animation: forgeSweep 1.5s linear infinite;
-}
-@keyframes forgeSweep {
-  to {
-    background-position: -165% 0;
-  }
-}
 @container orders (max-width:830px) {
   .payment-ui .paylayout {
     gap: 3.3cqw;

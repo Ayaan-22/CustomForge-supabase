@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { isWorkshopRoute } from "@/components/forge/workshop";
+import { workshopShell } from "@/components/forge/workshop";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -86,7 +86,7 @@ function CollectionHeart() {
 export function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
-  const workshop = isWorkshopRoute(pathname);
+  const workshop = workshopShell(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   const [mobile, setMobile] = useState(false);

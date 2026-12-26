@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { PendingRows } from "./pending";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -208,11 +209,7 @@ export function PartPicker({
       )}
       <div className="choices" aria-busy={query.isFetching}>
         {filter.trim() !== term || categories.isPending || query.isLoading ? (
-          <div className="loading" role="status">
-            Loading parts…
-            <div />
-            <div />
-          </div>
+          <PendingRows count={2} label="Loading parts…" />
         ) : term.length === 1 ? (
           <p className="about">Enter at least two characters to search.</p>
         ) : query.error ? (

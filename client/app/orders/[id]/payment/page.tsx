@@ -3,7 +3,8 @@
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { OrderService } from "@/services/order-service";
-import { requireSuccess } from "@/lib/query-result";
+import { Recovery } from "@/components/forge/recovery";
+import { RequestError, requireSuccess } from "@/lib/query-result";
 import {
   PaymentExperience,
   PaymentAccess,
@@ -24,6 +25,10 @@ export default function PaymentPage() {
     },
   });
   const order = query.data?.data;
+  if (query.isPaused && !order)
+    return <Recovery kind="offline" retry={() => void query.refetch()} />;
+  if (query.error instanceof RequestError && query.error.status === 403)
+    return <Recovery kind="forbidden" />;
   if (!order || query.isError)
     return (
       <PaymentAccess

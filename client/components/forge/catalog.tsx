@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Anton } from "next/font/google";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -43,6 +43,8 @@ import {
 import { CatalogSearch } from "@/features/search/search-page-content";
 import { useSearchProducts } from "@/features/search/use-search-products";
 import { catalogCollections, categoryEntry } from "./navigation-categories";
+import { PendingBar, ProductPlaceholder, SlowRequest } from "./pending";
+import { failureKind, Recovery } from "./recovery";
 import { DealCountdown } from "./countdown";
 
 const display = Anton({
@@ -100,12 +102,23 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
   if (scope && !filters.category && !filters.categories)
     filters.categories = JSON.stringify(scope);
   if (search.length < 2) delete filters.q;
-  const products = useSearchProducts({
+  const client = useQueryClient();
+  const request = {
     ...filters,
     limit: pageSize,
     page,
     sort,
-  });
+  };
+  const products = useSearchProducts(request);
+  // A normal refetch joins an initial request during backoff. Let a shopper
+  // restart only the active catalog read without clearing filters or other data.
+  const retryProducts = () =>
+    products.isLoading
+      ? void client.resetQueries({
+          queryKey: ["products", "catalog", request],
+          exact: true,
+        })
+      : void products.refetch();
   const categories = useQuery({
     queryKey: ["products", "categories"],
     queryFn: () => ProductService.categories().then(requireSuccess),
@@ -177,6 +190,7 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
   };
   return (
     <div className={`gear-catalog ${display.variable}`}>
+      {busy && <PendingBar />}
       <section className="hero night gutter">
         <div className="crumbs row">
           <Link href="/">Home</Link>
@@ -266,7 +280,13 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
                   : products.isError
                     ? "Catalog unavailable"
                     : total + (total === 1 ? " product" : " products")}
-                {busy && <Loader2 size={17} className="animate-spin" />}
+                {busy && (
+                  <Loader2
+                    size={17}
+                    className="animate-spin"
+                    aria-label="Updating results"
+                  />
+                )}
               </h2>
               <div className="options row">
                 <label>
@@ -334,30 +354,46 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
               </div>
             )}
             <div className={"items " + view} aria-busy={busy}>
-              {products.isLoading ? (
-                Array.from({ length: 6 }, (_, i) => (
-                  <div
-                    key={i}
-                    className="catalog-skeleton animate-pulse"
-                    aria-hidden
-                  />
-                ))
-              ) : products.isError ? (
-                <div role="alert" className="empty">
-                  <h2 className="display">Couldn’t load gear.</h2>
-                  <p>{products.error.message}</p>
-                  <button onClick={() => products.refetch()} className="orange">
-                    Try again
-                  </button>
-                </div>
+              {(products.isPaused && !products.data) ||
+              products.isError ||
+              (products.isLoading && products.failureCount >= 2) ? (
+                <Recovery
+                  kind={failureKind(
+                    products.error ?? products.failureReason,
+                    products.isPaused,
+                  )}
+                  retry={retryProducts}
+                />
+              ) : products.isLoading ? (
+                <>
+                  <SlowRequest retry={retryProducts} />
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <ProductPlaceholder key={i} />
+                  ))}
+                </>
               ) : items.length ? (
                 items.map((product) => (
                   <ProductCard catalog product={product} key={product.id} />
                 ))
               ) : (
                 <div className="empty">
-                  <h2 className="display">No gear found.</h2>
-                  <p>Try another name or remove a filter.</p>
+                  <h2 className="display">No matches.</h2>
+                  <p>
+                    {search && <>We couldn’t find anything for “{search}”. </>}
+                    Try a shorter name or clear your filters.
+                  </p>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      document
+                        .querySelector<HTMLInputElement>(
+                          ".gear-catalog .hero input",
+                        )
+                        ?.focus()
+                    }
+                  >
+                    Search again
+                  </button>
                   <button className="orange" onClick={clear}>
                     See all {dealsOnly ? "deals" : "products"}{" "}
                     <ArrowRight size={18} />

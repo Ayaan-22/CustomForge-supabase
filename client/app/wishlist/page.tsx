@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ProductPlaceholder } from "@/components/forge/pending";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -81,9 +82,11 @@ function Wishlist() {
   const [sort, setSort] = useState(sorts[0]);
   if (loading)
     return (
-      <div className="loading" role="status">
-        Opening your saved collection…
-        <div />
+      <div className="pending-shelf" role="status" aria-busy="true">
+        <span className="sr-only">Opening your saved collection…</span>
+        {[0, 1, 2].map((i) => (
+          <ProductPlaceholder key={i} />
+        ))}
       </div>
     );
   if (unverified)

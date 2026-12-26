@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Check,
   ShoppingBag,
+  LoaderCircle,
   ShieldCheck,
   Package,
   Ruler,
@@ -29,6 +30,7 @@ import { useCart } from "@/hooks/use-cart";
 import { WishlistButton } from "../wishlist-button";
 import { ProductCard } from "../product-card";
 import { ReviewList, Stars } from "../review-list";
+import { ProductPlaceholder } from "./pending";
 import { ProductMedia } from "./product-media";
 import { ProductSections } from "./product-sections";
 import { announceCartAddition } from "./mini-cart";
@@ -47,6 +49,7 @@ function BuyBox({ product }: { product: Product }) {
   const { items, addToCart, isPending, isLoading } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [failure, setFailure] = useState(false);
   const remaining = availableUnits(product, items);
   const amount = Math.max(1, Math.min(remaining, quantity));
   const price = salePrice(product);
@@ -82,19 +85,28 @@ function BuyBox({ product }: { product: Product }) {
   }
   async function add() {
     if (disabled) return;
+    setFailure(false);
     try {
       await addToCart(product, amount);
       setAdded(true);
       setQuantity(1);
       announceCartAddition();
     } catch {
-      /* Cart mutation reports errors. */
+      setFailure(true);
     }
   }
   const button = (
     <button className="orange" disabled={disabled} onClick={add}>
-      {added && !pending ? <Check /> : <ShoppingBag />}
-      <span aria-live="polite">{label}</span>
+      {pending ? (
+        <LoaderCircle className="animate-spin" />
+      ) : added ? (
+        <Check />
+      ) : (
+        <ShoppingBag />
+      )}
+      <span aria-live="polite">
+        {failure && !disabled ? "Try again" : label}
+      </span>
     </button>
   );
   return (
@@ -177,6 +189,15 @@ function BuyBox({ product }: { product: Product }) {
         </div>
         {button}
       </div>
+      {failure && (
+        <p role="alert" className="forge-inline-failure">
+          Couldn’t confirm this item was added. Check your{" "}
+          <Link href="/cart" className="under">
+            bag
+          </Link>{" "}
+          before trying again.
+        </p>
+      )}
       <div className="tools">
         <WishlistButton productId={product.id} />
         <CompareButton catalog product={product} />
@@ -266,8 +287,8 @@ function RelatedCards({ product }: { product: Product }) {
             )}
             {related.isLoading && (
               <>
-                <div className="catalog-skeleton animate-pulse" />
-                <div className="catalog-skeleton animate-pulse" />
+                <ProductPlaceholder />
+                <ProductPlaceholder />
               </>
             )}
           </div>

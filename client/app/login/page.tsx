@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Recovery } from "@/components/forge/recovery";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, ArrowLeft } from "lucide-react";
@@ -132,6 +133,15 @@ export default function LoginPage() {
         );
       }
     });
+  }
+
+  if (searchParams.get("expired") === "1") {
+    return (
+      <Recovery
+        kind="session"
+        loginReturn={safeRedirect(searchParams.get("redirect"))}
+      />
+    );
   }
 
   return (

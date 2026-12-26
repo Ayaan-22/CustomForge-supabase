@@ -22,6 +22,8 @@ import "./forge.css";
 import "./forge-navigation.css";
 import "./forge-controls.css";
 import "./forge-cursor.css";
+import "./workshop.css";
+import "./forge-states.css";
 import { StoreExperience } from "@/components/forge/experience";
 import { ComparisonDock } from "@/components/forge/compare-button";
 

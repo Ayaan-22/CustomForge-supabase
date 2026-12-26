@@ -1014,20 +1014,8 @@
 .order-ui .order-state h1 {
   margin-bottom: 20px;
 }
-.order-ui .order-skeleton {
-  height: 150px;
-  background: linear-gradient(105deg, #eee4d6 38%, #f9efe2 48%, #eee4d6 58%) 0
-    0/250% 100%;
-  animation: orderShine 1.4s linear infinite;
-  margin-top: 24px;
-}
 .order-ui .spin {
   animation: orderSpin 1s linear infinite;
-}
-@keyframes orderShine {
-  to {
-    background-position: -165% 0;
-  }
 }
 @keyframes orderSpin {
   to {

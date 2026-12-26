@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Catalog } from "@/components/forge/catalog";
-import { PageShell } from "@/components/patterns/page-shell";
-import { LoadingSkeleton } from "@/components/patterns/loading-skeleton";
+import RouteLoading from "@/components/forge/route-loading";
 
 export const metadata: Metadata = {
   title: "Search Hardware",
@@ -14,16 +13,7 @@ export const metadata: Metadata = {
 
 export default function SearchPage() {
   return (
-    <Suspense
-      fallback={
-        <PageShell>
-          <div className="space-y-6">
-            <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
-            <LoadingSkeleton variant="product-grid" />
-          </div>
-        </PageShell>
-      }
-    >
+    <Suspense fallback={<RouteLoading />}>
       <Catalog />
     </Suspense>
   );

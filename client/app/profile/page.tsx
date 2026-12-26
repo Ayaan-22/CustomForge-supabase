@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PendingRows } from "@/components/forge/pending";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Mail } from "lucide-react";
 import {
@@ -63,9 +64,7 @@ function LatestOrder({ owner }: { owner: string }) {
         <AccountLink href="/orders">All orders</AccountLink>
       </SectionTitle>
       {query.isLoading ? (
-        <div className="pending" role="status">
-          Loading your latest order…
-        </div>
+        <PendingRows count={1} label="Loading your latest order…" />
       ) : query.isError ? (
         <Retry what="your orders" retry={query.refetch} />
       ) : order ? (
@@ -86,9 +85,7 @@ function Wishlist() {
         <AccountLink href="/wishlist">View wishlist</AccountLink>
       </SectionTitle>
       {loading ? (
-        <div className="pending" role="status">
-          Loading saved gear…
-        </div>
+        <PendingRows count={1} label="Loading saved gear…" />
       ) : wishlist.isError ? (
         <Retry what="your wishlist" retry={wishlist.refetch} />
       ) : !listings.length ? (

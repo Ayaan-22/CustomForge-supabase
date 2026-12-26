@@ -739,11 +739,6 @@
   line-height: 1.6;
   margin: 16px 0;
 }
-.checkout-page .co-placeholder {
-  height: 50vh;
-  background: #eee5d7;
-  animation: bagLoad 0.9s alternate infinite;
-}
 .checkout-sheet .picker {
   text-align: left;
 }
@@ -753,6 +748,19 @@
 .checkout-sheet .review-part b {
   white-space: nowrap;
 }
+.checkout-sheet .new-address input[aria-invalid="true"] {
+  border: 2px solid #a02f13;
+}
+.checkout-sheet .new-address .invalid {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #ffe3d5;
+  border-left: 4px solid #a02f13;
+  align-items: center;
+  margin-top: 6px;
+}
+.checkout-sheet .new-address .invalid svg { flex-shrink: 0; }
 .checkout-sheet .new-address .invalid,
 .checkout-sheet [role="alert"] {
   color: #a73300;

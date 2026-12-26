@@ -364,11 +364,6 @@ button:disabled {
   --font-geist-mono: ui-monospace, "Consolas", "Liberation Mono", monospace;
 }
 
-@media (max-width: 767px) {
-  .forge-boot {
-    backdrop-filter: none;
-  }
-}
 .forge-section {
   padding-block: 45px;
 }
@@ -675,47 +670,6 @@ button:disabled {
     0.875rem var(--font-geist-mono),
     monospace;
   letter-spacing: .05em;
-}
-.forge-boot {
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  z-index: 70;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 16px;
-  border: 1px solid #62f0dd66;
-  border-radius: 8px;
-  background: #101b2bf5;
-  box-shadow: 0 10px 40px #0006;
-}
-.forge-boot > div > span {
-  font:
-    0.875rem var(--font-geist-mono),
-    monospace;
-  color: var(--primary);
-  letter-spacing: .05em;
-}
-.forge-boot-track {
-  width: 160px;
-  height: 3px;
-  background: #243745;
-  margin-top: 8px;
-}
-.forge-boot-track i {
-  display: block;
-  background: var(--primary);
-  height: 100%;
-  width: 100%;
-  transform-origin: left;
-  animation: forge-boot 1s ease-out both;
-}
-.forge-boot button {
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
 }
 .forge-empty {
   display: flex;
@@ -1356,14 +1310,6 @@ button:disabled {
     background-position: -220% 0;
   }
 }
-@keyframes forge-boot {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes forge-float {
   50% {
     transform: translateY(-4px);
@@ -1377,9 +1323,6 @@ button:disabled {
 .forge-empty-icon {
   animation: forge-float 4s ease-in-out infinite;
 }
-.forge-route-entry {
-  animation: forge-route-entry 220ms ease-out;
-}
 .forge-reveal-enter {
   animation: forge-reveal-enter 450ms ease-out both;
 }
@@ -1390,14 +1333,6 @@ button:disabled {
 @keyframes forge-reveal-enter {
   from {
     transform: translateY(18px);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes forge-route-entry {
-  from {
-    transform: translateY(6px);
   }
   to {
     transform: none;
@@ -1712,7 +1647,6 @@ button:disabled {
     display: none !important;
   }
   .forge-announcement,
-  .forge-boot,
   .forge-compare-dock,
   [data-sonner-toaster],
   .forge-skip {

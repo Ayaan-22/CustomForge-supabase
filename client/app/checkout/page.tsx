@@ -1,5 +1,8 @@
 "use client";
 
+import { useLoginTarget } from "@/components/require-session";
+import { Recovery } from "@/components/forge/recovery";
+import { PendingRows } from "@/components/forge/pending";
 import { requireSuccess } from "@/lib/query-result";
 
 import { useState, useEffect, useRef } from "react";
@@ -62,10 +65,11 @@ import {
 } from "@/components/forge/checkout-views";
 
 export default function CheckoutPage() {
-  const { user } = useAuth();
-  return <Checkout key={user?.id} />;
+  const { user, isAuthenticated } = useAuth();
+  const login = useLoginTarget("/checkout", isAuthenticated);
+  return <Checkout key={user?.id} login={login} />;
 }
-function Checkout() {
+function Checkout({ login }: { login: string }) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -91,6 +95,7 @@ function Checkout() {
     setCoupon,
     isPending,
     isLoading: cartLoading,
+    offline,
     isRefreshing,
     retry: reloadCart,
     totals,
@@ -177,7 +182,7 @@ function Checkout() {
   useEffect(() => {
     if (authLoading) return;
     if (!isAuthenticated) {
-      router.replace("/login?redirect=/checkout");
+      router.replace(login);
       return;
     }
 
@@ -204,6 +209,7 @@ function Checkout() {
     recoveryError,
     recoveryLoaded,
     authLoading,
+    login,
     cartLoading,
     cartError,
     isAuthenticated,
@@ -212,6 +218,10 @@ function Checkout() {
     isCreatingOrder,
     router,
   ]);
+
+  if (offline && !checkoutAttempt && !isCreatingOrder && !recoveryError) {
+    return <Recovery kind="offline" retry={() => void reloadCart()} />;
+  }
 
   // Show loading/redirect state while checking
   if (
@@ -485,7 +495,7 @@ function Checkout() {
             </div>
             <div className="co-destination row split">
               {loadingAddresses ? (
-                <p role="status">Loading addresses…</p>
+                <PendingRows count={1} label="Loading addresses…" />
               ) : addressError ? (
                 <div role="alert">
                   {addressError.message}

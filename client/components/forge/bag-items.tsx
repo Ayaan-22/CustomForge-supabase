@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingRows } from "./pending";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -260,7 +261,9 @@ export function BagItem({
     </div>
   );
   const issue = status.blockingMessage && (
-    <p className="line-warning">{status.blockingMessage}</p>
+    <p className="line-warning" role="alert">
+      {status.blockingMessage}
+    </p>
   );
   if (close)
     return (
@@ -328,15 +331,13 @@ export function BagFeedback({ bag }: { bag: ShoppingBagState }) {
 }
 
 export function BagStatus({ bag, close }: Props) {
-  if (bag.isLoading)
+  if (bag.offline)
     return (
-      <div role="status" className="loading">
-        <span className="sr-only">Loading your cart…</span>
-        <div />
-        <div />
-        <div />
-      </div>
+      <p role="alert" className="notice">
+        You’re offline. Your bag will refresh when you reconnect.
+      </p>
     );
+  if (bag.isLoading) return <PendingRows label="Loading your cart…" />;
   if (bag.error)
     return (
       <div className="empty" role="alert">

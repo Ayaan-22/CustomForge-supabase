@@ -1156,9 +1156,6 @@
   background: var(--ink);
   color: var(--bone);
 }
-.collection-ui .missing .loading {
-  width: 100%;
-}
 .collection-ui .cards .missing {
   min-height: 230px;
   margin: 0;

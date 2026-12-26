@@ -3,8 +3,7 @@
 .workshop-header,
 .workshop-footer,
 .setup-view,
-.workshop-search,
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-ui) .forge-boot {
+.workshop-search {
   --ink: #0d0c0b;
   --paper: #fbf5eb;
   --orange: #ff600c;
@@ -162,9 +161,6 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   ) {
   background: var(--accent);
   border-color: var(--primary);
-}
-body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-ui) .forge-boot {
-  border-color: var(--orange);
 }
 .workshop-header {
   border-bottom: 1px solid #ffffff1c;

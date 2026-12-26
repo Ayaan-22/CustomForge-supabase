@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Recovery } from "@/components/forge/recovery";
+import { PendingSummary } from "@/components/forge/pending";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -167,6 +169,8 @@ function Summary({ bag }: { bag: ShoppingBagState }) {
 
 export default function CartPage() {
   const bag = useShoppingBag();
+  if (bag.offline)
+    return <Recovery kind="offline" retry={() => void bag.retry()} />;
   const ready = !bag.isLoading && !bag.error && !!bag.items.length;
   return (
     <div className="forge-bag bag-page">
@@ -209,7 +213,12 @@ export default function CartPage() {
             </nav>
           )}
         </div>
-        {ready ? (
+        {bag.isLoading ? (
+          <div className="bag-grid">
+            <BagStatus bag={bag} />
+            <PendingSummary />
+          </div>
+        ) : ready ? (
           <div className="bag-grid">
             <section
               className="lines"

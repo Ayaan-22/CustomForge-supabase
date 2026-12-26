@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
+import { PendingRows } from "./pending";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { ProductService } from "@/services/product-service";
@@ -90,10 +91,7 @@ export function StarterBuilds({ preview }: { preview: (r: Starter) => void }) {
         )}
       </div>
       {products.isLoading ? (
-        <div className="loading" role="status">
-          Finding in-stock parts…
-          <div />
-        </div>
+        <PendingRows count={2} label="Finding in-stock parts…" />
       ) : products.isError ? (
         <p className="notice" role="alert">
           Starter builds couldn’t load.{" "}

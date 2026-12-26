@@ -705,10 +705,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
-.gear-catalog .list .catalog-skeleton {
-  aspect-ratio: 4;
-  min-height: 165px;
-}
 .gear-catalog .items.list article {
   display: grid;
   grid-template-columns: 30% minmax(0, 1fr);
@@ -1070,19 +1066,6 @@
   display: inline-block;
   vertical-align: -2px;
   margin-right: 5px;
-}
-.gear-catalog .catalog-skeleton {
-  aspect-ratio: 0.68;
-  background: linear-gradient(
-    #e9e1d5 56%,
-    transparent 56% 61%,
-    #e9e1d5 61% 68%,
-    transparent 68% 73%,
-    #e9e1d5 73% 77%,
-    transparent 77% 85%,
-    #e9e1d5 85% 91%,
-    transparent 91%
-  );
 }
 .gear-catalog .photo .open {
   position: relative;

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { PendingRows, PendingSummary, SlowRequest } from "./pending";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, RefreshCw } from "lucide-react";
 import type { Address, Order } from "@/lib/types";
@@ -79,8 +80,10 @@ export function CheckoutWaiting({ message }: { message: string }) {
           <p role="status" className="progressing">
             {message}
           </p>
+          <PendingRows label="Loading checkout" />
+          <SlowRequest />
         </div>
-        <div className="co-placeholder" />
+        <PendingSummary />
       </div>
     </CheckoutFrame>
   );

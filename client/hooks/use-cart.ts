@@ -74,7 +74,8 @@ export function useCart() {
     clearAsync: () => mutation.mutateAsync({type: 'clear'}),
     setCoupon: (code?: string) => mutation.mutateAsync({type: 'coupon', code}),
     acceptCheckout: () => { guest.clear(); qc.removeQueries({queryKey: ['cart']}); qc.invalidateQueries({queryKey: ['orders']}); },
-    isPending: (_id?: string) => pending, isLoading: authLoading || (isAuthenticated && query.isLoading),
+    isPending: (_id?: string) => pending, isLoading: authLoading || (isAuthenticated && (query.isLoading || (query.isPaused && !query.data))),
+    offline: isAuthenticated && query.isPaused && !query.data,
     error: query.error, retry: query.refetch, isRefreshing: query.isFetching, totals: query.data?.data?.totals,
   };
 }
