@@ -19,6 +19,21 @@ export function paymentTimeRemaining(order: Pick<Order, 'paymentExpiresAt'>, now
   return minutes === 0 ? 'Payment window ended' : `${Math.floor(minutes / 60)}h ${minutes % 60}m left`;
 }
 
+export function paymentCountdown(deadline: string | undefined, now: number) {
+  if (!deadline) return null;
+  const remaining = Date.parse(deadline) - now;
+  if (!Number.isFinite(remaining)) return null;
+  const seconds = Math.max(0, Math.ceil(remaining / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return {
+    label: (hours ? hours + ":" : "") + pad(minutes) + ":" + pad(seconds % 60),
+    urgent: seconds <= 120,
+    resumeOnly: remaining < 31 * 60_000,
+  };
+}
+
 export function recordedAmount(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }

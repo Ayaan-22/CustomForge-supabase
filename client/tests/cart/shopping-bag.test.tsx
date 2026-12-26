@@ -76,7 +76,8 @@ describe("Workshop shopping bag", () => {
     expect(isWorkshopRoute("/cart")).toBe(true);
     expect(isWorkshopRoute("/checkout")).toBe(true);
     expect(isWorkshopRoute("/orders/abc")).toBe(true);
-    expect(isWorkshopRoute("/orders/abc/payment")).toBe(false);
+    expect(isWorkshopRoute("/orders/abc/payment")).toBe(true);
+    expect(isWorkshopRoute("/orders/abc/payment/extra")).toBe(false);
   });
   it("shows guest savings, quantity controls, wishlist and a subtotal without inventing charges", () => {
     const html = render();

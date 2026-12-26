@@ -2,6 +2,10 @@
 import "../../forge-bag.css";
 import "../../forge-order-detail.css";
 import { CheckoutConfirmation } from "@/components/forge/checkout-views";
+import {
+  PaymentAccess,
+  PaymentExperience,
+} from "@/components/forge/payment-experience";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
@@ -149,6 +153,30 @@ export default function OrderDetailsPage() {
     }
   }
 
+  const success = searchParams.get("success") === "true";
+  const canceled = searchParams.get("canceled") === "true";
+  if ((success || canceled) && order?.paymentMethod === "stripe") {
+    if (query.isError) {
+      return (
+        <PaymentAccess
+          orderId={orderId}
+          loading={false}
+          checking={query.isFetching}
+          error={query.error.message}
+          refresh={() => query.refetch()}
+        />
+      );
+    }
+    return (
+      <PaymentExperience
+        key={order.id}
+        order={order}
+        checking={query.isFetching}
+        refresh={() => query.refetch()}
+        returned={success ? "success" : "canceled"}
+      />
+    );
+  }
   if (query.isLoading || !order) {
     const missing =
       query.error instanceof RequestError && query.error.status === 404;
@@ -205,7 +233,6 @@ export default function OrderDetailsPage() {
   const stopped =
     paymentReview ||
     ["cancelled", "returned", "refunded"].includes(order.status);
-  const success = searchParams.get("success") === "true";
   if (
     success &&
     !query.isError &&

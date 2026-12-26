@@ -23,6 +23,7 @@ export function isWorkshopRoute(path: string) {
       "/forgot-password",
       "/verify-email",
     ].includes(path) ||
-    /^\/(products|orders|verify-email|reset-password)\/[^/]+$/.test(path)
+    /^\/(products|orders|verify-email|reset-password)\/[^/]+$/.test(path) ||
+    /^\/orders\/[^/]+\/payment$/.test(path)
   );
 }

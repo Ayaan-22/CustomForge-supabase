@@ -1,498 +1,777 @@
-/* Payment routes keep provider handoff and recorded amounts explicit. */
-.forge-payment {
-  padding-block: 32px 72px;
+.payment-ui .payhero {
+  min-height: 20.4cqw;
+  padding-block: clamp(24px, 2.55cqw, 39px);
 }
-.forge-payment-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  color: #a3adbe;
-  font-size: 0.9375rem;
+.payment-ui .payhero .headline h1 {
+  font-size: clamp(41px, 6.45cqw, 102px);
 }
-.forge-payment-back:hover {
-  color: #62f0dd;
+.payment-ui .payhero .headline.longer h1 {
+  font-size: clamp(32px, 5.05cqw, 78px);
 }
-.forge-payment-heading {
+.payment-ui .payhero p {
+  margin-top: clamp(13px, 1.95cqw, 29px);
+}
+.payment-ui .payhero .kicker {
+  margin-bottom: 0.73em;
+}
+.payment-ui .payhero .package {
+  z-index: 1;
+  top: 4%;
+  height: 92%;
+  width: 42%;
+  right: 2%;
+}
+.payment-ui .payhero .kicker .year {
+  font-size: inherit;
+}
+.payment-ui .payhero .swoop {
+  width: 38%;
+  right: -1%;
+}
+.payment-ui .payhero .headline {
+  width: 63%;
+}
+.payment-ui .payhero .package .carton {
+  transition: transform 0.36s;
+  transform-origin: center;
+}
+.payment-ui .payhero .package:hover .carton {
+  transform: translateY(-4px) rotate(6deg);
+}
+.payment-ui .shine {
+  animation: forgeGlint 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.payment-ui .shine.s2 {
+  animation-delay: -1.25s;
+}
+@keyframes forgeGlint {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  72% {
+    transform: scale(0.65) rotate(-12deg);
+  }
+  88% {
+    transform: scale(1.2) rotate(8deg);
+  }
+}
+.payment-ui .journey {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: none;
+  padding: 2.1cqw 3.8cqw;
+  gap: 3.5cqw;
+}
+.payment-ui .journey ol {
   display: flex;
+  list-style: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 16px;
+  padding: 0;
+  margin: 0;
+  gap: 1.3cqw;
+  flex: 1;
 }
-.forge-payment-heading h1 {
-  max-width: 780px;
-  font-size: clamp(32px, 4vw, 48px);
-  font-weight: 750;
-  letter-spacing: -1.6px;
-  line-height: 1.1;
-  margin-block: 12px 15px;
+.payment-ui .journey li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 720;
+  font-size: clamp(13px, 1.48cqw, 19px);
 }
-.forge-payment-heading p:last-child {
-  color: #a3adbe;
-  font-size: 1.125rem;
-  line-height: 1.8;
+.payment-ui .journey li:not(:last-child) {
+  flex: 1;
 }
-.forge-payment-heading > svg {
-  color: #62f0dd;
-  flex-shrink: 0;
+.payment-ui .journey li:not(:last-child):after {
+  content: "";
+  flex: 1;
+  background: var(--rule);
+  height: 2px;
+  margin-left: 0.5cqw;
+  min-width: 12px;
 }
-.forge-payment-layout {
+.payment-ui .journey li.complete:after {
+  background: var(--fire);
+}
+.payment-ui .journey li > span {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 28px;
+  place-items: center;
+  flex: none;
+  width: clamp(26px, 3cqw, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eae2d6;
+  font-size: 0.92em;
+  font-weight: 760;
+}
+.payment-ui .journey .later {
+  color: var(--text2);
+  font-weight: 520;
+}
+.payment-ui .journey li[aria-current] > span {
+  background: var(--ink);
+  box-shadow: 0 0 0 4px #ffd3b6;
+  color: var(--bone);
+}
+.payment-ui .journey .complete > span {
+  background: var(--fire);
+}
+.payment-ui .journey .ico {
+  stroke-width: 2.25;
+  width: 1.24em;
+  height: 1.24em;
+}
+.payment-ui .timer {
+  font-size: clamp(13px, 1.5cqw, 18px);
+  font-weight: 620;
+  border-left: 1px solid var(--rule);
+  padding: 5px 0 5px 3.4cqw;
+  color: var(--text2);
+  gap: 8px;
+}
+.payment-ui .timer b {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 800;
+}
+.payment-ui .timer .ico {
+  color: var(--hot);
+}
+.payment-ui .timer.urgent,
+.payment-ui .timer.urgent b {
+  color: var(--warn);
+}
+.payment-ui .timer.success,
+.payment-ui .timer.success .ico {
+  color: var(--good);
+}
+.payment-ui .paylayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.19fr) minmax(0, 1fr);
+  gap: 4.4cqw;
+  margin: 3.9cqw 0 5.3cqw;
   align-items: start;
 }
-.forge-payment-panel,
-.forge-payment-summary {
-  min-width: 0;
-  border: 1px solid #2b394a;
-  border-radius: 10px;
-  background: #111722;
-  padding: 28px;
+.payment-ui .paytitle {
+  padding-bottom: 1.65cqw;
+  border-bottom: 2px solid var(--ink);
+  flex-wrap: wrap;
 }
-.forge-payment-panel {
-  background:
-    radial-gradient(ellipse at 100% 0, #62f0dd09, transparent 65%), #111722;
+.payment-ui .paytitle .ico {
+  width: 1.75em;
+  height: 1.75em;
 }
-.forge-payment-panel-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font:
-    0.875rem ui-monospace,
-    monospace;
-  letter-spacing: .05em;
-  color: #c7d4e5;
-  padding-bottom: 22px;
-  border-bottom: 1px solid #2b394a;
+.payment-ui .stripe-type {
+  font-family: var(--shop-font);
+  font-weight: 920;
+  color: #625afa;
+  letter-spacing: -0.085em;
+  line-height: 1;
+  font-size: clamp(29px, 3.65cqw, 50px);
+  padding: 0 3px 4px 0;
+  transform: skewY(-3deg);
 }
-.forge-payment-panel-label > svg {
-  color: #62f0dd;
-  flex-shrink: 0;
+.payment-ui .due {
+  margin: clamp(18px, 2.3cqw, 32px) 0;
+  align-items: flex-start;
+  gap: 16px;
 }
-.forge-payment-tag {
-  margin-left: auto;
-  border: 1px solid #62f0dd40;
-  background: #62f0dd0b;
-  color: #62f0dd;
-  padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  letter-spacing: 0.5px;
-}
-.forge-payment-provider {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  margin-top: 30px;
-}
-.forge-payment-icon {
+.payment-ui .due .token {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  background: linear-gradient(140deg, #62f0dd10, #a696ff10);
-  color: #62f0dd;
-  border: 1px solid #62f0dd45;
-  border-radius: 8px 3px 8px 3px;
-  flex-shrink: 0;
+  width: clamp(42px, 5.2cqw, 69px);
+  aspect-ratio: 1;
+  background: #f1e7da;
+  flex: none;
 }
-.forge-payment-provider h2 {
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.6px;
+.payment-ui .token .ico {
+  width: 53%;
+  height: 53%;
 }
-.forge-payment-provider p {
-  color: #a696ff;
-  font-size: 0.9375rem;
-  margin-top: 5px;
+.payment-ui .due h3 {
+  font-size: clamp(18px, 2.06cqw, 27px);
+  letter-spacing: -0.04em;
+  margin: 0 0 0.36em;
+  font-weight: 760;
 }
-.forge-payment-description {
-  color: #a3adbe;
-  font-size: 1rem;
-  line-height: 1.85;
-  margin-top: 22px;
-  max-width: 580px;
+.payment-ui .due p {
+  font-size: clamp(14px, 1.56cqw, 19px);
+  color: var(--text2);
+  line-height: 1.52;
+  text-wrap: pretty;
 }
-.forge-payment-steps {
-  display: grid;
-  gap: 22px;
-  margin-block: 30px;
-}
-.forge-payment-steps li {
-  display: flex;
-  align-items: center;
+.payment-ui .paygo {
+  flex-wrap: wrap;
+  padding: 16px 1.9cqw;
   gap: 14px;
+  min-height: clamp(57px, 6.35cqw, 84px);
+  font-size: clamp(16px, 1.89cqw, 25px);
 }
-.forge-payment-steps i {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #3d4e63;
-  border-radius: 5px;
-  color: #a696ff;
-  font:
-    0.875rem ui-monospace,
-    monospace;
-  flex-shrink: 0;
+.payment-ui .paygo .row {
+  gap: 9px;
 }
-.forge-payment-steps strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 600;
+.payment-ui .paygo:hover .row:last-child .ico {
+  translate: 3px -3px;
 }
-.forge-payment-steps small {
-  display: block;
-  color: #a3adbe;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  margin-top: 3px;
+.payment-ui .paygo:hover .row:first-child .ico {
+  translate: none;
 }
-.forge-payment-error {
-  display: flex;
-  gap: 11px;
-  padding: 15px;
-  background: #ff8c810a;
-  border: 1px solid #ff8c8140;
-  border-radius: 7px;
-  margin-bottom: 20px;
-  color: #ffc3bc;
-  font-size: 1rem;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+.payment-ui .paygo:active {
+  transform: translateY(2px);
 }
-.forge-payment-error svg {
-  flex-shrink: 0;
-  margin-top: 3px;
+.payment-ui .paygo strong {
+  font-weight: 800;
 }
-.forge-payment-error small {
-  display: block;
-  margin-top: 6px;
-  color: #d2b5b8;
+.payment-ui .assurance {
+  gap: 6px;
+  font-size: clamp(12px, 1.33cqw, 16px);
+  margin-top: 13px;
+  justify-content: center;
+  line-height: 1.45;
+  color: var(--text2);
 }
-.forge-payment-submit {
+.payment-ui .assurance .ico {
+  width: 1.18em;
+  height: 1.18em;
+}
+.payment-ui .checkline {
+  padding: 1.7cqw 0;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--rule);
+  margin: 2.7cqw 0 0;
+  gap: 4px 12px;
+  font-size: clamp(13px, 1.47cqw, 18px);
+}
+.payment-ui .checkline button,
+.payment-ui .payback {
+  min-height: 36px;
+}
+.payment-ui .payback {
+  font-size: clamp(13px, 1.47cqw, 18px);
+  margin-top: 1.7cqw;
+}
+.payment-ui .checkline .ico,
+.payment-ui .payback .ico {
+  width: 1.12em;
+}
+.payment-ui .payaside .item {
+  grid-template-columns: clamp(48px, 5.8cqw, 80px) minmax(0, 1fr) minmax(
+      0,
+      max-content
+    );
+  gap: 1.35cqw;
+  padding: 1.25cqw 0;
+  border-color: var(--rule);
+}
+.payment-ui .payaside .item strong,
+.payment-ui .payaside .item b {
+  font-size: clamp(14px, 1.57cqw, 21px);
+  font-weight: 730;
+}
+.payment-ui .payaside .item .caption {
+  font-size: clamp(12px, 1.32cqw, 16px);
+  margin-top: 4px;
+}
+.payment-ui .payaside .sums {
+  margin-top: 1.8cqw;
+}
+.payment-ui .payaside .sums .grand {
+  align-items: baseline;
+}
+.payment-ui .payaside .sums .grand b {
+  font-size: 1.26em;
+}
+.payment-ui .payaside .summary {
+  padding: 2.35cqw;
+}
+.payment-ui .showgoods {
   width: 100%;
-  min-height: 52px;
+  justify-content: space-between;
+  min-height: 40px;
+  gap: 5px;
+  padding-bottom: 1.35cqw;
+  border-bottom: 1.6px solid var(--ink);
 }
-.forge-payment-fineprint {
+.payment-ui .showgoods .display {
+  font-size: clamp(27px, 3cqw, 42px);
+  line-height: 1.22;
+}
+.payment-ui .showgoods .caption {
+  gap: 5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.payment-ui .showgoods .ico {
+  width: 1.16em;
+  transition: rotate 0.2s;
+}
+.payment-ui .showgoods[aria-expanded="true"] .ico {
+  rotate: 180deg;
+}
+.payment-ui .showgoods:hover .caption {
+  color: var(--hot);
+}
+.payment-ui .delivery {
+  margin-top: 2.65cqw;
+}
+.payment-ui .delivery h3 {
+  font-size: clamp(16px, 1.8cqw, 22px);
+  font-weight: 770;
+  gap: 7px;
+}
+.payment-ui .delivery .ico {
+  width: 1.12em;
+}
+.payment-ui .delivery p {
+  margin: 9px 0 0;
+  line-height: 1.55;
+}
+.payment-ui .help {
+  margin-top: 2.65cqw;
+  border-top: 1px solid var(--rule);
+}
+.payment-ui .help summary {
+  cursor: pointer;
+  font-weight: 690;
+  list-style: none;
+  min-height: 50px;
+  font-size: clamp(14px, 1.53cqw, 19px);
+  padding: 1.5cqw 0;
+}
+.payment-ui .help summary::-webkit-details-marker {
+  display: none;
+}
+.payment-ui .help summary:hover {
+  color: var(--hot);
+}
+.payment-ui .help summary .ico {
+  transition: rotate 0.2s;
+}
+.payment-ui .help details[open] .ico {
+  rotate: 45deg;
+}
+.payment-ui .help details {
+  border-bottom: 1px solid var(--rule);
+}
+.payment-ui .help details p {
+  padding: 0 0 18px;
+  line-height: 1.6;
+}
+.payment-ui .transfer,
+.payment-ui .thank,
+.payment-ui .payment-result,
+.payment-ui .help details[open] p,
+.payment-ui .payment-items {
+  animation: orderReveal 0.35s ease both;
+}
+.payment-ui .pulse {
+  animation: forgeTurn 1s linear infinite;
+}
+@keyframes forgeTurn {
+  to {
+    rotate: 360deg;
+  }
+}
+.payment-ui .transfer {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: clamp(24px, 4.5cqw, 72px);
+  margin: 3cqw auto 5cqw;
+  text-align: center;
+}
+.payment-ui .transfer h2 {
+  margin: 0 auto 16px;
+  text-wrap: balance;
+}
+.payment-ui .transfer p {
+  max-width: 50ch;
+  margin: auto;
+  line-height: 1.6;
+}
+.payment-ui .transfer .link {
+  margin-top: 22px;
+  min-height: 42px;
+}
+.payment-ui .bridge {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  line-height: 1.8;
-  margin-top: 13px;
+  gap: 2.4cqw;
+  margin: 0 auto 3.2cqw;
 }
-.forge-payment-summary {
-  position: sticky;
-  top: 150px;
+.payment-ui .bridge .brand svg {
+  width: 2em;
+  height: 2em;
 }
-.forge-payment-summary h2 {
-  font-size: 1.5rem;
-  letter-spacing: -0.5px;
-  font-weight: 700;
-  margin-top: 12px;
-}
-.forge-payment-items {
-  margin-block: 22px;
-  display: grid;
-  gap: 20px;
-}
-.forge-payment-items > div {
-  display: flex;
-  gap: 12px;
-  align-items: start;
-}
-.forge-payment-items svg {
-  flex-shrink: 0;
-  color: #a696ff;
-  margin-top: 3px;
-}
-.forge-payment-items span {
-  flex: 1;
-  min-width: 0;
-}
-.forge-payment-items strong {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-}
-.forge-payment-items small {
-  display: block;
-  color: #a3adbe;
-  font-size: 0.875rem;
-  margin-top: 4px;
-}
-.forge-payment-items b {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  padding-top: 4px;
-  white-space: nowrap;
-}
-.forge-payment-totals {
-  display: grid;
-  gap: 13px;
-  padding-top: 21px;
-  border-top: 1px solid #2b394a;
-}
-.forge-payment-totals > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  font-size: 0.9375rem;
-}
-.forge-payment-totals dt {
-  color: #a3adbe;
-}
-.forge-payment-totals dd {
-  text-align: right;
-}
-.forge-payment-totals .forge-payment-total {
-  border-top: 1px solid #2b394a;
-  padding-top: 18px;
-  margin-top: 4px;
-  align-items: center;
-  font-weight: 600;
-}
-.forge-payment-total dt {
-  color: #f2f5fa;
-}
-.forge-payment-total dd {
-  color: #62f0dd;
-  font-size: 26px;
-  letter-spacing: -1px;
-}
-.forge-payment-summary-note {
-  font-size: 0.875rem;
-  line-height: 1.9;
-  color: #a3adbe;
-  margin-top: 20px;
-}
-.forge-payment-detail-link {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #a696ff;
-  font-size: 0.875rem;
-  min-height: 44px;
-  margin-top: 8px;
-}
-.forge-payment-result {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 20px;
-  padding-block: 32px 8px;
-}
-.forge-payment-result > svg {
-  color: #62f0dd;
-}
-.forge-payment-result h2 {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.7px;
-}
-.forge-payment-result p {
-  color: #a3adbe;
-  line-height: 1.9;
-  font-size: 1rem;
-  max-width: 520px;
-}
-.forge-payment-recovery {
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-  padding: 32px;
-  border: 1px solid #3b4355;
-  background: #111722;
-  border-radius: 10px;
-}
-.forge-payment-recovery svg {
-  color: #a696ff;
-}
-.forge-payment-recovery h2 {
-  font-size: 24px;
-  font-weight: 700;
-}
-.forge-payment-recovery p {
-  color: #a3adbe;
-  font-size: 1rem;
-  line-height: 1.85;
-  overflow-wrap: anywhere;
-}
-.forge-payment :is(a, button):focus-visible {
-  outline: 2px solid #62f0dd;
-  outline-offset: 4px;
-}
-.forge-payment-methods :is(a, button):focus-visible {
-  outline: 2px solid var(--hot);
-  outline-offset: 4px;
-}
-.forge-payment-methods .forge-payment-recovery {
-  color: var(--ink);
-  background: var(--ash);
-  border-color: var(--rule);
-  border-radius: 0;
-}
-.forge-payment-methods .forge-payment-recovery p {
-  color: var(--text2);
-}
-.forge-payment-methods-list {
-  display: grid;
-  gap: 16px;
-}
-.forge-payment-method-card {
+.payment-ui .bridge .wire {
+  width: clamp(100px, 19cqw, 280px);
   position: relative;
-  padding: 24px;
-  border: 1px solid #c4b9a9;
-  border-radius: 0;
-  background: #fffdf8;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
 }
-.forge-payment-method-card > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  color: #aa3900;
+.payment-ui .wire:before,
+.payment-ui .wire:after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 3px;
+  background: var(--rule);
+  z-index: -1;
 }
-.forge-payment-method-card h2 {
-  text-transform: capitalize;
+.payment-ui .wire:after {
+  background: var(--fire);
+  transform-origin: 0;
+  animation: orderProgress 1.5s cubic-bezier(0.28, 0.08, 0.3, 1) infinite;
+}
+.payment-ui .wire span,
+.payment-ui .victory {
+  width: clamp(42px, 5cqw, 65px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
   color: var(--ink);
-  font-size: 1.125rem;
-  font-weight: 600;
+  background: var(--fire);
+  border-radius: 50%;
 }
-.forge-payment-method-card > p {
-  font:
-    clamp(14px, 2.2cqw, 22px) ui-monospace,
-    monospace;
-  letter-spacing: 0.04em;
-  margin-block: 25px 22px;
+.payment-ui .victory {
+  width: clamp(56px, 6.6cqw, 91px);
 }
-.forge-payment-method-card dl {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 0.875rem;
+.payment-ui .victory .ico {
+  width: 55%;
+  height: 55%;
+  stroke-width: 2.6;
 }
-.forge-payment-method-card dt {
-  color: #635b53;
-  margin-bottom: 7px;
+.payment-ui .thank h2.display {
+  font-size: clamp(36px, 5cqw, 65px);
+  margin: 1.8cqw 0 1.2cqw;
 }
-.forge-payment-method-card dd {
-  color: var(--ink);
-  font-weight: 680;
+.payment-ui .thank .delivery {
+  padding: 2cqw 0;
+  border-block: 1px solid var(--rule);
+  margin-bottom: 24px;
 }
-.forge-payment-methods-note {
-  display: flex;
-  align-items: start;
-  gap: 12px;
-  margin-block: 24px;
-  padding: 18px;
-  border: 1px solid #c4b9a9;
-  border-radius: 0;
-  background: #f0e8dc;
+.payment-ui .thank .payback {
+  margin-top: 14px;
 }
-.forge-payment-methods-note svg {
-  flex-shrink: 0;
-  color: #aa3900;
-  margin-top: 2px;
+.payment-ui .access {
+  margin: 4cqw 0 6cqw;
+  max-width: 710px;
 }
-.forge-payment-methods-note strong {
-  font-size: 1rem;
-  font-weight: 600;
+.payment-ui .access h1 {
+  max-width: 92%;
+  text-wrap: balance;
 }
-.forge-payment-methods-note p {
-  font-size: 0.9375rem;
-  line-height: 1.85;
-  color: #635b53;
-  margin-top: 7px;
+.payment-ui .access p {
+  margin: 19px 0;
+  line-height: 1.55;
 }
-.forge-payment-methods-empty {
-  padding: 35px;
-  text-align: center;
-  background: #fffdf8;
-  border: 1px dashed #c4b9a9;
-  border-radius: 0;
+.payment-ui .access .primary {
+  margin-bottom: 18px;
+  max-width: 340px;
 }
-.forge-payment-methods-empty > svg {
-  color: #aa3900;
-  margin-inline: auto;
+.payment-ui .skel {
+  height: 130px;
+  background: linear-gradient(110deg, #ebe3d7 32%, #fff9f1 48%, #ebe3d7 64%) 0
+    0/260% 100%;
+  animation: forgeSweep 1.5s linear infinite;
 }
-.forge-payment-methods-empty h2 {
-  font-size: 1.5rem;
-  font-weight: 650;
-  margin-block: 19px 12px;
-}
-.forge-payment-methods-empty p {
-  font-size: 1rem;
-  line-height: 1.9;
-  color: #635b53;
-  max-width: 460px;
-  margin-inline: auto;
-}
-.forge-payment-methods-empty [data-slot="button"] {
-  margin-top: 22px;
-}
-@media (max-width: 1050px) {
-  .forge-payment-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 20px;
-  }
-  .forge-payment-panel,
-  .forge-payment-summary {
-    padding: 23px;
+@keyframes forgeSweep {
+  to {
+    background-position: -165% 0;
   }
 }
-@media (max-width: 820px) {
-  .forge-payment-layout {
-    grid-template-columns: minmax(0, 1fr);
+@container orders (max-width:830px) {
+  .payment-ui .paylayout {
+    gap: 3.3cqw;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   }
-  .forge-payment-summary {
-    position: static;
+  .payment-ui .journey {
+    gap: 2.6cqw;
+    padding: 18px 2.7cqw;
   }
-  .forge-payment-heading > svg {
-    display: none;
+  .payment-ui .timer {
+    padding-left: 2.4cqw;
   }
-}
-@media (max-width: 480px) {
-  .forge-payment {
-    padding-block: 20px 50px;
+  .payment-ui .payaside .summary {
+    padding: 2.2cqw;
   }
-  .forge-payment-heading h1 {
-    letter-spacing: -1px;
+  .payment-ui .payaside .item {
+    padding: 13px 0;
   }
-  .forge-payment-panel,
-  .forge-payment-summary {
-    padding: 20px;
+  .payment-ui .showgoods .display {
+    font-size: 25px;
   }
-  .forge-payment-provider h2 {
-    font-size: 1.375rem;
+  .payment-ui .payhero .package {
+    width: 38%;
   }
-  .forge-payment-icon {
-    width: 45px;
-    height: 50px;
+  .payment-ui .payhero .headline {
+    width: 66%;
   }
-  .forge-payment-panel-label {
-    flex-wrap: wrap;
+  .payment-ui .paygo {
     gap: 8px;
   }
-  .forge-payment-fineprint {
-    font-size: 0.875rem;
+}
+@container orders (max-width:705px) {
+  .payment-ui .paylayout {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 28px 0 36px;
+    gap: 24px;
   }
-  .forge-payment-submit {
-    font-size: 0.9375rem;
+  .payment-ui .journey {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
   }
-  .forge-payment-recovery {
-    padding: 22px;
+  .payment-ui .journey ol {
+    width: 100%;
+    padding: 18px 4cqw;
+    gap: 2cqw;
   }
-  .forge-payment-methods-empty {
-    padding: 28px 20px;
+  .payment-ui .journey .timer {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    justify-content: center;
+    padding: 12px 4cqw;
+    font-size: 14px;
   }
+  .payment-ui .payhero {
+    padding: 23px 4cqw;
+  }
+  .payment-ui .paytitle {
+    padding-bottom: 14px;
+  }
+  .payment-ui .due {
+    margin: 17px 0;
+    gap: 12px;
+  }
+  .payment-ui .paygo {
+    padding-inline: 17px;
+  }
+  .payment-ui .checkline {
+    margin-top: 20px;
+    padding: 11px 0;
+  }
+  .payment-ui .delivery {
+    margin-top: 19px;
+  }
+  .payment-ui .help {
+    margin-top: 18px;
+  }
+  .payment-ui .payaside .summary {
+    padding: 20px;
+  }
+  .payment-ui .payaside .item {
+    gap: 12px;
+  }
+  .payment-ui .showgoods {
+    padding-bottom: 13px;
+  }
+  .payment-ui .showgoods .display {
+    font-size: 28px;
+  }
+  .payment-ui .payaside .sums {
+    margin-top: 18px;
+  }
+  .payment-ui .thank .delivery {
+    padding: 18px 0;
+  }
+  .payment-ui .thank h2.display {
+    margin: 14px 0 10px;
+  }
+  .payment-ui .transfer {
+    margin: 20px auto 30px;
+  }
+  .payment-ui .bridge {
+    margin-bottom: 25px;
+  }
+  .payment-ui .transfer .link {
+    margin-top: 12px;
+  }
+}
+@container orders (max-width:520px) {
+  .payment-ui .payhero .headline {
+    width: 100%;
+  }
+  .payment-ui .payhero .headline h1 {
+    font-size: clamp(31px, 9.2cqw, 47px);
+    max-width: 61%;
+  }
+  .payment-ui .payhero .headline.longer h1 {
+    font-size: clamp(28px, 8.2cqw, 42px);
+  }
+  .payment-ui .payhero .package {
+    width: 44%;
+    top: 17%;
+    height: 56%;
+    right: -1.5%;
+  }
+  .payment-ui .payhero .year {
+    display: none;
+  }
+  .payment-ui .payhero .headline p {
+    max-width: 94%;
+    text-wrap: balance;
+  }
+  .payment-ui .payhero .kicker {
+    margin-bottom: 17px;
+  }
+  .payment-ui .payhero p {
+    margin-top: 18px;
+    max-width: 95%;
+  }
+  .payment-ui .journey li {
+    font-size: clamp(11px, 3.1cqw, 14px);
+    gap: 6px;
+  }
+  .payment-ui .journey ol {
+    padding: 17px 3.3cqw;
+    gap: 1.7cqw;
+  }
+  .payment-ui .journey li > span {
+    width: 22px;
+  }
+  .payment-ui .journey li:not(:last-child):after {
+    min-width: 6px;
+  }
+  .payment-ui .journey .steplong {
+    display: none;
+  }
+  .payment-ui .due .token {
+    width: 38px;
+  }
+  .payment-ui .paytitle h2.display {
+    font-size: 30px;
+  }
+  .payment-ui .checkline {
+    font-size: 13px;
+  }
+  .payment-ui .payhero .swoop {
+    bottom: -0.14em;
+  }
+  .payment-ui .paygo {
+    padding-inline: 14px;
+  }
+}
+@container orders (max-width:370px) {
+  .payment-ui .payaside .summary {
+    padding: 15px;
+  }
+  .payment-ui .showgoods .display {
+    font-size: 25px;
+  }
+  .payment-ui .paygo {
+    font-size: 15px;
+    padding-inline: 11px;
+  }
+  .payment-ui .paygo .row {
+    gap: 5px;
+  }
+  .payment-ui .payhero .headline h1 {
+    font-size: 9.15cqw;
+  }
+  .payment-ui .payhero .headline.longer h1 {
+    font-size: 8.1cqw;
+  }
+  .payment-ui .payhero .kicker {
+    font-size: 10px;
+  }
+  .payment-ui .checkline {
+    font-size: 12px;
+    gap: 2px 6px;
+  }
+  .payment-ui .paytitle h2.display {
+    font-size: 27px;
+  }
+  .payment-ui .payhero p {
+    max-width: 100%;
+  }
+  .payment-ui .journey li > span {
+    width: 19px;
+  }
+  .payment-ui .journey li {
+    gap: 5px;
+  }
+  .payment-ui .journey ol {
+    padding-inline: 8px;
+  }
+}
+.payment-ui .bridge .brand {
+  font-size: clamp(20px, 2.4cqw, 34px);
+  color: var(--fire);
+}
+.payment-ui .bridge .brand .forge-mark {
+  color: inherit;
+}
+.payment-ui .delivery address,
+.payment-ui .thank p {
+  margin-top: 10px;
+  line-height: 1.55;
+}
+.payment-ui .payaside .item b {
+  max-width: 11ch;
+}
+.payment-ui .transfer,
+.payment-ui .thank,
+.payment-ui .payview {
+  scroll-margin-top: 95px;
+}
+.payment-ui .access .primary,
+.payment-ui .thank .primary,
+.payment-ui .payment-result .primary {
+  display: flex;
+}
+.payment-ui .wire.reverse:after {
+  transform-origin: right;
+}
+.payment-ui .urgent-note {
+  color: var(--warn);
+  margin: 12px 0;
+  font-size: 14px;
+}
+.payment-ui .journey .timer {
+  font-variant-numeric: tabular-nums;
+}
+.payment-ui .payment-result .paytitle h2 {
+  font-size: clamp(28px, 3.3cqw, 44px);
+  max-width: 95%;
+}
+.payment-ui .thank .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.payment-ui .paytitle {
+  row-gap: 12px;
+}
+.payment-ui .thank h2.display {
+  max-width: 92%;
+}
+.payment-ui .transfer h2.display {
+  max-width: 94%;
+}
+.payment-ui .checkline button:disabled {
+  opacity: 0.65;
+}
+@media (pointer: coarse) {
+  .payment-ui .link,
+  .payment-ui button {
+    min-height: 44px;
+  }
+}
+
+.payment-ui .thank .note {
+  margin: 0 0 22px;
+  padding-top: 0;
+  border-top: none;
+}
+.payment-ui .access {
+  min-height: 260px;
+}
+.payment-ui .timer b {
+  white-space: nowrap;
 }
