@@ -104,7 +104,7 @@ export default function PaymentMethodsPage() {
           </Button>
         </section>
       )}
-      <aside className="forge-payment-methods-note">
+      <aside className="forge-payment-methods-note" aria-label="Payment information">
         <ShieldCheck size={20} aria-hidden="true" />
         <div>
           <strong>Secure payment, at checkout.</strong>

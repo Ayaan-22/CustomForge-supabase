@@ -421,6 +421,7 @@ function Checkout({ login }: { login: string }) {
     <button
       className="orange"
       disabled={!!blocked}
+      aria-describedby={blocked ? "checkout-blocked" : undefined}
       onClick={() => {
         if (!selectedAddress || !summaryReady || blocked) return;
         setOrderError(null);
@@ -625,6 +626,8 @@ function Checkout({ login }: { login: string }) {
                   <input
                     type="text"
                     aria-label="Promo code"
+                    aria-invalid={coupon.isError}
+                    aria-describedby={coupon.isError ? "promo-help promo-error" : "promo-help"}
                     placeholder="Promo code"
                     autoComplete="off"
                     spellCheck={false}
@@ -639,7 +642,7 @@ function Checkout({ login }: { login: string }) {
                     {coupon.isPending ? "Applying…" : "Apply"}
                   </button>
                 </div>
-                <div className="code-footer">One promo code per order.</div>
+                <div id="promo-help" className="code-footer">One promo code per order.</div>
               </form>
             )}
             {(code || totals?.couponError) && (
@@ -664,7 +667,7 @@ function Checkout({ login }: { login: string }) {
               </div>
             )}
             {coupon.error && (
-              <p className="co-error" role="alert">
+              <p id="promo-error" className="co-error" role="alert">
                 {coupon.error.message}
               </p>
             )}
@@ -674,7 +677,7 @@ function Checkout({ login }: { login: string }) {
               </p>
             )}
             {blocked && (
-              <p className="co-error" role="status">
+              <p className="co-error" id="checkout-blocked" role="status">
                 {blocked}
               </p>
             )}

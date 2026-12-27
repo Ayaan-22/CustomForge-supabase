@@ -251,6 +251,13 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
 .workshop-search .forge-search-choices {
   max-height: none;
 }
+.workshop-search .forge-search-choice {
+  scroll-margin-top: 60px;
+}
+.workshop-search .forge-search-choice.is-selected {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
 @media (any-pointer: coarse), (max-width: 1040px) {
   .workshop-search .forge-search-hints {
     display: none;

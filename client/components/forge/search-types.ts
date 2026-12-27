@@ -38,3 +38,10 @@ export function rememberSearch(query: string) {
     /* Device history is optional when storage is blocked. */
   }
 }
+
+/** An unselected list starts at the nearest end in the direction of travel. */
+export function nextSuggestion(index: number, count: number, direction: 1 | -1) {
+  if (!count) return -1;
+  if (index < 0 || index >= count) return direction === 1 ? 0 : count - 1;
+  return (index + direction + count) % count;
+}

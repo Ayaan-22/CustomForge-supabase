@@ -65,10 +65,10 @@ export function ComparisonDock() {
   )
     return null;
   return (
-    <div ref={measureCompareDock} className="forge-compare-dock" aria-label="Product comparison">
+    <div ref={measureCompareDock} className="forge-compare-dock" role="region" aria-label="Product comparison">
       <GitCompareArrows size={20} className="text-primary" />
       <div>
-        <strong>{comparison.length}/4 selected</strong>
+        <strong aria-live="polite" aria-atomic="true">{comparison.length}/4 selected</strong>
         <span className="hidden sm:block text-xs text-muted-foreground">
           Find your perfect upgrade
         </span>
@@ -82,7 +82,11 @@ export function ComparisonDock() {
       <Button
         variant="ghost"
         size="icon"
-        onClick={clear}
+        onClick={(event) => {
+          const fromKeyboard = event.detail === 0;
+          clear();
+          if (fromKeyboard) document.getElementById("main-content")?.focus({ preventScroll: true });
+        }}
         aria-label="Clear comparison"
       >
         <X />

@@ -996,6 +996,8 @@
   animation: cf-sweep 0.25s ease-out;
 }
 .gear-catalog .suggest [aria-selected="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
   background: #f4dfcc;
 }
 .gear-catalog .suggest span {

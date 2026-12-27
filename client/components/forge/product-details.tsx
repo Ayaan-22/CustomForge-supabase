@@ -111,7 +111,7 @@ function BuyBox({ product }: { product: Product }) {
     </button>
   );
   return (
-    <aside className="purchase">
+    <div className="purchase">
       <div className="caps eyebrow">
         {product.brand} / {categoryEntry(product.category).label}
       </div>
@@ -227,7 +227,7 @@ function BuyBox({ product }: { product: Product }) {
         </div>
         {button}
       </div>
-    </aside>
+    </div>
   );
 }
 

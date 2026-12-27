@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, Loader2 } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
-import { rememberSearch, type SearchChoice } from "./search-types";
+import { nextSuggestion, rememberSearch, type SearchChoice } from "./search-types";
 
 // The results module and its product/media dependencies load only on focus.
 const SearchSuggestions = dynamic(() => import("./search-suggestions"), {
@@ -34,12 +34,14 @@ export function SearchField({
   const [choices, setChoices] = useState<SearchChoice[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const expanded = open && choices.length > 0;
   const receiveChoices = useCallback((next: SearchChoice[]) => {
     setChoices(next);
     setActiveIndex(-1);
   }, []);
   function close() {
     setOpen(false);
+    setChoices([]);
     setActiveIndex(-1);
   }
   function navigate(choice: SearchChoice, event?: React.MouseEvent) {
@@ -89,8 +91,8 @@ export function SearchField({
           aria-label="Search products"
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={open && choices.length > 0 ? listId : undefined}
+          aria-expanded={expanded}
+          aria-controls={expanded ? listId : undefined}
           aria-activedescendant={
             open && activeIndex >= 0 && choices[activeIndex]
               ? `${listId}-${choices[activeIndex].id}`
@@ -108,6 +110,7 @@ export function SearchField({
             setOpen(true);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (
               (event.ctrlKey || event.metaKey) &&
               event.key.toLowerCase() === "k"
@@ -124,11 +127,7 @@ export function SearchField({
               setIntent(true);
               if (choices.length)
                 setActiveIndex((index) =>
-                  event.key === "ArrowDown"
-                    ? (index + 1) % choices.length
-                    : index <= 0
-                      ? choices.length - 1
-                      : index - 1,
+                  nextSuggestion(index, choices.length, event.key === "ArrowDown" ? 1 : -1),
                 );
             } else if (
               event.key === "Enter" &&

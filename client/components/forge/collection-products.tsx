@@ -209,6 +209,7 @@ export function CollectionProduct({
   variant = "full",
 }: Props & { variant?: Variant }) {
   const { compare, comparison } = useCollection();
+  const Heading = variant === "matrix" || variant === "full" ? "h2" : "h3";
   const brief = variant === "brief";
   const quick = variant === "quick";
   const highlights = getProductHighlights(p);
@@ -218,11 +219,11 @@ export function CollectionProduct({
     <article className={variant === "matrix" ? "specs" : "piece"}>
       <Media product={p} variant={variant} />
       {!brief && <Meta product={p} />}
-      <h3>
+      <Heading>
         <Link href={href} prefetch={false}>
           {p.name}
         </Link>
-      </h3>
+      </Heading>
       {demo && <span className="quiet">Demo product</span>}
       {brief ? (
         <Price product={p} />

@@ -122,7 +122,7 @@ function Matrix() {
           </div>
         </div>
       )}
-      <section
+      <div
         className={
           "comparebody " + ["", "one", "two", "three", "four"][entries.length]
         }
@@ -157,17 +157,26 @@ function Matrix() {
             </div>
           ))}
         </div>
-        <div className="explain" role="status">
-          {ready < 2
-            ? n < 2
-              ? "Choose one more product to see differences."
-              : "Refresh two products to see differences."
-            : different.length +
-              " difference" +
-              (different.length === 1 ? "" : "s") +
-              (pair ? " in this pair" : " across " + ready + " products")}
-          {mixed && " · Specifications are grouped by category."}
-          {all.some((e) => e.query.isFetching) && " Refreshing details…"}
+        <div role="row">
+          <div role="cell" aria-colspan={entries.length + 1}>
+            <div className="explain" role="status">
+              {ready < 2
+                ? n < 2
+                  ? "Choose one more product to see differences."
+                  : "Refresh two products to see differences."
+                : different.length +
+                  " difference" +
+                  (different.length === 1 ? "" : "s") +
+                  (pair ? " in this pair" : " across " + ready + " products")}
+              {mixed && " · Specifications are grouped by category."}
+              {all.some((e) => e.query.isFetching) && " Refreshing details…"}
+              {showDiff && !different.length && (
+                <span className="sub">
+                  The published values match. Missing details still need verification.
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         {[...groups].map(([name, items]) => {
           const folded = closed.includes(name);
@@ -242,11 +251,6 @@ function Matrix() {
             </div>
           );
         })}
-        {showDiff && !different.length && (
-          <p className="sub">
-            The published values match. Missing details still need verification.
-          </p>
-        )}
         <div role="row" className="match specrow end">
           <b role="rowheader">Explore</b>
           {entries.map((e, i) => (
@@ -270,7 +274,7 @@ function Matrix() {
             </span>
           ))}
         </div>
-      </section>
+      </div>
       <p id="compare-help" className="quiet">
         “Not listed” means the catalog can’t confirm that detail. Check
         compatibility before buying.

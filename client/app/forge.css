@@ -52,7 +52,8 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 2px solid var(--primary);
+  /* Visible against both the workshop paper and the dark storefront. */
+  outline: 3px solid #d14b00;
   outline-offset: 4px;
 }
 button:disabled {
@@ -139,6 +140,22 @@ button:disabled {
 }
 .forge-skip:focus {
   top: 12px;
+}
+#main-content:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 1041px) {
+  html:has(.forge-compare-dock) {
+    scroll-padding-bottom: calc(32px + var(--forge-dock-height, 0px) + var(--forge-action-height, 0px));
+  }
+}
+@media (forced-colors: active) {
+  body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+  body .collection-ui .diff:has(:focus-visible),
+  body [role="option"][aria-selected="true"] {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px;
+  }
 }
 .forge-brand {
   display: inline-flex;

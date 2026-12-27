@@ -253,15 +253,15 @@
   stroke: var(--fire);
   width: 1em;
 }
-.collection-ui .piece h3,
-.collection-ui .specs h3 {
+.collection-ui .piece :is(h2, h3),
+.collection-ui .specs h2 {
   font-size: clamp(17px, 2.15cqw, 30px);
   line-height: 1.13;
   font-weight: 795;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
-.collection-ui h3 a:hover,
+.collection-ui :is(h2, h3) a:hover,
 .collection-ui .linky:hover {
   color: #b43e00;
 }
@@ -535,7 +535,7 @@
 .collection-ui .specs .media {
   aspect-ratio: 1.39;
 }
-.collection-ui .specs h3 {
+.collection-ui .specs h2 {
   font-size: clamp(16px, 1.95cqw, 26px);
   margin-bottom: 12px;
 }
@@ -918,7 +918,7 @@
   .collection-ui .comparebody .row {
     gap: 4px;
   }
-  .collection-ui .piece h3 {
+  .collection-ui .piece :is(h2, h3) {
     font-size: 16px;
   }
   .collection-ui .tag {
@@ -1291,8 +1291,8 @@
     min-width: 44px;
     min-height: 44px;
   }
-  .collection-ui .piece h3 a,
-  .collection-ui .specs h3 a {
+  .collection-ui .piece :is(h2, h3) a,
+  .collection-ui .specs h2 a {
     display: flex;
     align-items: center;
     min-height: 44px;

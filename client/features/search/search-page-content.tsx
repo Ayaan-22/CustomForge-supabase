@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { ProductImage } from "@/components/forge/product-image";
-import { rememberSearch } from "@/components/forge/search-types";
+import { nextSuggestion, rememberSearch } from "@/components/forge/search-types";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
@@ -31,6 +31,15 @@ export function CatalogSearch({
   const pending = loading || value !== search;
   const items = pending || failed ? [] : products.slice(0, 3);
   const visible = open && search.length >= 2;
+  // The final choice submits the text as typed, including all matching products.
+  const count = items.length ? items.length + 1 : 0;
+  const expanded = visible && count > 0;
+  const activeId = expanded && active >= 0 && active < count
+    ? "catalog-hit-" + active
+    : undefined;
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
   useEffect(() => {
     clearTimeout(timer.current);
     setText((current) => (current.trim() === value ? current : value));
@@ -66,7 +75,10 @@ export function CatalogSearch({
         className="find"
         role="search"
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setOpen(false);
+            setActive(-1);
+          }
         }}
         onSubmit={(e) => {
           e.preventDefault();
@@ -87,11 +99,9 @@ export function CatalogSearch({
             aria-label="Search products"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={visible}
-            aria-controls={visible ? "catalog-hits" : undefined}
-            aria-activedescendant={
-              visible && items[active] ? "catalog-hit-" + active : undefined
-            }
+            aria-expanded={expanded}
+            aria-controls={expanded ? "catalog-hits" : undefined}
+            aria-activedescendant={activeId}
             onChange={(e) => type(e.target.value)}
             onFocus={() => setOpen(true)}
             onKeyDown={(e) => {
@@ -108,14 +118,9 @@ export function CatalogSearch({
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
                 setOpen(true);
-                if (items.length)
-                  setActive((i) =>
-                    e.key === "ArrowDown"
-                      ? (i + 1) % items.length
-                      : i <= 0
-                        ? items.length - 1
-                        : i - 1,
-                  );
+                setActive((index) =>
+                  nextSuggestion(index, count, e.key === "ArrowDown" ? 1 : -1),
+                );
               }
             }}
           />
@@ -136,12 +141,7 @@ export function CatalogSearch({
           </button>
         </div>
         {visible && (
-          <div
-            className="suggest"
-            id="catalog-hits"
-            role="listbox"
-            aria-label="Suggested products"
-          >
+          <div className="suggest">
             {pending || failed || !items.length ? (
               <p role="status">
                 {pending
@@ -151,11 +151,12 @@ export function CatalogSearch({
                     : "No matches. Try a different search or remove a filter."}
               </p>
             ) : (
-              <>
+              <div id="catalog-hits" role="listbox" aria-label="Suggested products">
                 {items.map((p, i) => (
                   <button
                     key={p.id}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={i === active}
                     id={"catalog-hit-" + i}
                     type="button"
@@ -177,12 +178,15 @@ export function CatalogSearch({
                 <button
                   type="submit"
                   role="option"
-                  aria-selected={active === -1}
+                  id={"catalog-hit-" + items.length}
+                  tabIndex={-1}
+                  aria-selected={active === items.length}
+                  onMouseDown={(e) => e.preventDefault()}
                 >
                   See all {total} {total === 1 ? "result" : "results"}{" "}
                   <ArrowRight size={18} />
                 </button>
-              </>
+              </div>
             )}
           </div>
         )}

@@ -106,8 +106,13 @@ export function Navbar() {
   }, [pathname]);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "k") {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        // Keep shortcuts inside the active modal, including portaled sheets.
+        if (document.querySelector(
+          'dialog[open], [role="dialog"][data-state="open"]:not(.workshop-search), [role="alertdialog"][data-state="open"]',
+        )) return;
         if (document.getElementById("catalog-query")) {
           document.getElementById("catalog-query")?.focus();
           return;
@@ -129,7 +134,7 @@ export function Navbar() {
   return (
     <>
       {!workshop && (
-        <div className="forge-announcement">
+        <div className="forge-announcement" role="region" aria-label="Store news">
           <span>
             <i className="forge-status-dot" /> BUILT BY GAMERS. FOR YOUR NEXT
             LEVEL.

@@ -280,12 +280,16 @@ export function ProductMedia({ product }: { product: Product }) {
           </DialogDescription>
         </DialogHeader>
         <div
-          key={active}
           className="forge-gallery-zoom-stage"
+          role="region"
           tabIndex={0}
-          aria-label="Enlarged product image; scroll to pan when zoomed"
+          aria-label="Enlarged product image, scroll to pan when zoomed"
         >
+          <span className="sr-only" role="status">
+            {view.name}, image {active + 1} of {views.length}
+          </span>
           <div
+            key={active}
             className="relative min-h-full overflow-hidden"
             style={{ width: `${scale * 100}%`, height: `${scale * 100}%` }}
           >

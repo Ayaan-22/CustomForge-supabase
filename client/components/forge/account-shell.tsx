@@ -197,7 +197,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           <Sticker />
         </section>
         <div className="layout">
-          <aside>
+          <aside aria-label="Account overview">
             <div className="identity row">
               <div className="avatar" aria-hidden="true">
                 <span className="display">{initials}</span>
