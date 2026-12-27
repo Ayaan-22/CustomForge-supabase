@@ -40,10 +40,7 @@
   justify-content: center;
   gap: 6px;
   text-align: inherit;
-  transition:
-    color 0.18s,
-    background 0.18s,
-    transform 0.18s;
+  transition: var(--forge-control-transition);
 }
 .forge-bag button:disabled {
   cursor: default;
@@ -120,28 +117,36 @@
   gap: 10px;
   line-height: 1.25;
 }
-.forge-bag .orange:hover {
-  background: #ff7e39;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .forge-bag .orange:not(:disabled, [aria-disabled="true"]):hover {
+    background: #ff7a31;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .forge-bag .orange:not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+    transform: translateY(-2px);
+  }
 }
 .forge-bag .orange svg {
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.forge-bag .orange:hover svg {
-  translate: 4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .forge-bag .orange:not(:disabled, [aria-disabled="true"]):hover svg {
+    translate: 4px;
+  }
 }
 .forge-bag .black {
   background: var(--ink);
   color: var(--bone);
 }
-.forge-bag .black:hover {
+.forge-bag .black:not(:disabled, [aria-disabled="true"]):hover {
   background: #36312e;
 }
 .forge-bag .outline {
   background: transparent;
   border: 1.5px solid var(--ink);
 }
-.forge-bag .outline:hover {
+.forge-bag .outline:not(:disabled, [aria-disabled="true"]):hover {
   background: #e9e0d4;
 }
 .forge-bag .artbox {
@@ -153,10 +158,12 @@
   position: relative;
 }
 .forge-bag .artbox img {
-  transition: scale 0.46s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: scale var(--forge-media-time) var(--forge-ease);
 }
-.forge-bag .artbox:hover img {
-  scale: 1.075;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .forge-bag .artbox:hover img {
+    scale: 1.075;
+  }
 }
 .forge-bag .meta {
   font-size: clamp(11px, 1.12vw, 14px);
@@ -268,7 +275,7 @@
   font-weight: 600;
   border-left: 3px solid var(--fire);
   margin-block: 10px;
-  animation: cfUp 0.23s;
+  animation: var(--forge-enter-fast);
 }
 .forge-bag .notice button {
   flex: none;
@@ -437,12 +444,6 @@
 .forge-bag .flash {
   animation: cfBounce 0.31s;
 }
-@keyframes cfUp {
-  from {
-    opacity: 0.25;
-    translate: 0 8px;
-  }
-}
 @keyframes cfBounce {
   50% {
     scale: 1.09;
@@ -494,7 +495,7 @@
   background: none;
   padding: 0;
 }
-.forge-bag :is(a, button):active:not(:disabled) {
+.forge-bag :is(a, button):active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 .forge-bag :is(.stepper, .cost, .subtotal, .bill) {

@@ -44,6 +44,13 @@ export function ProductMedia({ product }: { product: Product }) {
     setScale(1);
     setLarge(false);
   };
+  function setZoomOrigin(event: React.MouseEvent<HTMLButtonElement>) {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = (100 * (event.clientX - rect.left)) / rect.width;
+    const y = (100 * (event.clientY - rect.top)) / rect.height;
+    el.style.setProperty("--focus", x + "% " + y + "%");
+  }
   const step = (n: number) =>
     select((active + n + views.length) % views.length);
   const thumbs = views.map((v, i) => (
@@ -144,16 +151,13 @@ export function ProductMedia({ product }: { product: Product }) {
                 className={"lens" + (large ? " big" : "")}
                 aria-pressed={large}
                 aria-label={"Zoom " + product.name}
-                onClick={() => setLarge(!large)}
+                onClick={(e) => {
+                  if (e.detail === 0) e.currentTarget.style.removeProperty("--focus");
+                  else if (!large) setZoomOrigin(e);
+                  setLarge(!large);
+                }}
                 onPointerMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  e.currentTarget.style.setProperty(
-                    "--focus",
-                    (100 * (e.clientX - rect.left)) / rect.width +
-                      "% " +
-                      (100 * (e.clientY - rect.top)) / rect.height +
-                      "%",
-                  );
+                  if (large && e.pointerType !== "touch") setZoomOrigin(e);
                 }}
               >
                 <Image

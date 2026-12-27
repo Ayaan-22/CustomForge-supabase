@@ -26,7 +26,7 @@
   position: relative;
   align-self: stretch;
   min-width: 0;
-  animation: cfUp 0.36s;
+  animation: var(--forge-enter);
 }
 .builder-ui .workbench:after {
   content: "";
@@ -55,12 +55,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: scale 0.55s;
+  transition: scale var(--forge-media-time) var(--forge-ease);
   animation: cfFade 0.4s;
   z-index: -2;
 }
-.builder-ui .stage:hover .tower {
-  scale: 1.036;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .builder-ui .stage:hover .tower {
+    scale: 1.036;
+  }
 }
 .builder-ui .stage:before {
   content: "";
@@ -164,7 +166,7 @@
   font-weight: 760;
   opacity: 0;
   translate: 0 5px;
-  transition: 0.18s;
+  transition: opacity var(--forge-quick), translate var(--forge-quick);
 }
 .builder-ui .pin:is(:hover, :focus-visible, .lit) span {
   opacity: 1;
@@ -238,7 +240,7 @@
 .builder-ui .parts {
   min-width: 0;
   border-top: 2px solid var(--ink);
-  animation: cfUp 0.42s;
+  animation: var(--forge-enter);
 }
 .builder-ui .editline {
   min-height: clamp(67px, 7.35cqw, 105px);
@@ -308,10 +310,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: scale 0.35s;
+  transition: scale var(--forge-media-time) var(--forge-ease);
 }
-.builder-ui .partrow:hover img {
-  scale: 1.13;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .builder-ui .partrow:hover img {
+    scale: 1.13;
+  }
 }
 .builder-ui .partrow:is(:hover, .lit) {
   background: #f3e7d6;
@@ -338,11 +342,11 @@
   width: clamp(25px, 3.08cqw, 40px);
   height: clamp(25px, 3.08cqw, 40px);
   font-size: clamp(13px, 1.4cqw, 20px);
+  transition: var(--forge-control-transition);
 }
-.builder-ui .partrow:hover .swap {
+.builder-ui .partrow:is(:hover, :focus-within) .swap {
   background: var(--ink);
   color: var(--bone);
-  animation: cfUp 0.18s;
 }
 .builder-ui .partrow.blank .thumb {
   border: 1.4px dashed #b7a48f;
@@ -352,7 +356,7 @@
   background: var(--fire);
   color: var(--ink);
 }
-.builder-ui .partrow.blank:hover .swap {
+.builder-ui .partrow.blank:is(:hover, :focus-within) .swap {
   background: var(--ink);
   color: var(--bone);
 }
@@ -399,7 +403,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2cqw;
   margin-top: 2.2cqw;
-  animation: cfUp 0.27s;
+  animation: var(--forge-enter);
 }
 .builder-ui .preset {
   min-width: 0;
@@ -416,10 +420,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: scale 0.45s;
+  transition: scale var(--forge-media-time) var(--forge-ease);
 }
-.builder-ui .preset:hover img {
-  scale: 1.055;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .builder-ui .preset:hover img {
+    scale: 1.055;
+  }
 }
 .builder-ui .scene .caps {
   position: absolute;
@@ -886,7 +892,7 @@
   overflow-wrap: anywhere;
 }
 .builder-ui .partrow:not(.blank) .thumb {
-  animation: cfUp 0.28s;
+  animation: var(--forge-enter);
 }
 .builder-ui.bag-page {
   container: shop / inline-size;
@@ -1033,7 +1039,7 @@ body:has(.builder-ui.bag-page) .workshop-nav a[href="/pc-builder"] {
   display: none;
 }
 .builder-ui .drawbody {
-  animation: cfUp 0.22s;
+  animation: var(--forge-enter-fast);
 }
 .builder-ui .drawbody .stack a {
   min-height: 44px;

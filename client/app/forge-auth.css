@@ -69,7 +69,7 @@ body:has(.auth-ui) .workshop-header {
 }
 .auth-ui .story {
   padding: 3.7cqw 3.1cqw 2.05cqw;
-  animation: cfaUp 0.38s both;
+  animation: var(--forge-enter);
 }
 .auth-ui .poster {
   font-size: clamp(53px, 6.55cqw, 90px);
@@ -146,7 +146,7 @@ body:has(.auth-ui) .workshop-header {
 }
 .auth-ui .leaf {
   width: 100%;
-  animation: cfaUp 0.32s cubic-bezier(0.16, 0.7, 0.3, 1) both;
+  animation: var(--forge-enter);
 }
 .auth-ui .formside h1.display {
   font-size: clamp(48px, 6.05cqw, 82px);
@@ -327,16 +327,18 @@ body:has(.auth-ui) .workshop-header {
   text-align: left;
   letter-spacing: -0.032em;
 }
-.auth-ui .forge-auth-submit:hover {
+.auth-ui .forge-auth-submit:not(:disabled, [aria-disabled="true"]):hover {
   background: #ff7a31;
 }
 .auth-ui .forge-auth-submit svg {
   width: 1.18em;
   height: 1.18em;
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.auth-ui .forge-auth-submit:hover svg {
-  translate: 4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .auth-ui .forge-auth-submit:not(:disabled, [aria-disabled="true"]):hover svg {
+    translate: 4px;
+  }
 }
 .auth-ui .forge-auth-switch {
   padding-top: clamp(17px, 2.1cqw, 29px);
@@ -483,12 +485,6 @@ body:has(.auth-ui) .workshop-header {
 .auth-ui .register h1.display {
   margin-bottom: 0.51em;
 }
-@keyframes cfaUp {
-  from {
-    opacity: 0.3;
-    transform: translateY(7px);
-  }
-}
 @keyframes cfaPan {
   from {
     opacity: 0.5;
@@ -531,7 +527,7 @@ body:has(.auth-ui) .workshop-header {
   margin: 0;
 }
 .auth-ui .heading {
-  animation: cfaUp 0.32s ease-out;
+  animation: var(--forge-enter);
 }
 .auth-ui
   :is(.forge-auth-feedback-focus, .forge-auth-result-focus):focus-visible,
@@ -539,8 +535,8 @@ body:has(.auth-ui) .workshop-header {
   outline: 2px solid #ce4900;
   outline-offset: 3px;
 }
-.auth-ui button:active {
-  transform: translateY(2px);
+.auth-ui button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
 }
 .auth-ui .formside,
 .auth-ui .leaf {

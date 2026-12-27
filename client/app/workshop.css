@@ -79,15 +79,19 @@
   background: var(--orange);
   color: var(--ink);
   font-size: clamp(1.1rem, 2.1vw, 2rem);
-  transition:
-    background 0.2s,
-    transform 0.2s;
+  transition: var(--forge-control-transition);
 }
-.workshop-button:hover {
-  background: #ff853e;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .workshop-button:not(:disabled, [aria-disabled="true"]):hover {
+    background: #ff7a31;
+  }
 }
-.workshop-button:active {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-button:not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+    transform: translateY(-2px);
+  }
+}
+.workshop-button:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 .workshop-link svg,
@@ -98,8 +102,10 @@
   height: 1.15em;
   transition: transform 0.2s;
 }
-:is(.workshop-link, .workshop-button, .workshop-categories a):hover svg {
-  transform: translate(2px, -2px);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.workshop-link, .workshop-button, .workshop-categories a):hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 .workshop-link:hover,
 .setup-gallery button:hover {
@@ -208,14 +214,14 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   transform-origin: left;
   transition: transform 0.2s;
 }
-.workshop-nav :is(a, button):is(:hover, [data-state="open"])::after {
+.workshop-nav :is(a, button):is(:hover, :focus-visible, [data-state="open"])::after {
   transform: scaleX(1);
 }
 .workshop-header .forge-nav-actions {
   margin: 0;
   gap: 0;
 }
-.workshop-header .forge-nav-icon:hover {
+.workshop-header .forge-nav-icon:is(:hover, :focus-visible, [data-state="open"]) {
   background: #ffffff12;
 }
 .workshop-header .forge-nav-icon svg {
@@ -450,11 +456,13 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
 .workshop-categories img,
 .setup-gallery img {
   object-fit: cover;
-  transition: transform 0.55s cubic-bezier(0.2, 0.65, 0.3, 1);
+  transition: transform var(--forge-media-time) var(--forge-ease);
 }
-.workshop-categories a:hover img,
-.setup-gallery button:hover img {
-  transform: scale(1.055);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-categories a:hover img,
+  .setup-gallery button:hover img {
+    transform: scale(1.055);
+  }
 }
 .workshop-categories span {
   z-index: 1;
@@ -566,7 +574,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   box-shadow: none;
   border-radius: 0;
   min-width: 0;
-  animation: forge-reveal-enter 0.35s ease-out;
+  animation: var(--forge-enter);
 }
 .workshop .forge-product-card .forge-product-image {
   height: auto;
@@ -971,7 +979,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   flex-wrap: wrap;
   border-top: 1px solid #15110e40;
   padding-block: 14px;
-  animation: forge-reveal-enter 0.3s ease-out;
+  animation: var(--forge-enter);
 }
 #part-info p {
   font-size: 1rem;
@@ -993,8 +1001,10 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   z-index: -1;
   transition: transform 0.65s;
 }
-.workshop-deals:hover img {
-  transform: scale(1.025);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-deals:hover img {
+    transform: scale(1.025);
+  }
 }
 .workshop-deals .workshop-wrap {
   display: flex;
@@ -1111,7 +1121,7 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   font-style: italic;
   letter-spacing: -0.03em;
   font-size: clamp(1.1rem, 2vw, 2rem);
-  animation: forge-reveal-enter 0.3s ease-out;
+  animation: var(--forge-enter);
 }
 .workshop-review blockquote p {
   display: -webkit-box;
@@ -1456,14 +1466,6 @@ body:has(.workshop, .gear-catalog, .detail-page, .bag-page, .auth-ui, .account-u
   }
   .workshop .forge-card-media-note {
     max-width: 75px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .workshop-categories a:hover img,
-  .setup-gallery button:hover img,
-  .workshop-deals:hover img,
-  .workshop-button:hover {
-    transform: none;
   }
 }
 

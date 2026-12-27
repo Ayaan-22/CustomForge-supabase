@@ -23,6 +23,22 @@
   --radius: 0.6rem;
   --forge-violet: #a696ff;
   --forge-gutter: clamp(20px, 3vw, 40px);
+  --forge-quick: 160ms;
+  --forge-panel-time: 220ms;
+  --forge-drawer-time: 300ms;
+  --forge-media-time: 380ms;
+  --forge-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --forge-enter: forge-enter 280ms var(--forge-ease) backwards;
+  --forge-enter-fast: forge-enter var(--forge-panel-time) var(--forge-ease) backwards;
+  --forge-control-transition:
+    color var(--forge-quick), background-color var(--forge-quick),
+    border-color var(--forge-quick), transform var(--forge-quick) var(--forge-ease);
+}
+@keyframes forge-enter {
+  from {
+    opacity: 0.3;
+    translate: 0 7px;
+  }
 }
 html {
   scroll-behavior: smooth;
@@ -63,16 +79,12 @@ button:disabled {
   min-height: 44px;
   font-weight: 600;
   border-radius: 6px;
-  transition:
-    background 0.18s,
-    color 0.18s,
-    box-shadow 0.18s,
-    transform 0.18s;
+  transition: var(--forge-control-transition), box-shadow var(--forge-quick);
 }
-[data-slot="button"]:active:not(:disabled) {
+[data-slot="button"]:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
-[data-slot="button"][class*="bg-primary"]:hover {
+[data-slot="button"][class*="bg-primary"]:not(:disabled, [aria-disabled="true"]):hover {
   box-shadow: 0 0 24px #62f0dd24;
 }
 [data-slot="input"],
@@ -281,11 +293,12 @@ button:disabled {
   padding-inline: 8px;
   border-radius: 6px;
   font-size: 0.9375rem;
-  transition:
-    background 0.18s,
-    color 0.18s;
+  transition: var(--forge-control-transition);
 }
-.forge-nav-icon:hover {
+.forge-nav-icon:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+.forge-nav-icon:is(:hover, :focus-visible, [data-state="open"]) {
   color: var(--primary);
   background: #62f0dd0b;
 }
@@ -441,7 +454,7 @@ button:disabled {
 .forge-product-image img {
   object-fit: cover;
   transition:
-    transform 0.45s,
+    transform var(--forge-media-time) var(--forge-ease),
     opacity 0.3s;
 }
 .forge-product-card:hover .forge-product-image img {
@@ -1341,7 +1354,7 @@ button:disabled {
   animation: forge-float 4s ease-in-out infinite;
 }
 .forge-reveal-enter {
-  animation: forge-reveal-enter 450ms ease-out both;
+  animation: forge-reveal-enter var(--forge-media-time) var(--forge-ease) backwards;
 }
 /* Explicit section links settle immediately, without shifting an anchored heading. */
 .forge-reveal-enter:has(:target) {
@@ -1349,7 +1362,7 @@ button:disabled {
 }
 @keyframes forge-reveal-enter {
   from {
-    transform: translateY(18px);
+    transform: translateY(12px);
   }
   to {
     transform: none;
@@ -1593,7 +1606,7 @@ button:disabled {
   *::before,
   *::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
   .forge-reveal-enter {
     transform: none !important;

@@ -78,23 +78,25 @@
   text-align: left;
   letter-spacing: -0.032em;
 }
-.order-ui .primary:hover {
+.order-ui .primary:not(:disabled, [aria-disabled="true"]):hover {
   background: #ff7a31;
 }
 .order-ui .primary .ico,
 .order-ui .secondary .ico {
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.order-ui .primary:hover .ico,
-.order-ui .secondary:hover .ico {
-  translate: 4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .order-ui .primary:not(:disabled, [aria-disabled="true"]):hover .ico,
+  .order-ui .secondary:not(:disabled, [aria-disabled="true"]):hover .ico {
+    translate: 4px;
+  }
 }
 .order-ui .secondary {
   background: none;
   border: 1.4px solid var(--ink);
   font-size: 15px;
 }
-.order-ui .secondary:hover {
+.order-ui .secondary:not(:disabled, [aria-disabled="true"]):hover {
   background: var(--shade);
 }
 .order-ui .tip {
@@ -288,7 +290,7 @@
   background: var(--paper);
   border: 1px solid var(--rule);
   border-top: none;
-  animation: orderReveal 0.28s ease;
+  animation: var(--forge-enter);
 }
 .order-ui .events .row,
 .order-ui .tools {
@@ -375,10 +377,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: scale 0.35s;
+  transition: scale var(--forge-media-time) var(--forge-ease);
 }
-.order-ui .item:hover img {
-  scale: 1.065;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .order-ui .item:hover img {
+    scale: 1.065;
+  }
 }
 .order-ui .item strong,
 .order-ui .item b {
@@ -515,7 +519,7 @@
   margin: 0;
 }
 .order-ui .gutter {
-  animation: orderReveal 0.28s ease-out;
+  animation: var(--forge-enter);
 }
 @keyframes orderProgress {
   from {
@@ -534,7 +538,6 @@
   background: var(--bone);
   border-top: 6px solid var(--fire);
   padding: clamp(20px, 3.4cqw, 39px);
-  animation: orderReveal 0.23s ease;
   box-shadow: 0 12px 65px #0004;
 }
 .order-dialog .kicker {
@@ -918,8 +921,10 @@
   object-fit: contain;
   transition: rotate 0.4s cubic-bezier(0.25, 0.9, 0.2, 1.45);
 }
-.order-ui .package:hover {
-  rotate: 5deg;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .order-ui .package:hover {
+    rotate: 5deg;
+  }
 }
 .order-ui .note p {
   white-space: pre-wrap;
@@ -1022,12 +1027,6 @@
     transform: rotate(360deg);
   }
 }
-@keyframes orderReveal {
-  from {
-    opacity: 0.3;
-    transform: translateY(7px);
-  }
-}
 .order-dialog[data-slot] {
   max-height: 90dvh;
   overflow-y: auto;
@@ -1053,7 +1052,7 @@
   margin: 0;
   box-shadow: none;
 }
-.order-dialog .ctas .secondary:hover {
+.order-dialog .ctas .secondary:not(:disabled, [aria-disabled="true"]):hover {
   color: var(--ink);
 }
 .order-dialog .reviewline {

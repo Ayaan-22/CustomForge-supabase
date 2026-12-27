@@ -40,10 +40,7 @@
   justify-content: center;
   gap: 6px;
   text-align: inherit;
-  transition:
-    color 0.18s,
-    background 0.18s,
-    transform 0.18s;
+  transition: var(--forge-control-transition);
 }
 .workshop-detail button:disabled {
   cursor: default;
@@ -94,7 +91,7 @@
 .workshop-detail .crumb strong {
   color: var(--ink);
 }
-.workshop-detail button:active:not(:disabled) {
+.workshop-detail button:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 .workshop-detail .intro {
@@ -130,14 +127,16 @@
 }
 .workshop-detail .lens img {
   transition:
-    scale 0.4s ease,
-    transform 0.4s ease;
+    scale var(--forge-media-time) var(--forge-ease),
+    transform var(--forge-media-time) var(--forge-ease);
 }
 .workshop-detail .stage .lens {
   cursor: zoom-in;
 }
-.workshop-detail .stage .lens:hover img {
-  scale: 1.045;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-detail .stage .lens:not(.big):hover img {
+    scale: 1.045;
+  }
 }
 .workshop-detail .lens.big img {
   scale: 1.75;
@@ -205,8 +204,10 @@
 .workshop-detail .thumbs [data-photo][aria-pressed="true"] {
   border-color: var(--fire);
 }
-.workshop-detail .thumbs [data-photo]:hover img {
-  scale: 1.12;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-detail .thumbs [data-photo]:hover img {
+    scale: 1.12;
+  }
 }
 .workshop-detail .direction {
   width: 9%;
@@ -363,11 +364,17 @@
   background: var(--ink);
   color: var(--bone);
 }
-.workshop-detail .orange:hover {
-  background: #ff7e39;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .workshop-detail .orange:not(:disabled, [aria-disabled="true"]):hover {
+    background: #ff7a31;
+  }
 }
-.workshop-detail .black:hover {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workshop-detail .orange:not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+    transform: translateY(-2px);
+  }
+}
+.workshop-detail .black:not(:disabled, [aria-disabled="true"]):hover {
   color: var(--fire);
 }
 .workshop-detail .buy .orange {
@@ -976,10 +983,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  transition:
-    color 0.2s,
-    transform 0.2s,
-    background 0.2s;
+  transition: var(--forge-control-transition);
 }
 .workshop-detail :is(.crumb, .tools, .links, .perks) :is(a, button):hover,
 .workshop-detail .under:hover {

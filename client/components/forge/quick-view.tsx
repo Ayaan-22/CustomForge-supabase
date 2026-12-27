@@ -2,7 +2,7 @@
 import { Eye, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { ProductImage as Image } from "@/components/forge/product-image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import {
   Dialog,
@@ -25,6 +25,8 @@ export function QuickView({
   updating = false,
 }: React.PropsWithChildren<{ product: Product; catalog?: boolean; updating?: boolean }>) {
   const [open, setOpen] = useState(false);
+  const handoff = useRef(false);
+  const dialog = useRef<HTMLDivElement>(null);
   const { addToCart, isPending, items, isLoading } = useCart();
   const sold = !availableUnits(product, []);
   const full = !sold && !availableUnits(product, items);
@@ -40,7 +42,16 @@ export function QuickView({
           {!catalog && "Quick view"}
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
+      <DialogContent
+        ref={dialog}
+        className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          if (!handoff.current) return;
+          event.preventDefault();
+          handoff.current = false;
+          announceCartAddition(full ? undefined : product.name);
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{product.name}</DialogTitle>
           <DialogDescription>
@@ -71,8 +82,10 @@ export function QuickView({
               onClick={async () => {
                 try {
                   if (!full) await addToCart(product);
+                  // A dismissed quick view must not reopen a drawer after a slow add.
+                  if (dialog.current?.dataset.state !== "open") return;
+                  handoff.current = true;
                   setOpen(false);
-                  setTimeout(announceCartAddition, 100);
                 } catch {
                   /* Cart hook displays the error. */
                 }

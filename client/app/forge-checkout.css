@@ -65,8 +65,10 @@
   transform: rotate(-4deg);
   transition: transform 0.2s;
 }
-.checkout-ui .co-user:hover .pixel {
-  transform: rotate(3deg);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .checkout-ui .co-user:hover .pixel {
+    transform: rotate(3deg);
+  }
 }
 .checkout-ui .co-grid strong:not(.subtotal strong) {
   font-weight: 780;
@@ -133,8 +135,10 @@
   margin: 0 2vw 0 0;
   transition: translate 0.3s ease;
 }
-.checkout-ui .co-destination:hover .package-art {
-  translate: 4px -4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .checkout-ui .co-destination:hover .package-art {
+    translate: 4px -4px;
+  }
 }
 .checkout-ui .co-shipping {
   margin-top: 1.6vw;
@@ -160,11 +164,13 @@
 .checkout-ui .co-pay > .ico {
   margin-left: auto;
   width: 19px;
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.checkout-ui .co-pay:hover > .ico {
-  translate: 4px;
-  color: #b53f00;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .checkout-ui .co-pay:hover > .ico {
+    translate: 4px;
+    color: #b53f00;
+  }
 }
 .checkout-ui .plastic {
   width: clamp(74px, 8.8vw, 117px);
@@ -313,10 +319,12 @@
   overflow: hidden;
 }
 .checkout-ui .co-product img {
-  transition: scale 0.35s;
+  transition: scale var(--forge-media-time) var(--forge-ease);
 }
-.checkout-ui .co-product .pic:hover img {
-  scale: 1.08;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .checkout-ui .co-product .pic:hover img {
+    scale: 1.08;
+  }
 }
 .checkout-ui .co-product .pname {
   font-size: clamp(13px, 1.43vw, 18px);
@@ -512,7 +520,7 @@
   padding: 18px 0 5px;
 }
 .checkout-ui .co-done {
-  animation: cfUp 0.35s both;
+  animation: var(--forge-enter);
 }
 .checkout-ui .co-done .delivery {
   border-top: 2px solid var(--ink);
@@ -552,7 +560,7 @@
 }
 .checkout-ui .order-details,
 .checkout-ui .co-bill {
-  animation: cfUp 0.34s;
+  animation: var(--forge-enter);
 }
 .checkout-ui .progressing {
   padding: 45px 0;
@@ -769,7 +777,7 @@
   display: none;
 }
 .checkout-sheet .drawbody {
-  animation: cfUp 0.22s;
+  animation: var(--forge-enter-fast);
 }
 .checkout-page .co-done .co-location p {
   margin-top: 0;

@@ -126,14 +126,16 @@
 .state-primary svg {
   width: 1.33em;
   height: 1.33em;
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.state-actions .state-primary:hover,
-.state-primary:hover {
+.state-actions .state-primary:not(:disabled, [aria-disabled="true"]):hover,
+.state-primary:not(:disabled, [aria-disabled="true"]):hover {
   background: #ff7a31;
 }
-.state-primary:hover svg {
-  translate: 4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .state-primary:not(:disabled, [aria-disabled="true"]):hover svg {
+    translate: 4px;
+  }
 }
 .forge-state :focus-visible,
 .forge-pending :focus-visible {
@@ -454,20 +456,10 @@ html:has(.forge-launch[open]) {
 }
 @keyframes cf11fade {
   from {
-    opacity: 0;
+    opacity: 0.55;
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes cf11rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
   }
 }
 @keyframes cf11scan {
@@ -758,37 +750,41 @@ body:has(.forge-compare-dock) .forge-connection {
 .gear-catalog .items > .forge-state .state-title {
   font-family: var(--bag-display), Impact, sans-serif;
 }
+/* Keep the library's distinct enter/exit names so closing panels stay mounted
+   through their last frame. Sheet direction still comes from its side prop. */
+:is([data-slot="sheet-content"], [data-slot="sheet-overlay"])[data-state="open"] {
+  animation-duration: var(--forge-drawer-time);
+  animation-timing-function: var(--forge-ease);
+}
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"],
+    [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])[data-state="open"] {
+  animation-duration: var(--forge-panel-time);
+  animation-timing-function: var(--forge-ease);
+}
+:is([data-slot="sheet-content"], [data-slot="sheet-overlay"],
+    [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
+    [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])[data-state="closed"] {
+  animation-duration: var(--forge-quick);
+  animation-timing-function: ease-in;
+}
+.forge-compare-dock,
 .forge-route-entry {
-  animation: cf11fade 0.3s ease backwards;
+  animation: cf11fade var(--forge-panel-time) var(--forge-ease) backwards;
 }
 .forge-route-entry .pending-summary,
 .forge-resolved,
-.gear-catalog .items.grid > .product,
+.gear-catalog .items > .product,
 .forge-bag .minirow,
 .forge-bag .line {
-  animation: cf11rise 0.4s cubic-bezier(0.18, 0.85, 0.3, 1) backwards;
+  animation: var(--forge-enter);
 }
-.gear-catalog .items.grid > .product:nth-child(2),
+.gear-catalog .items > .product:nth-child(2),
 .forge-bag .minirow:nth-child(2) {
-  animation-delay: 50ms;
+  animation-delay: 32ms;
 }
-.gear-catalog .items.grid > .product:nth-child(3),
-.forge-bag .minirow:nth-child(3) {
-  animation-delay: 100ms;
-}
-.forge-bag.bag-sheet[data-state="open"] {
-  animation: forge-drawer 0.32s cubic-bezier(0.19, 1, 0.22, 1);
-}
-.forge-bag.bag-sheet[data-state="closed"] {
-  animation: forge-drawer 0.22s reverse both;
-}
-@keyframes forge-drawer {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+.gear-catalog .items > .product:nth-child(n + 3),
+.forge-bag .minirow:nth-child(n + 3) {
+  animation-delay: 64ms;
 }
 @container states (max-width:690px) {
   .pending-columns,
@@ -823,6 +819,7 @@ body:has(.forge-compare-dock) .forge-connection {
 
 .forge-flight {
   position: fixed;
+  transform-origin: top left;
   z-index: 29;
   max-width: none;
   object-fit: cover;

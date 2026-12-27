@@ -1,6 +1,6 @@
 .account-ui .forge-security-flow {
   max-width: 630px;
-  animation: accountUp 0.25s ease-out;
+  animation: var(--forge-enter);
 }
 .account-ui .forge-security-flow h3 {
   font-size: clamp(21px, 2.6cqw, 32px);

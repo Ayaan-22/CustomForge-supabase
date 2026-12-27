@@ -132,14 +132,16 @@
   text-align: left;
   letter-spacing: -0.032em;
 }
-.account-ui .primary:hover {
+.account-ui .primary:not(:disabled, [aria-disabled="true"]):hover {
   background: #ff7a31;
 }
 .account-ui .primary .ico {
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.account-ui .primary:hover .ico {
-  translate: 4px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-ui .primary:not(:disabled, [aria-disabled="true"]):hover .ico {
+    translate: 4px;
+  }
 }
 .account-ui .tip {
   background: #f1e8da;
@@ -213,12 +215,6 @@
   height: 13px;
   stroke-width: 2.6;
 }
-@keyframes accountUp {
-  from {
-    opacity: 0.3;
-    transform: translateY(7px);
-  }
-}
 .account-ui {
   --paper: #fffdf8;
   --good: #21613a;
@@ -290,9 +286,13 @@
   filter: drop-shadow(2px 5px 0 #0d0c0b9e);
   animation: accountSticker 0.45s 0.18s both;
 }
-.account-ui .sticker:hover {
-  rotate: -8deg;
-  transition: rotate 0.2s;
+.account-ui .sticker {
+  transition: rotate var(--forge-panel-time);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-ui .sticker:hover {
+    rotate: -8deg;
+  }
 }
 .account-ui .layout {
   display: grid;
@@ -375,7 +375,7 @@
 }
 .account-ui .room {
   min-width: 0;
-  animation: accountUp 0.3s ease-out;
+  animation: var(--forge-enter);
 }
 .account-ui .sectiontitle {
   margin-bottom: 1.7cqw;
@@ -394,10 +394,12 @@
 .account-ui .link .ico {
   width: 1.12em;
   height: 1.12em;
-  transition: translate 0.2s;
+  transition: translate var(--forge-quick) var(--forge-ease);
 }
-.account-ui .link:hover .ico {
-  translate: 3px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-ui .link:hover .ico {
+    translate: 3px;
+  }
 }
 .account-ui .sectiontitle + .intro {
   margin: -0.55cqw 0 2cqw;
@@ -579,7 +581,7 @@
 .account-ui button:not(:disabled) {
   cursor: pointer;
 }
-.account-ui button:active {
+.account-ui button:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 .account-ui .gear {
@@ -867,10 +869,12 @@ body:has(.account-ui) .forge-auth-modal .forge-auth-field-error {
 }
 .account-ui .itempic img {
   aspect-ratio: 1;
-  transition: transform 0.38s;
+  transition: transform var(--forge-media-time) var(--forge-ease);
 }
-.account-ui .itempic:hover img {
-  transform: scale(1.055);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-ui .itempic:hover img {
+    transform: scale(1.055);
+  }
 }
 .account-ui .gear .favorite {
   position: absolute;

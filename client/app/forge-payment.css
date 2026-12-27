@@ -35,8 +35,10 @@
   transition: transform 0.36s;
   transform-origin: center;
 }
-.payment-ui .payhero .package:hover .carton {
-  transform: translateY(-4px) rotate(6deg);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .payment-ui .payhero .package:hover .carton {
+    transform: translateY(-4px) rotate(6deg);
+  }
 }
 .payment-ui .shine {
   animation: forgeGlint 2.6s ease-in-out infinite;
@@ -213,14 +215,16 @@
 .payment-ui .paygo .row {
   gap: 9px;
 }
-.payment-ui .paygo:hover .row:last-child .ico {
-  translate: 3px -3px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .payment-ui .paygo:not(:disabled, [aria-disabled="true"]):hover .row:last-child .ico {
+    translate: 3px -3px;
+  }
+  .payment-ui .paygo:not(:disabled, [aria-disabled="true"]):hover .row:first-child .ico {
+    translate: none;
+  }
 }
-.payment-ui .paygo:hover .row:first-child .ico {
-  translate: none;
-}
-.payment-ui .paygo:active {
-  transform: translateY(2px);
+.payment-ui .paygo:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
 }
 .payment-ui .paygo strong {
   font-weight: 800;
@@ -365,7 +369,7 @@
 .payment-ui .payment-result,
 .payment-ui .help details[open] p,
 .payment-ui .payment-items {
-  animation: orderReveal 0.35s ease both;
+  animation: var(--forge-enter);
 }
 .payment-ui .pulse {
   animation: forgeTurn 1s linear infinite;
