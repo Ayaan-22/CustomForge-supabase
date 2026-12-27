@@ -9,11 +9,11 @@ import {
 } from "@/services/review-service";
 import { requireSuccess } from "@/lib/query-result";
 
-export function useProductReviews(productId: string, query?: ReviewsQuery) {
+export function useProductReviews(productId: string, query?: ReviewsQuery, enabled = true) {
   return useQuery({
     queryKey: ["reviews", productId, query],
     queryFn: () => ReviewService.getProductReviews(productId, query).then(requireSuccess),
-    enabled: !!productId,
+    enabled: enabled && !!productId,
     staleTime: 2 * 60 * 1000, // 2 minutes
   });
 }

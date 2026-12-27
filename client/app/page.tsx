@@ -195,7 +195,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="workshop-categories">
-            {categories.map(([name, category, image]) => (
+            {categories.map(([name, category, image], index) => (
               <Link
                 key={category}
                 href={`/products?category=${encodeURIComponent(category)}`}
@@ -205,7 +205,9 @@ export default function HomePage() {
                   src={`/workshop/${image}.webp`}
                   alt=""
                   fill
-                  sizes="(max-width: 700px) 50vw, 42vw"
+                  sizes={index === 0 || index === 4
+                    ? "(max-width: 700px) 46vw, (max-width: 1680px) 40vw, 670px"
+                    : "(max-width: 700px) 46vw, (max-width: 1680px) 26vw, 438px"}
                 />
                 <span>
                   {name} <ArrowUpRight />

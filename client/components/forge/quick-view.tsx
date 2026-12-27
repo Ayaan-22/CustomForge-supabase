@@ -13,8 +13,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { availableUnits } from "@/lib/product-detail";
-import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/format";
 import { announceCartAddition } from "./mini-cart";
 
@@ -23,14 +21,22 @@ export function QuickView({
   children,
   catalog = false,
   updating = false,
-}: React.PropsWithChildren<{ product: Product; catalog?: boolean; updating?: boolean }>) {
+  sold,
+  full,
+  pending,
+  onAdd,
+}: React.PropsWithChildren<{
+  product: Product;
+  catalog?: boolean;
+  updating?: boolean;
+  sold: boolean;
+  full: boolean;
+  pending: boolean;
+  onAdd: () => Promise<unknown>;
+}>) {
   const [open, setOpen] = useState(false);
   const handoff = useRef(false);
   const dialog = useRef<HTMLDivElement>(null);
-  const { addToCart, isPending, items, isLoading } = useCart();
-  const sold = !availableUnits(product, []);
-  const full = !sold && !availableUnits(product, items);
-  const pending = isPending(product.id);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -78,10 +84,10 @@ export function QuickView({
             {children}
             <span className="text-xs text-primary">{product.availability}</span>
             <Button
-              disabled={updating || pending || isLoading || sold}
+              disabled={updating || pending || sold}
               onClick={async () => {
                 try {
-                  if (!full) await addToCart(product);
+                  if (!full) await onAdd();
                   // A dismissed quick view must not reopen a drawer after a slow add.
                   if (dialog.current?.dataset.state !== "open") return;
                   handoff.current = true;

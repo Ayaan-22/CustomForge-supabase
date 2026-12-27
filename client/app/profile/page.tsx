@@ -123,6 +123,7 @@ function Wishlist() {
                       src={p.images[0] || "/gaming-component.jpg"}
                       width={392}
                       height={392}
+                      sizes="(max-width: 800px) 46vw, 23vw"
                       alt={p.name}
                     />
                   </Link>

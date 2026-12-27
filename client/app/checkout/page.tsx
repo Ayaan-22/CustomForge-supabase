@@ -590,7 +590,7 @@ function Checkout({ login }: { login: string }) {
             />
             <div className="co-length">{note.length} / 180</div>
           </details>
-          <Link href="/cart" className="back">
+          <Link href="/cart" className="back" prefetch={false}>
             <ArrowLeft className="ico" />
             Back to bag
           </Link>
@@ -711,7 +711,7 @@ function Checkout({ login }: { login: string }) {
               <small>{user.email}</small>
             </div>
             <div className="stack">
-              <Link className="outline" href="/profile">
+              <Link className="outline" href="/profile" prefetch={false}>
                 Edit profile
               </Link>
               <button className="orange" onClick={close}>

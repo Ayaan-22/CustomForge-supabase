@@ -260,9 +260,4 @@ export type Order = z.infer<typeof OrderSchema>;
 // Wishlist Schema
 // ========================
 
-export const WishlistItemSchema = z.object({
-  id: z.string().uuid(),
-  productId: z.string().uuid(),
-});
-
-export type WishlistItem = z.infer<typeof WishlistItemSchema>;
+export { WishlistItemSchema, type WishlistItem } from "./wishlist-schema";

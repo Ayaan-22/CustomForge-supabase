@@ -195,7 +195,7 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
       {busy && <PendingBar />}
       <section className="hero night gutter">
         <div className="crumbs row">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight size={13} />
           {dealsOnly ? "Deals" : pathname === "/search" ? "Search" : "Shop all"}
         </div>
@@ -381,7 +381,15 @@ export function Catalog({ dealsOnly = false }: { dealsOnly?: boolean }) {
                 <ProductPlaceholder />
               ) : items.length ? (
                 items.map((product) => (
-                  <ProductCard catalog updating={updating} product={product} key={product.id} />
+                  <ProductCard
+                    catalog
+                    key={product.id}
+                    product={product}
+                    updating={updating}
+                    sizes={view === "list"
+                      ? "(max-width: 720px) 31vw, 22vw"
+                      : "(max-width: 720px) 46vw, (max-width: 880px) 35vw, 23vw"}
+                  />
                 ))
               ) : (
                 <div className="empty">

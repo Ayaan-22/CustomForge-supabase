@@ -177,9 +177,9 @@ export default function CartPage() {
     <div className="forge-bag bag-page">
       <div className="gutter">
         <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight className="ico" />
-          <Link href="/products">Shop all</Link>
+          <Link href="/products" prefetch={false}>Shop all</Link>
           <ChevronRight className="ico" />
           <strong>Shopping bag</strong>
         </nav>
@@ -236,7 +236,7 @@ export default function CartPage() {
                 <BagItem key={line.id} line={line} bag={bag} />
               ))}
               <div className="row split afterlist">
-                <Link href="/products" className="back">
+                <Link href="/products" className="back" prefetch={false}>
                   <ArrowLeft className="ico" />
                   Continue shopping
                 </Link>
@@ -257,7 +257,7 @@ export default function CartPage() {
         <div className="gutter">
           <h2 className="display">Will it all fit?</h2>
           <p>Check the parts in your build before you head to checkout.</p>
-          <Link className="orange" href="/pc-builder">
+          <Link className="orange" href="/pc-builder" prefetch={false}>
             Open PC builder <ArrowUpRight className="ico" />
           </Link>
         </div>

@@ -196,7 +196,7 @@ export function Navbar() {
                       className="justify-start"
                       onClick={() => setMobile(false)}
                     >
-                      <Link href="/#community">Community</Link>
+                      <Link href="/#community" prefetch={false}>Community</Link>
                     </Button>
                   </>
                 )}
@@ -249,7 +249,7 @@ export function Navbar() {
               <Link href="/deals" prefetch={false}>
                 Deals
               </Link>
-              <Link href="/#community">Community</Link>
+              <Link href="/#community" prefetch={false}>Community</Link>
             </nav>
           ) : (
             <div className="forge-desktop-search">
@@ -330,7 +330,7 @@ export function Navbar() {
                   <>
                     {accountLinks.map(({ href, label, icon: Icon }) => (
                       <DropdownMenuItem asChild key={href}>
-                        <Link href={href}>
+                        <Link href={href} prefetch={false}>
                           <Icon aria-hidden="true" />
                           {label}
                         </Link>

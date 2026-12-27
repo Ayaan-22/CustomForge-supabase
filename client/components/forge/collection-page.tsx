@@ -155,7 +155,7 @@ function Picker() {
           )}
         </>
       )}
-      <Link href="/products" className="under wide">
+      <Link href="/products" className="under wide" prefetch={false}>
         Browse all products <ArrowRight size={16} />
       </Link>
     </>
@@ -299,7 +299,7 @@ export function CollectionPage({
       <div className="forge-bag collection-ui collection-page">
         <div className="gutter">
           <nav className="crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+            <Link href="/" prefetch={false}>Home</Link>
             <ChevronRight className="ico" />
             <strong>{title}</strong>
           </nav>

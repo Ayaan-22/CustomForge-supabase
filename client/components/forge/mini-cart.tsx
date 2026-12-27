@@ -19,9 +19,15 @@ import {
   BagStatus,
   CheckoutAction,
 } from "./bag-items";
-import { BagSuggestions } from "./bag-suggestions";
+import dynamic from "next/dynamic";
 import "@/app/forge-bag.css";
 export { announceCartAddition } from "./bag-items";
+
+// Recommendations and their compatibility rules are only needed in an open bag.
+const BagSuggestions = dynamic(
+  () => import("./bag-suggestions").then((mod) => mod.BagSuggestions),
+  { ssr: false },
+);
 
 export function MiniCart() {
   const [open, setOpen] = useState(false);

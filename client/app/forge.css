@@ -234,6 +234,7 @@ button:disabled {
 }
 .forge-desktop-search {
   flex: 1;
+  min-width: 0;
   max-width: 430px;
   margin-left: auto;
 }

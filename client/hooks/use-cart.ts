@@ -1,4 +1,5 @@
 "use client";
+import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient, useMutationState } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import { useCartStore, type CartStoreItem } from '@/lib/cart-store';
@@ -79,8 +80,17 @@ export function useCart({ inlineErrors = false } = {}) {
       }
     },
   });
-  const items: CartStoreItem[] = isAuthenticated ? (query.data?.data?.cart.items ?? [])
-    .filter(i => !!i.product).map(i => ({id: i.product.id, product: productDto(i.product), quantity: i.quantity})) : guest.items;
+  const savedItems = query.data?.data?.cart.items;
+  const items = useMemo<CartStoreItem[]>(() => {
+    if (!isAuthenticated) return guest.items;
+    return (savedItems ?? [])
+      .filter((item) => !!item.product)
+      .map((item) => ({
+        id: item.product.id,
+        product: productDto(item.product),
+        quantity: item.quantity,
+      }));
+  }, [isAuthenticated, savedItems, guest.items]);
   const subtotal = isAuthenticated ? Number(query.data?.data?.totals.subtotal ?? 0)
     : items.reduce((sum, i) => sum + Number(i.product.finalPrice ?? i.product.originalPrice) * i.quantity, 0);
   const addToCart = (product: Product, quantity = 1, inlineError = false) =>

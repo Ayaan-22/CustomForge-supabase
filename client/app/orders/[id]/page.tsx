@@ -255,9 +255,9 @@ export default function OrderDetailsPage() {
         {!invoice && (
           <div className="order-body">
             <nav className="crumb row" aria-label="Breadcrumb">
-              <Link href="/">Home</Link>
+              <Link href="/" prefetch={false}>Home</Link>
               <ChevronRight className="ico" />
-              <Link href="/profile">My account</Link>
+              <Link href="/profile" prefetch={false}>My account</Link>
               <ChevronRight className="ico" />
               <Link href="/orders" prefetch={false}>
                 Orders

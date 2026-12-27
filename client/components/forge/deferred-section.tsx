@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 
 /** Mount shopping widgets just before they enter view, keeping hero startup light. */
 export function DeferredSection({
@@ -12,26 +12,7 @@ export function DeferredSection({
   fallback: React.ReactNode;
   className?: string;
 }) {
-  const target = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (!target.current) return;
-    if (!("IntersectionObserver" in window)) {
-      setReady(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setReady(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-    observer.observe(target.current);
-    return () => observer.disconnect();
-  }, []);
+  const { target, ready } = useNearViewport<HTMLDivElement>();
   return (
     <div
       ref={target}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
@@ -20,27 +21,8 @@ import {
 import type { Product } from "@/lib/types";
 
 export function ProductComplements({ product }: { product: Product }) {
-  const section = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
   const supported = !!getProductProfile(product);
-  useEffect(() => {
-    if (!supported) return;
-    if (!("IntersectionObserver" in window)) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "250px" },
-    );
-    if (section.current) observer.observe(section.current);
-    return () => observer.disconnect();
-  }, [supported]);
+  const { target: section, ready: visible } = useNearViewport<HTMLElement>("250px", supported);
 
   const query = useQuery({
     queryKey: ["products", product.id, "complements"],

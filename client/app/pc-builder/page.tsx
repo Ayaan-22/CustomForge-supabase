@@ -214,7 +214,7 @@ export default function PCBuilderPage() {
           : "Add build to bag";
   const action =
     bag.done && !issues ? (
-      <Link href="/cart" className="orange">
+      <Link href="/cart" className="orange" prefetch={false}>
         {label}
         <ShoppingBag className="ico" />
       </Link>
@@ -260,7 +260,7 @@ export default function PCBuilderPage() {
     <div className="forge-bag bag-page builder-ui">
       <div className="gutter">
         <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight className="ico" />
           <strong>PC Builder</strong>
         </nav>
@@ -825,7 +825,7 @@ export default function PCBuilderPage() {
                     </button>
                   )}
                   {!!bag.added.length && !bag.adding && (
-                    <Link className="outline" href="/cart">
+                    <Link className="outline" href="/cart" prefetch={false}>
                       View bag
                     </Link>
                   )}

@@ -28,12 +28,14 @@ export function ProductCard({
   compact = false,
   catalog = false,
   updating = false,
+  sizes,
 }: {
   product: Product;
   className?: string;
   compact?: boolean;
   catalog?: boolean;
   updating?: boolean;
+  sizes?: string;
 }) {
   const { addToCart, isPending, items, isLoading } = useCart();
   const [added, setAdded] = useState(false);
@@ -73,8 +75,9 @@ export function ProductCard({
     (imageHovered || imageFocused);
   // Use the same responsive source for both views. Alternates are mounted only
   // after deliberate pointer/focus intent, keeping untouched grids lightweight.
-  const imageSizes =
-    "(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 45vw, (max-width: 1279px) 33vw, 330px";
+  const imageSizes = sizes ?? (compact
+    ? "(max-width: 1040px) 46vw, (max-width: 1680px) 30vw, 510px"
+    : "(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 45vw, (max-width: 1279px) 33vw, 330px");
   const addButton = (
     <Button
       className={catalog ? "orange purchase" : "forge-add"}
@@ -146,6 +149,7 @@ export function ProductCard({
       >
         <Link
           href={href}
+          prefetch={imageHovered || imageFocused ? null : false}
           className={
             catalog ? "open" : "forge-card-image-link absolute inset-0"
           }
@@ -174,7 +178,15 @@ export function ProductCard({
             />
           )}
         </Link>
-        <QuickView catalog={catalog} product={product} updating={updating}>
+        <QuickView
+          catalog={catalog}
+          product={product}
+          sold={unavailable}
+          full={full}
+          pending={pending}
+          updating={updating || isLoading}
+          onAdd={() => addToCart(product)}
+        >
           {(catalog || compact) && specifications}
         </QuickView>
         {catalog && (
@@ -206,7 +218,7 @@ export function ProductCard({
             )}
           </div>
           <h3>
-            <Link href={href}>{product.name}</Link>
+            <Link href={href} prefetch={false}>{product.name}</Link>
           </h3>
           <p className="specs">
             {highlights.map((h) => h.value).join(" · ") || product.category}
@@ -240,7 +252,7 @@ export function ProductCard({
                 <span>{product.category}</span>
               </div>
             )}
-            <Link href={href} className="forge-card-title line-clamp-2">
+            <Link href={href} prefetch={false} className="forge-card-title line-clamp-2">
               {product.name}
             </Link>
             {!compact && specifications}

@@ -199,7 +199,7 @@ export function AuthShell({
     <div className="forge-bag auth-ui" data-auth-variant={variant}>
       <div className="gutter">
         <nav className="crumb row" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight className="ico" />
           <strong>{pages[variant]}</strong>
         </nav>

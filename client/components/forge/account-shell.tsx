@@ -160,9 +160,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
     <div className="account-ui forge-bag">
       <div className="gutter">
         <nav className="crumb row" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight className="ico" />
-          <Link href="/profile">My account</Link>
+          <Link href="/profile" prefetch={false}>My account</Link>
           {active !== routes[0] && (
             <>
               <ChevronRight className="ico" />

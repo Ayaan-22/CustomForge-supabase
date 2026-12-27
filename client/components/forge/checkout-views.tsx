@@ -24,9 +24,9 @@ export function CheckoutFrame({
     <div className="forge-bag checkout-ui bag-page checkout-page">
       <div className="gutter">
         <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
+          <Link href="/" prefetch={false}>Home</Link>
           <ChevronRight className="ico" />
-          <Link href="/cart">Shopping bag</Link>
+          <Link href="/cart" prefetch={false}>Shopping bag</Link>
           <ChevronRight className="ico" />
           <strong>{done ? "Confirmation" : "Checkout"}</strong>
         </nav>
@@ -45,7 +45,7 @@ export function CheckoutFrame({
             </h1>
           </div>
           <nav className="steps row" aria-label="Checkout progress">
-            <Link href="/cart" className="passed">
+            <Link href="/cart" className="passed" prefetch={false}>
               <b>
                 <Check className="ico" />
               </b>
@@ -117,7 +117,7 @@ export function CheckoutRecovery({
               {pending ? "Checking order…" : "Retry original checkout"}
             </button>
           )}
-          <Link className="outline" href="/orders">
+          <Link className="outline" href="/orders" prefetch={false}>
             View orders
           </Link>
         </div>
@@ -216,7 +216,7 @@ export function CheckoutReceipt({
         <div className="row split co-edit">
           <span>{itemCount(lines)}</span>
           {action && (
-            <Link href="/cart" className="under">
+            <Link href="/cart" className="under" prefetch={false}>
               Edit bag
             </Link>
           )}
@@ -226,7 +226,7 @@ export function CheckoutReceipt({
             const href = "/products/" + encodeURIComponent(l.id);
             return (
               <div className="co-product" key={l.id}>
-                <Link href={href} className="pic" aria-label={"View " + l.name}>
+                <Link href={href} className="pic" aria-label={"View " + l.name} prefetch={false}>
                   <ProductImage
                     fill
                     sizes="74px"
@@ -235,7 +235,7 @@ export function CheckoutReceipt({
                   />
                 </Link>
                 <div>
-                  <Link className="pname" href={href}>
+                  <Link className="pname" href={href} prefetch={false}>
                     {l.name}
                   </Link>
                   <small>
@@ -337,7 +337,7 @@ export function CheckoutConfirmation({ order }: { order: Order }) {
             <Link className="orange" href={"/orders/" + order.id}>
               Order details <ArrowRight className="ico" />
             </Link>
-            <Link href="/products" className="outline">
+            <Link href="/products" className="outline" prefetch={false}>
               Keep shopping
             </Link>
           </div>

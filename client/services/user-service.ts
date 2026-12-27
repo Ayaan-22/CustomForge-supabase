@@ -1,5 +1,4 @@
 import { apiFetch, type ApiResponse } from "@/lib/apiClient";
-import { WishlistItemSchema } from "@/lib/schema";
 import type {
   Order,
   User,
@@ -49,9 +48,14 @@ export const UserService = {
   },
 
   async wishlist(): Promise<ApiResponse<WishlistItem[]>> {
-    const response = await apiFetch<unknown>("/users/wishlist", { method: "GET" });
+    // Session restoration uses this service on every page. Only load the
+    // wishlist validator when needed, in parallel with the request.
+    const [response, { WishlistSchema }] = await Promise.all([
+      apiFetch<unknown>("/users/wishlist", { method: "GET" }),
+      import("@/lib/wishlist-schema"),
+    ]);
     if (response.error) return { ...response, data: null };
-    const parsed = WishlistItemSchema.array().safeParse(response.data);
+    const parsed = WishlistSchema.safeParse(response.data);
     if (!parsed.success) return {
       data: null, status: 502,
       error: { status: 502, message: "Unable to load your saved items. Please try again." },

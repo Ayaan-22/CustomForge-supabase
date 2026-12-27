@@ -12,7 +12,13 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "./ui/dialog";
-import { MyProductReview } from "./my-product-review";
+import dynamic from "next/dynamic";
+import { useNearViewport } from "@/hooks/use-near-viewport";
+
+const MyProductReview = dynamic(
+  () => import("./my-product-review").then((mod) => mod.MyProductReview),
+  { loading: () => <p role="status">Loading review form…</p> },
+);
 
 export function Stars({ value }: { value: number }) {
   return (
@@ -39,11 +45,12 @@ export function ReviewList({ product }: { product: Product }) {
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<ReviewsQuery["sort"]>("recent");
   const start = page * size;
+  const { target, ready } = useNearViewport<HTMLElement>();
   const { data, isLoading, error, refetch } = useProductReviews(product.id, {
     page: Math.floor(start / batch) + 1,
     limit: batch,
     sort,
-  });
+  }, ready);
   const reviews = data?.data ?? [];
   const total = data?.pagination?.total ?? reviews.length;
   const pages = Math.max(1, Math.ceil(total / size));
@@ -53,7 +60,7 @@ export function ReviewList({ product }: { product: Product }) {
   const avg = product.ratings.average;
   const offset = start % batch;
   return (
-    <section className="gutter block" id="reviews">
+    <section ref={target} className="gutter block" id="reviews">
       <div className="row split reviews-head">
         <h2 className="display">Player feedback.</h2>
         <select
@@ -123,7 +130,7 @@ export function ReviewList({ product }: { product: Product }) {
           </Dialog>
         </div>
         <div aria-live="polite">
-          {isLoading ? (
+          {(!ready && !data) || isLoading ? (
             <p role="status">Loading reviews…</p>
           ) : error ? (
             <p role="alert">

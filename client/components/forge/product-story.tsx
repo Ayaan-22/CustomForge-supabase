@@ -31,7 +31,7 @@ export function ProductStory({ product }: { product: Product }) {
         <em>{words.slice(split).join(" ")}</em>
       </h2>
       <p>{story.intro}</p>
-      <Link href="/pc-builder" className="orange">
+      <Link href="/pc-builder" className="orange" prefetch={false}>
         Open PC builder <ArrowUpRight />
       </Link>
     </section>
@@ -99,12 +99,12 @@ export function ProductTechnicalDetails({ product }: { product: Product }) {
           {profile === "gpu" ? "Will it fit?" : "Check your setup."}
         </h2>
         {profile === "gpu" && <GpuClearance product={product} />}
-        <Link href="/pc-builder" className="under">
+        <Link href="/pc-builder" className="under" prefetch={false}>
           Check {profile === "gpu" ? "the rest of " : ""}my build <ArrowRight />
         </Link>
         <CompatibilityPanel product={product} />
         {profile !== "gpu" && <p>{getProductStory(product).setup}</p>}
-        <Link href="/compare" className="under">
+        <Link href="/compare" className="under" prefetch={false}>
           Compare published specifications <ArrowRight />
         </Link>
       </div>

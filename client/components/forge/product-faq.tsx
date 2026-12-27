@@ -37,7 +37,7 @@ export function ProductFAQ({ product }: { product: Product }) {
             <summary>How can I track my order?</summary>
             <p>
               Open{" "}
-              <Link className="under" href="/orders">
+              <Link className="under" href="/orders" prefetch={false}>
                 Order history
               </Link>{" "}
               to see payment confirmation, shipping status and your printable

@@ -45,6 +45,7 @@ import {
 import { ProductComplements } from "./product-complements";
 import { ProductFAQ } from "./product-faq";
 import { Reveal } from "./experience";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 
 function BuyBox({ product }: { product: Product }) {
   const { items, addToCart, isPending, isLoading } = useCart();
@@ -194,7 +195,7 @@ function BuyBox({ product }: { product: Product }) {
         <WishlistButton productId={product.id} />
         <CompareButton catalog product={product} />
         {comparison.length > 0 && (
-          <Link href="/compare" className="under">
+          <Link href="/compare" className="under" prefetch={false}>
             View list
           </Link>
         )}
@@ -213,7 +214,7 @@ function BuyBox({ product }: { product: Product }) {
           <ShieldCheck />
           {listedWarranty(product) || "Warranty information"}
         </a>
-        <Link href="/orders">
+        <Link href="/orders" prefetch={false}>
           <Package />
           Track your order in your account
         </Link>
@@ -234,21 +235,24 @@ function BuyBox({ product }: { product: Product }) {
 function RelatedCards({ product }: { product: Product }) {
   const selected = useForgeStore((s) => s.comparison.length);
   const [page, setPage] = useState(0);
+  const { target, ready } = useNearViewport<HTMLElement>();
   const related = useQuery({
+    enabled: ready,
     queryKey: ["products", product.id, "related"],
     queryFn: () => ProductService.related(product.id).then(requireSuccess),
   });
+  const loading = (!ready && !related.data) || related.isLoading;
   const others = (related.data?.data ?? []).filter((p) => p.id !== product.id);
   const pages = Math.max(1, Math.ceil(others.length / 2));
   const current = Math.min(page, pages - 1);
   const group = categoryEntry(product.category).label;
   return (
-    <section className="detail-related">
+    <section ref={target} className="detail-related">
       <div className="workshop-detail">
         <div className="gutter">
           <div className="line compare-title">
             <h2 className="display">Compare {group.toLowerCase()}.</h2>
-            <Link className="under" href={categoryHref(product.category)}>
+            <Link className="under" href={categoryHref(product.category)} prefetch={false}>
               Explore {group.toLowerCase()} <ArrowRight />
             </Link>
           </div>
@@ -260,7 +264,7 @@ function RelatedCards({ product }: { product: Product }) {
               </button>
             </p>
           ) : (
-            !related.isLoading &&
+            !loading &&
             !others.length && <p>No other products in this category yet.</p>
           )}
         </div>
@@ -270,14 +274,19 @@ function RelatedCards({ product }: { product: Product }) {
           <div
             className="items grid"
             aria-live="polite"
-            aria-busy={related.isLoading}
+            aria-busy={loading}
           >
             {[product, ...others.slice(current * 2, current * 2 + 2)].map(
               (p) => (
-                <ProductCard key={p.id} catalog product={p} />
+                <ProductCard
+                  key={p.id}
+                  catalog
+                  product={p}
+                  sizes="(max-width: 680px) 33vw, (max-width: 880px) 46vw, 31vw"
+                />
               ),
             )}
-            {related.isLoading && (
+            {loading && (
               <>
                 <ProductPlaceholder />
                 <ProductPlaceholder />
@@ -309,7 +318,7 @@ function RelatedCards({ product }: { product: Product }) {
                 </button>
               </nav>
             )}
-            <Link className="black" href="/compare">
+            <Link className="black" href="/compare" prefetch={false}>
               View comparison <ArrowRight />
             </Link>
           </div>
@@ -328,11 +337,11 @@ export function ProductDetails({ product }: { product: Product }) {
       <div className="workshop-detail">
         <div className="gutter" id="overview">
           <nav className="crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+            <Link href="/" prefetch={false}>Home</Link>
             <ChevronRight />
-            <Link href="/products">Shop all</Link>
+            <Link href="/products" prefetch={false}>Shop all</Link>
             <ChevronRight />
-            <Link href={categoryHref(product.category)}>
+            <Link href={categoryHref(product.category)} prefetch={false}>
               {categoryEntry(product.category).label}
             </Link>
             <ChevronRight />

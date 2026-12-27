@@ -130,7 +130,7 @@ export function PaymentHeader({
   return (
     <>
       <nav className="crumb row" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
+        <Link href="/" prefetch={false}>Home</Link>
         <ChevronRight className="ico" />
         <Link href="/orders" prefetch={false}>
           Orders
