@@ -73,7 +73,11 @@ export function createApp() {
 
   const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
   const ADMIN_URL = process.env.ADMIN_URL || "http://localhost:3001";
-  const ALLOWED_ORIGINS = [CLIENT_URL, ADMIN_URL];
+  const additionalOrigins = (process.env.ADDITIONAL_CLIENT_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  const ALLOWED_ORIGINS = [CLIENT_URL, ADMIN_URL, ...additionalOrigins];
 
   app.use(
     cors({
