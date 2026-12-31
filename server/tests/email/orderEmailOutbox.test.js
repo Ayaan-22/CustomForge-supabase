@@ -132,6 +132,7 @@ describe("durable order email delivery", () => {
   it('the installed SMTP client upgrades a supplied raw socket with verified TLS on port 465', async () => {
     const raw = new EventEmitter();
     raw.resume = vi.fn();
+    raw.setTimeout = vi.fn();
     const secured = new EventEmitter();
     secured.setTimeout = vi.fn();
     const connect = vi.spyOn(tls, 'connect').mockImplementation((_options, callback) => {
